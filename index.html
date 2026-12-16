@@ -1043,9 +1043,13 @@ body:has(#co.co) .fly2{display:none}
 #co .df2 .receiptLine{width:100%;align-items:center}
 </style><style>#labHead,.titlebar,.actionRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #pickers button,#focusRow button,.read{cursor:pointer;background:none;border:0;color:#dccbb7;min-height:44px;font-size:15px;font-weight:600;padding:0 16px;border-radius:13px}
-#shopGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-.option{grid-column:span 2;border:1px solid var(--line);background:linear-gradient(170deg,color-mix(in srgb,var(--c) 14%,#221914),#201712 55%);border-radius:23px;overflow:hidden;display:flex;flex-direction:column;gap:16px;padding:16px;min-width:0}
-.option:nth-child(4){grid-column:2/span 2}
+#shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:20px;max-width:none}
+#shopGrid .option .seg2{height:68px;flex-shrink:0;align-items:stretch}
+#shopGrid .option .actionRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#shopGrid .actionRow .pr2{min-height:42px;display:flex;align-items:center}
+@media(max-width:700px){#shopGrid .option .seg2{height:46px}#shopGrid .actionRow .pr2{height:36px;min-height:36px}}
+.option{grid-column:auto;border:1px solid var(--line);background:linear-gradient(170deg,color-mix(in srgb,var(--c) 14%,#221914),#201712 55%);border-radius:23px;overflow:hidden;display:flex;flex-direction:column;gap:16px;padding:16px;min-width:0}
+
 .visual{position:relative;display:grid;place-items:center;overflow:hidden;min-width:0}
 .titlebar h3{font:800 25px/1.3 THs,sans-serif;margin:0;display:flex;align-items:center;gap:10px}
 .titlebar h3:before{content:"";width:5px;height:22px;border-radius:4px;background:var(--c)}
@@ -1071,7 +1075,7 @@ body:has(#co.co) .fly2{display:none}
 #shopGrid .visual{border:none;cursor:pointer;width:100%;padding:0}
 #shopGrid .word{margin:0;padding:0;transition:transform .3s}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){#shopGrid .visual:hover .word{transform:scale(1.06)}}
-@media(max-width:1020px){#shopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.option,.option:nth-child(4){grid-column:span 1}}
+
 @media(max-width:700px){#shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.option{padding:14px;gap:11px}.titlebar h3{font-size:21px}.actionRow .btn{padding-inline:14px}}
 </style><style>@media(any-pointer:coarse){.aup input:not(#otp input){font-size:16px!important}}</style><style>
 @media(max-width:700px){
