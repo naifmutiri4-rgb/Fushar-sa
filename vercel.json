@@ -1,0 +1,1 @@
+{"framework":null,"buildCommand":"mkdir -p dist && cp index.html dist/ && cp -R assets dist/","outputDirectory":"dist","rewrites":[{"source":"/store","destination":"/index.html"},{"source":"/store/assets/:file","destination":"/assets/:file"}]}
