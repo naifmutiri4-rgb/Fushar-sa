@@ -11,7 +11,7 @@ export async function images(request,bucket){
   const proof=request.headers.get('x-image-proof')
   if(!proof||!/^\d{13}\.[a-f0-9]{64}$/.test(proof))return new Response(null,{status:403})
   const check=await fetch('https://fushar-sa.vercel.app/api/panel?route=/api/verifyupload',{
-   method:'POST',redirect:'error',headers:{'Content-Type':'application/json','X-Fushar':'1'},body:JSON.stringify({id,proof})})
+   method:'POST',redirect:'manual',headers:{'Content-Type':'application/json','X-Fushar':'1'},body:JSON.stringify({id,proof})})
   if(check.status!==204)return new Response(null,{status:403})
   const bytes=await request.arrayBuffer()
   if(bytes.byteLength>=1300000||new Uint8Array(bytes)[0]!==255)return new Response(null,{status:400})
