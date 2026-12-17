@@ -1,0 +1,11 @@
+name = "fushar-sa"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+[build]
+command = "node cloudflare/build.mjs"
+[assets]
+directory = "./.cf-static"
+binding = "ASSETS"
+html_handling = "none"

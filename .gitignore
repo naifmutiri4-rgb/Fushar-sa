@@ -3,3 +3,6 @@
 *.backups/
 .env*
 node_modules/
+
+.cf-static/
+.wrangler/
