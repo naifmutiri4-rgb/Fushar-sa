@@ -1,36 +1,85 @@
-import {readFileSync} from 'node:fs'
-import {createPrivateKey, createPublicKey,sign,verify,randomBytes} from 'node:crypto'
+import {get,put,list,BlobPreconditionFailedError} from '@vercel/blob'
+import {randomBytes,createCipheriv,createDecipheriv,createHmac} from 'node:crypto'
+import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync,mkdirSync} from 'node:fs'
+import {gzipSync,gunzipSync} from 'node:zlib'
+import {Readable} from 'node:stream'
+import {createApp} from '../engine.mjs'
 
-// Only the public verification key is deployed. The random access code is the Ed25519 seed.
-const pub=Buffer.from('302a300506032b6570032100d9bcdaf821c349a70984ada6d533865796b20b018a39119114a8da53ceab8eba','hex')
-const verifier=createPublicKey({key:pub,format:'der',type:'spki'})
-function valid(token=''){
- const [exp,id,sig]=token.split('.')
- return /^\d{13}$/.test(exp)&&Number(exp)>Date.now()&&!!sig&&verify(null,Buffer.from(exp+'.'+id),verifier,Buffer.from(sig,'base64url'))
+const file='fushar/state-v1.bin'
+const access='private'
+const key=Buffer.from(process.env.FUSHAR_STATE_KEY||'','hex')
+function pack(bytes){
+ const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv)
+ const payload=Buffer.concat([cipher.update(gzipSync(bytes)),cipher.final()])
+ return Buffer.concat([iv,cipher.getAuthTag(),payload])
+}
+async function unpack(result){
+ if(result.statusCode!==200)throw Error('Storage read error')
+ const b=Buffer.from(await new Response(result.stream).arrayBuffer())
+ const decipher=createDecipheriv('aes-256-gcm',key,b.subarray(0,12))
+ decipher.setAuthTag(b.subarray(12,28))
+ return gunzipSync(Buffer.concat([decipher.update(b.subarray(28)),decipher.final()]))
+}
+const options={access,addRandomSuffix:false,contentType:'application/octet-stream'}
+async function run(path,req,body){
+ const dir=mkdtempSync('/tmp/fushar-'),db=dir+'/main',folder=db+'.backups'
+ try{
+  const current=await get(file,{access,useCache:false})
+  if(!current&&!(path==='/api/login'&&req.method==='POST'&&body.password===process.env.ADMIN_PASSWORD&&body.name==='owner')){
+   if(path==='/admin')return [200,{'Content-Type':'text/html;charset=utf-8'},readFileSync('admin/login.html')]
+   if(path==='/')return [200,{'Content-Type':'text/html;charset=utf-8'},readFileSync('index.html')]
+   return [401,{},'{}']
+  }
+  const original=current?await unpack(current):null
+  if(original)writeFileSync(db,original)
+  mkdirSync(folder)
+  const cloud={vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[]}
+  if(path==='/api/data'||path.startsWith('/backup/')){
+   const {blobs}=await list({prefix:'fushar/backups/'})
+   cloud.backups=blobs.map(b=>b.pathname.split('/').pop()).sort().reverse()
+   if(path.startsWith('/backup/')){
+    const name=path.split('/').pop()
+    if(cloud.backups.includes(name))writeFileSync(folder+'/'+name,await unpack(await get('fushar/backups/'+name,{access,useCache:false})))
+   }
+  }
+  const app=createApp(db,cloud)
+  const input=Object.assign(Readable.from([JSON.stringify(body)]),{url:path,headers:req.headers,method:req.method})
+  let code,headers,value
+  const response={setHeader(k,v){this.extra[k]=v},extra:{},writeHead(c,h){code=c;headers={...h,...this.extra}},end(v){value=v}}
+  try{await app.handle(input,response)}finally{app.finish()}
+  const next=readFileSync(db)
+  if((code<400||path==='/api/login')&&!next.equals(original||Buffer.alloc(0))){
+   await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag}:{allowOverwrite:false})})
+   cloud.after?.()
+  }
+  if(code===200)for(const name of readdirSync(folder)){
+   if(!cloud.backups.includes(name))await put('fushar/backups/'+name,pack(readFileSync(folder+'/'+name)),options)
+  }
+  return [code,headers,value]
+ }finally{rmSync(dir,{recursive:true,force:true})}
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Frame-Options','DENY')
  res.setHeader('X-Content-Type-Options','nosniff')
- const send=(code,obj)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(obj))}
- const cookie=(value,age)=>res.setHeader('Set-Cookie','__Host-panel='+value+'; Secure; HttpOnly; Path=/; SameSite=Strict; Max-Age='+age)
- const logged=valid(req.headers.cookie?.match(/(?:^|; *)__Host-panel=([^;]+)/)?.[1])
- const op=req.query?.op||new URL(req.url,'https://localhost').searchParams.get('op')
- if(req.method==='POST'){
-  if(req.headers['x-fushar']!=='1'||req.headers.origin!=='https://'+req.headers.host)return send(403,{})
-  if(op==='logout'){cookie('',0);return send(200,{})}
-  if(op!=='login')return send(403,{})
-  let body=req.body
-  try{if(typeof body==='string'||Buffer.isBuffer(body))body=JSON.parse(String(body))}catch{return send(400,{})}
-  if(body?.name!=='owner'||!/^([a-f0-9]{32})$/.test(body.password))return send(401,{})
-  const key=createPrivateKey({format:'der',type:'pkcs8',key:Buffer.from('302e020100300506032b657004220420'+body.password+'00000000000000000000000000000000','hex')})
-  if(!createPublicKey(key).export({format:'der',type:'spki'}).equals(pub))return send(401,{})
-  const msg=(Date.now()+28800000)+'.'+randomBytes(12).toString('hex')
-  cookie(msg+'.'+sign(null,Buffer.from(msg),key).toString('base64url'),28800)
-  return send(200,{})
+ const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({message}))}
+ const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
+ if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite|storefront\.zip|index-download\.html)?$/.test(route))return fail(404,'غير موجود')
+ if(req.method!=='GET'&&req.method!=='POST')return fail(405,'طلب غير صالح')
+ if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
+ if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
+ let body=req.body||{}
+ try{if(typeof body==='string'||Buffer.isBuffer(body))body=JSON.parse(String(body))}catch{return fail(400,'بيانات غير صالحة')}
+ for(let i=0;i<4;i++){
+  try{
+   const [code,headers,value]=await run(route,req,body)
+   res.statusCode=code
+   for(const [k,v] of Object.entries(headers))res.setHeader(k,v)
+   return res.end(value)
+  }catch(e){
+   if(e instanceof BlobPreconditionFailedError&&i<3)continue
+   console.error('Storage operation failed',e.name,e.code)
+   return fail(503,'تعذّر الاتصال بالتخزين، أعد المحاولة')
+  }
  }
- if(op==='data')return logged?send(200,JSON.parse(readFileSync('admin/sample.json','utf8'))):send(401,{})
- const html=readFileSync(logged?'admin/index.html':'admin/login.html','utf8')
- res.setHeader('Content-Type','text/html; charset=utf-8')
- res.end(html.replaceAll("fetch('/api/","fetch('/api/panel?op=").replace("headers:{'X-Fushar':'1'}","headers:{'X-Fushar':'1','Content-Type':'application/json'}").replace('src="fonts.js"','src="/assets/fonts.js"').replace('<label>رمز التحقق','<label hidden>رمز التحقق').replace('<main>','<main><div style="padding:12px;background:#39291e;color:#ffe1af;border-radius:12px;margin-bottom:12px">معاينة للقراءة فقط · البيانات تجريبية والحفظ غير متاح</div>').replace('<form>','<form><small>معاينة الإدارة · للقراءة فقط</small>'))
 }

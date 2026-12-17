@@ -1,0 +1,535 @@
+
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
+
+import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto'
+import {existsSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
+function strong(value){
+ return typeof value==='string'&&Array.from(value).length>=8&&value.length<=300&&/\p{Nd}/u.test(value)&&/[\p{P}\p{S}]/u.test(value)
+}
+export function createApp(database,cloud){
+const db=new DatabaseSync(database)
+db.exec(`CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, salt TEXT, hash BLOB, prices TEXT);
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, phone TEXT, method INTEGER, items TEXT, total INTEGER, status INTEGER DEFAULT 2, created TEXT DEFAULT CURRENT_TIMESTAMP)`)
+const token=()=>randomBytes(24).toString('hex')
+const settings=()=>db.prepare('SELECT * FROM settings WHERE id=1').get()
+if(!settings()){
+ const password=process.env.ADMIN_PASSWORD
+ if(!strong(password)) throw Error('Set ADMIN_PASSWORD with 8+ characters, a number and a special character')
+ const salt=token()
+ db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,scryptSync(password,salt,64),JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
+}
+const sessions=new Map()
+db.exec('CREATE TABLE IF NOT EXISTS runtime(id INTEGER PRIMARY KEY, value TEXT)')
+const runtime=JSON.parse(db.prepare('SELECT value FROM runtime WHERE id=1').get()?.value||'{}')
+for(const [id,user] of runtime.users||[])if(user.expires>Date.now()){
+ if(user.seed)user.seed=Buffer.from(user.seed.data)
+ sessions.set(id,user)
+}
+const store=readFileSync('store/index.html','utf8')
+db.exec(`CREATE TABLE IF NOT EXISTS records(kind TEXT, k TEXT, v TEXT, PRIMARY KEY(kind,k));
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor TEXT, action TEXT, time TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS staff(name TEXT PRIMARY KEY, salt TEXT, hash BLOB, role TEXT)`)
+const get=(kind,key)=>JSON.parse(db.prepare('SELECT v FROM records WHERE kind=? AND k=?').get(kind,String(key))?.v||'null')
+const put=(kind,key,value)=>db.prepare('INSERT OR REPLACE INTO records VALUES(?,?,?)').run(kind,String(key),JSON.stringify(value))
+const drop=(kind,key)=>db.prepare('DELETE FROM records WHERE kind=? AND k=?').run(kind,String(key))
+function records(kind){
+ return Object.fromEntries(db.prepare('SELECT k,v FROM records WHERE kind=?').all(kind).map(row=>[row.k,JSON.parse(row.v)]))
+}
+function log(actor,action){db.prepare('INSERT INTO audit(actor,action) VALUES(?,?)').run(actor,action)}
+function transaction(fn){
+ db.exec('BEGIN IMMEDIATE')
+ try{const result=fn();db.exec('COMMIT');return result}
+ catch(error){db.exec('ROLLBACK');throw error}
+}
+const today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10)
+const kinds=['stock','coupon','offer','ticket','note','show','theme','settings','integration','expiry','alert','cart','delivery','fees']
+function check(ok,message='راجع الحقول المدخلة'){if(!ok)throw new RangeError(message)}
+function saveRecord({kind,key,values,remove},actor){
+ check((kinds.includes(kind)||managers.includes(kind))&&kind!=='delivery'&&typeof key==='string'&&/^[\w.-]{1,70}$/.test(key)&&!Object.hasOwn(Object.prototype,key))
+ if(remove){check(kind!=="product");drop(kind,key);return}
+ check(values&&Object.values(values).every(v=>typeof v==='string'&&v.length<=300&&!/[<>"&]/.test(v)))
+ if(managers.includes(kind))return extraRecord(kind,key,values)
+ const v=values
+ const fields={stock:['qty','cost'],coupon:['percent','start','end'],offer:['percent','start','end'],ticket:['subject','message','state'],note:['text'],show:['title','rating'],theme:['first','second'],settings:['threshold','target'],integration:['whatsapp'],expiry:['end'],fees:['amount'],alert:['title','date']}
+ check(fields[kind]?.every(field=>typeof v[field]==='string'&&v[field].trim()))
+ for(const field of ['start','end','date'])if(v[field])check(/^\d{4}-\d{2}-\d{2}$/.test(v[field])&&new Date(v[field]).toISOString().slice(0,10)===v[field])
+ if(kind==='stock')check(Number.isFinite(+v.cost))
+ if(kind==='show')check(+key<catalog.length)
+ if(kind==='expiry')check(/^\d+-\d+$/.test(key))
+ if(kind==='theme')check(v.first.length<=40&&v.second.length<=40)
+ if(kind==='stock')check(/^[0-9]{1,3}-[0-2]$/.test(key)&&/^\d{1,6}$/.test(v.qty)&&Number(v.cost)>=0)
+ if(['coupon','offer'].includes(kind)){
+  check(+v.percent>0&&+v.percent<=100&&v.end>=v.start&&/^\d{4}-\d{2}-\d{2}$/.test(v.end))
+  if(kind==='coupon')check(/^[A-Z0-9_-]{2,24}$/.test(key))
+  else check(/^(0|[1-9]\d*)$/.test(key)&&Number(key)<JSON.parse(settings().prices).length)
+ }
+ if(kind==='fees')check(+v.amount>=0&&Number.isFinite(+v.amount))
+ if(kind==='integration')check(/^9665\d{8}$/.test(v.whatsapp))
+ if(kind==='settings')check(/^\d{1,5}$/.test(v.threshold))
+ if(kind==='show')check(/^\d+$/.test(key)&&+v.rating>=0&&+v.rating<=10)
+ if(kind==='cart')throw Error()
+ put(kind,key,v)
+}
+function active(v){return v&&v.start<=today()&&v.end>=today()}
+function calculate(items,code,prices){
+ check(Array.isArray(items)&&items.length>0&&items.length<=15)
+ const coupon=code?get('coupon',code):null
+ if(code)check(active(coupon),'الكوبون غير صالح أو انتهت مدته')
+ const seen=new Set()
+ let total=0
+ const lines=items.map(({id,d,q})=>{
+  const key=id+'-'+d
+  check(!seen.has(key)&&[id,d,q].every(Number.isInteger)&&q>0&&q<=9&&prices[id]?.[d])
+  seen.add(key)
+  const stock=get('stock',key)
+  check(get('product',id)?.state!=='hidden','المنتج مخفي')
+  check(auto(key)?free(key)>=q:!stock||+stock.qty>=q,'الكمية المتاحة لا تكفي. عدّل السلة.')
+  const offer=get('offer',id)
+  const discounts=Object.values(records('bundle')).filter(b=>[b.first,b.second].includes(String(id))&&[b.first,b.second].every(k=>items.some(x=>x.id===+k)))
+  const discount=Math.max(...discounts.map(b=>+b.percent),active(offer)?+offer.percent:0,coupon?+coupon.percent:0)
+  const cents=Math.round(prices[id][d]*(100-discount))
+  total+=cents*q
+  return {id,d,q,auto:auto(key),price:cents/100,cost:stock?+stock.cost:null,discount}
+ })
+ return {lines,total}
+}
+function deliver(id){
+ const order=db.prepare('SELECT * FROM orders WHERE id=?').get(id)
+ const date=today()
+ put('delivery',id,date)
+ JSON.parse(order.items).forEach((item,i)=>{
+  const end=new Date(date)
+  end.setUTCDate(1)
+  end.setUTCMonth(end.getUTCMonth()+[1,3,12][item.d])
+  const last=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0))
+  end.setUTCDate(Math.min(last.getUTCDate(),Number(date.slice(-2))))
+  put('expiry',id+'-'+i,{end:end.toISOString().slice(0,10)})
+ })
+}
+const catalog=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[2])
+
+
+db.exec(`CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, sku TEXT, secret BLOB, assigned INTEGER);
+CREATE TABLE IF NOT EXISTS holds(id INTEGER PRIMARY KEY,deadline INTEGER);
+CREATE TABLE IF NOT EXISTS visits(visitor TEXT, day TEXT, last INTEGER, device TEXT, source TEXT, PRIMARY KEY(visitor,day));`)
+const keyFile=database+'.key'
+if(!cloud&&!existsSync(keyFile)&&(db.prepare('SELECT 1 FROM codes LIMIT 1').get()||get('security','otp')))throw Error('Missing vault key')
+if(!cloud&&!existsSync(keyFile))writeFileSync(keyFile,randomBytes(32),{flag:'wx',mode:0o600})
+const vaultKey=cloud?cloud.vaultKey:readFileSync(keyFile)
+function seal(text){
+ const iv=randomBytes(12)
+ const cipher=createCipheriv('aes-256-gcm',vaultKey,iv)
+ return Buffer.concat([iv,cipher.update(text,'utf8'),cipher.final(),cipher.getAuthTag()])
+}
+function unseal(bytes){
+ const raw=Buffer.from(bytes)
+ const cipher=createDecipheriv('aes-256-gcm',vaultKey,raw.subarray(0,12))
+ cipher.setAuthTag(raw.subarray(-16))
+ return Buffer.concat([cipher.update(raw.subarray(12,-16)),cipher.final()]).toString()
+}
+const free=sku=>db.prepare('SELECT COUNT(*) AS n FROM codes WHERE sku=? AND assigned IS NULL').get(sku).n
+const auto=sku=>!!get('auto',sku)
+function importCodes({sku,text='',format='code',profile}){
+ if(profile)format='profile'
+ check(typeof sku==='string'&&/^(0|[1-9]\d{0,2})-[012]$/.test(sku)&&JSON.parse(settings().prices)[+sku.split('-')[0]]&&typeof text==='string')
+ const count={profile:4,code:1,pair:2,triple:3}[format]
+ check(Number.isInteger(count))
+ const batch=profile?[profile]:text.split(/\r?\n/).filter(row=>row.trim())
+ check(batch.length&&batch.length<=500,'أدخل من ١ إلى ٥٠٠ وحدة')
+ for(const [index,row] of batch.entries()){
+  const parts=profile?[profile.email,profile.password,profile.profile,profile.pin]:count===1?[row.trim()]:row.split(row.includes('\t')?'\t':'|')
+  const error='راجع بيانات السطر '+(index+1)
+  check(parts.length===count&&parts.every(x=>x.trim()&&x.length<=200),error)
+  const email=count>1?parts[0].trim():''
+  if(count>1)check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),error)
+  const digits=x=>x.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))
+  const number=count===4?digits(parts[2]):''
+  const pin=count===4?digits(parts[3]):''
+  if(count===4)check(/^\d{1,5}$/.test(number)&&Number(number)>0&&/^\d{1,12}$/.test(pin),'راجع رقم الملف ورمز الملف في السطر '+(index+1))
+  const code=count===1||count===3?parts.at(-1).trim():''
+  const value=count===1?code:JSON.stringify({email,password:parts[1],code,profile:number,pin})
+  const account=email.toLowerCase()
+  const accountHash=createHmac('sha256',vaultKey).update('account:'+account).digest('hex')
+  if(count===4){
+   check(!db.prepare('SELECT 1 FROM codes WHERE hash=?').get(accountHash),'سبق تسجيل البريد كحساب كامل')
+   put('profileAccount',accountHash,true)
+  }else if(email)check(!get('profileAccount',accountHash),'سبق تسجيل ملفات لهذا البريد')
+  const identities=count===4?['profile:'+sku.split('-')[0]+':'+account+':'+Number(number)]:count===1?[code]:['account:'+email.toLowerCase(),...(code?[code]:[])]
+  const hashes=identities.map(x=>createHmac('sha256',vaultKey).update(x).digest('hex'))
+  for(const hash of hashes){
+   check(!db.prepare('SELECT 1 FROM codes WHERE hash=?').get(hash)&&!get('usedCode',hash),'السطر '+(index+1)+' مكرر. لم تُحفظ الدفعة.')
+  }
+  if(hashes[1])put('usedCode',hashes[1],true)
+  db.prepare('INSERT INTO codes VALUES(?,?,?,NULL)').run(hashes[0],sku,seal(value))
+  if(count>1)put('structured',hashes[0],true)
+ }
+ put('auto',sku,true)
+ log('owner','استيراد رموز '+sku+' · '+batch.length)
+}
+function reserve(id,lines){
+ for(const x of lines){
+  if(!x.auto)continue
+  const sku=x.id+'-'+x.d
+  check(db.prepare('UPDATE codes SET assigned=? WHERE hash IN (SELECT hash FROM codes WHERE assigned IS NULL AND sku=? ORDER BY rowid LIMIT ?)').run(id,sku,x.q).changes===x.q)
+ }
+ const minutes=Number(get('policy','main')?.minutes||30)
+ db.prepare('INSERT INTO holds VALUES(?,?)').run(id,Date.now()+minutes*60000)
+}
+function cancel(id,actor){
+ const order=db.prepare('SELECT items FROM orders WHERE id=? AND status=2').get(id)
+ check(order,'الطلب غير قابل للإلغاء')
+ for(const x of JSON.parse(order.items)){
+  const sku=x.id+'-'+x.d
+  const stock=get('stock',sku)
+  if(stock&&x.cost!=null&&!x.auto)put('stock',sku,{...stock,qty:String(+stock.qty+x.q)})
+ }
+ db.prepare('UPDATE codes SET assigned=NULL WHERE assigned=?').run(id)
+ db.prepare('UPDATE orders SET status=3 WHERE id=?').run(id)
+ db.prepare('DELETE FROM holds WHERE id=?').run(id)
+ log(actor,'إلغاء #'+id)
+}
+function expire(){
+ const due=db.prepare('SELECT id FROM holds WHERE deadline<=?').all(Date.now())
+ if(due.length)transaction(()=>due.forEach(x=>cancel(x.id,'انتهاء الحجز')))
+}
+if(!cloud)setInterval(expire,30000).unref()
+const folder=database+'.backups'
+mkdirSync(folder,{recursive:true})
+function snapshot(){
+ const file=folder+'/'+Date.now()+'.sqlite'
+ db.prepare('VACUUM INTO ?').run(file)
+ return file
+}
+function backupDaily(){
+ const latest=Number(readdirSync(folder).sort().at(-1)?.split('.')[0]||0)
+ if(!cloud&&Date.now()-latest>=86400000)snapshot()
+}
+backupDaily()
+if(!cloud)setInterval(backupDaily,3600000).unref()
+function analytics(){
+ db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
+ return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
+}
+const managers=['product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle']
+const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
+function extraRecord(kind,key,v){
+ if(kind==='policy')check(/^\d+$/.test(v.minutes)&&+v.minutes>=5&&+v.minutes<=1440)
+ if(kind==='product'){
+  check(/^(0|[1-9]\d{0,2})$/.test(key))
+  check(/^\d{1,3}$/.test(key)&&+key<=JSON.parse(settings().prices).length&&v.name?.trim()&&/^#[a-f0-9]{6}$/i.test(v.color)&&['visible','hidden'].includes(v.state)&&Number.isFinite(+v.rank))
+  if(v.image&&!/^\/image\/[a-f0-9]{64}$/.test(v.image))check(/^https:\/\/[a-z0-9./_%-]+$/i.test(v.image))
+  const plans=JSON.parse(settings().prices)
+  if(+key===plans.length){
+   plans.push([])
+   db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
+  }
+ }
+ if(kind==='appearance')check(/^#[a-f0-9]{6}$/i.test(v.color))
+ if(kind==='expense')check(+v.amount>0&&Number.isFinite(+v.amount))
+ if(kind==='bundle')check(/^\d+$/.test(v.first)&&/^\d+$/.test(v.second)&&v.first!==v.second&&+v.percent>0&&+v.percent<=100)
+ if(kind==='reward')check(/^05\d{8}$/.test(key)&&Number.isInteger(+v.points))
+ if(kind==='affiliate')check(/^\w+$/.test(key)&&+v.rate>=0&&+v.rate<=100)
+ if(kind==='review')check(+v.rating>=1&&+v.rating<=5)
+ check(Object.values(v).every(x=>x.length<=250&&!/[`$\\]/.test(x)))
+ put(kind,key,v)
+}
+function adminData(role,actor,prices,sid){
+ const owner=role==='owner'
+ const fields=owner?[...kinds,...managers]:['product','expiry','delivery',...(role==='sales'?['note','ticket']:[])]
+ const datasets=Object.fromEntries([...kinds,...managers].map(k=>[k,fields.includes(k)?records(k):{}]))
+ const orders=db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
+ for(const order of orders){
+  if(role==='view')order.phone='••••••'+order.phone.slice(-4)
+  order.coupon=owner?get('orderCoupon',order.id):null;order.items=JSON.parse(order.items)
+  if(!owner)for(const item of order.items)delete item.cost
+ }
+ const result={prices,role,actor,catalog,orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
+ if(owner){
+  result.otp=!!get('security','otp')
+  result.telegram=!!(process.env.TELEGRAM_BOT_TOKEN&&process.env.TELEGRAM_CHAT_ID)
+  result.staff=db.prepare('SELECT name,role FROM staff').all()
+  result.audit=db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 300').all()
+  result.visits=analytics()
+  result.backups=cloud?cloud.backups:readdirSync(folder).filter(x=>/^\d+\.sqlite$/.test(x)).sort().reverse()
+  result.codes=Object.fromEntries(Object.keys(records('auto')).map(k=>[k,free(k)]))
+  for(const [key,s] of sessions)if(s.expires>Date.now())result.devices.push({name:s.actor,current:key===sid,expires:s.expires})
+ }
+ return result
+}
+
+function base32(bytes){
+ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+ const bits=Array.from(bytes,n=>n.toString(2).padStart(8,'0')).join('')
+ return bits.match(/.{1,5}/g).map(chunk=>alphabet[parseInt(chunk.padEnd(5,'0'),2)]).join('')
+}
+function validOtp(key,otp){
+ if(typeof otp!=='string'||!/^\d{6}$/.test(otp))return false
+ for(const delta of [-1,0,1]){
+  const counter=Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)+delta))
+  const digest=createHmac('sha1',key).update(counter).digest()
+  const pin=((digest.readUInt32BE(digest[19]&15)&0x7fffffff)%1000000).toString().padStart(6,'0')
+  if(timingSafeEqual(Buffer.from(pin),Buffer.from(otp)))return true
+ }
+ return false
+}
+function masterKey(){return Buffer.from(unseal(Buffer.from(get('security','otp'),'base64')),'hex')}
+function notifyOrder(id){
+ const {TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID}=process.env
+ if(!TELEGRAM_BOT_TOKEN||!TELEGRAM_CHAT_ID)return
+ fetch('https://api.telegram.org/bot'+TELEGRAM_BOT_TOKEN+'/sendMessage',{
+  method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
+  body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:'فشار · طلب جديد #'+id+' بانتظار الدفع'})
+ }).then(r=>{if(!r.ok)log('Telegram','تعذّر إرسال التنبيه')}).catch(()=>log('Telegram','تعذّر الاتصال'))
+}
+
+let attempts=runtime.attempts||[]
+async function handle(req,res){
+ const path=req.url.split('?')[0]
+ const send=(code,value,type='application/json')=>{
+  res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff', 'Content-Security-Policy':"frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com"})
+  res.end(type==='application/json'?JSON.stringify(value):value)
+ }
+ const file=(name,type)=>send(200,readFileSync(name),type)
+ try{
+ const sid=req.headers.cookie?.match(/(?:^|; *)fushar=([a-f0-9]+)/)?.[1]
+ const {actor,role,expires}=sessions.get(sid)||{}
+ const authorized=expires>Date.now()
+ const config=settings()
+ const prices=JSON.parse(config.prices)
+ if(req.method==='GET'){
+  if(/^\/image\/[a-f0-9]{64}$/.test(path)){
+   const image=get('image',path.slice(7))
+   return image?send(200,Buffer.from(image,'base64'),'image/jpeg'):send(404,{})
+  }
+  if(['/','/index.html','/store','/store/','/store/index.html'].includes(path)){
+   if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#211710;color:#ffedca;text-align:center;padding:18vh 2em;font:22px Arial"><h1>🍿 فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
+   const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+config.prices+'[i][j]??null));'
+   const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
+   for(const k of Object.keys(records('auto')))availability[k]=free(k)
+   const publicData={products:records('product'),appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published'),availability,today:today(),theme:get('theme','main'),contact:get('integration','main'),shows:records('show'),offers:records('offer')}
+   const markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
+   return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
+  }
+  if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.jpg$/.test(path))return file('assets/'+path.split('/').pop(),'image/jpeg')
+  if(path==='/assets/how.mp4'||path==='/how.mp4'||path==='/store/how.mp4')return file('assets/how.mp4','video/mp4')
+  if(path==='/admin/fonts.js')return file('admin/fonts.js','text/javascript')
+  if(path==='/Fushar.zip'&&authorized&&role==='owner'&&!existsSync('Fushar.zip'))return send(404,{message:'احتفظ بنسخة المشروع الأصلية'})
+  if(!authorized && ['/index-download.html','/storefront.zip','/Fushar.zip'].includes(path)){
+   res.writeHead(302,{Location:'/admin/'})
+   return res.end()
+  }
+  if(!cloud&&path==='/admin'){res.writeHead(302,{Location:'/admin/'});return res.end()}
+  if(path==='/admin/'||path==='/admin')return file(authorized?'admin/index.html':'admin/login.html','text/html;charset=utf-8')
+  if(path==='/api/data'&&!authorized)return send(401,{})
+  if(path==='/api/data'&&authorized){expire();return send(200,adminData(role,actor,prices,sid))}
+  if(path.startsWith('/backup/')&&authorized&&role==='owner'){
+   const filename=path.split('/').pop()
+   check(/^\d+\.sqlite$/.test(filename))
+   res.setHeader('Content-Disposition','attachment; filename="fushar-'+filename+'"')
+   return file(folder+'/'+filename,'application/octet-stream')
+  }
+  if(['/Fushar.zip','/storefront.zip','/index-download.html'].includes(path)&&authorized&&role==='owner'){
+   res.setHeader('Content-Disposition','attachment; filename="'+(path==='/index-download.html'?'index.html':path.slice(1))+'"')
+   return file(path==='/index-download.html'?'offline.html':path.slice(1),'application/octet-stream')
+  }
+  return send(404,{})
+ }
+ if(req.method!=='POST'||req.headers['x-fushar']!=='1')return send(403,{})
+ req.setEncoding('utf8')
+ let raw=''
+ for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&role==='owner'&&['/api/image','/api/import'].includes(path)?1800000:60000))return send(413,{})}
+ const body=JSON.parse(raw)
+ if(path==='/api/login'){
+  attempts=attempts.filter(t=>t>Date.now()-60000)
+  if(attempts.length>=8)return send(429,{})
+  attempts.push(Date.now())
+  const name=body.name||'owner'
+  check(typeof name==='string'&&typeof body.password==='string')
+  const user=name==='owner'?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
+  if(!user||!timingSafeEqual(scryptSync(body.password,user.salt,64),user.hash))return send(401,{})
+  if(name==='owner'&&get('security','otp')&&!validOtp(masterKey(),body.otp))return send(401,{})
+  const id=token()
+  for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
+  sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000})
+  log(name,'دخول')
+  res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=28800')
+  return send(200,{})
+ }
+ if(path==='/api/receipt'){
+  check(typeof body.key==='string'&&body.key.length===36)
+  const order=db.prepare('SELECT id,status FROM orders WHERE token=?').get(body.key)
+  check(order)
+  const codes=order.status===1?db.prepare('SELECT hash,sku,secret FROM codes WHERE assigned=? ORDER BY rowid').all(order.id).map(row=>({sku:row.sku,...(get('structured',row.hash)?JSON.parse(unseal(row.secret)):{value:unseal(row.secret)})})):[]
+  return send(200,{...order,codes})
+ }
+ if(path==='/api/visit'){
+  check(typeof body.id==='string'&&/^[a-f0-9-]{36}$/.test(body.id))
+  const source=/^[a-z0-9.-]{1,80}$/i.test(body.source)?String(body.source):'direct'
+  db.prepare('INSERT OR REPLACE INTO visits VALUES(?,?,?,?,?)').run(body.id,today(),Date.now(),body.mobile?'جوال أو جهاز لوحي':'كمبيوتر',source)
+  return send(200,{})
+ }
+ if(path==='/api/cart'){
+  check(typeof body.key==='string'&&Array.isArray(body.items))
+  check(/^[a-f0-9-]{36}$/.test(body.key))
+  if(!body.items.length)drop('cart',body.key)
+  else{
+   const {lines,total}=calculate(body.items,'',prices)
+   put('cart',body.key,{time:Date.now(),total,lines:lines.map(({id,d,q})=>({id,d,q}))})
+   db.prepare("DELETE FROM records WHERE kind='cart' AND json_extract(v,'$.time')<?").run(Date.now()-30*86400000)
+  }
+  return send(200,{})
+ }
+ if(path==='/api/quote'||path==='/api/order'){
+  check(get('appearance','main')?.maintenance!=='on','المتجر تحت الصيانة')
+  const {phone,items,method,key,code=''}=body
+  check(typeof code==='string')
+  if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
+  check(typeof phone==='string'&&/^05[0-9]{8}$/.test(phone)&&typeof key==='string'&&/^[-a-f0-9]{36}$/.test(key)&&Number.isInteger(method)&&method>=0&&method<=4)
+  const result=transaction(()=>{
+   const old=db.prepare('SELECT id FROM orders WHERE token=?').get(key)
+   if(old)return old
+   const {lines,total}=calculate(items,code,JSON.parse(settings().prices))
+   check(body.cents===total,'تغيّر السعر. أعد حساب الإجمالي')
+   for(const line of lines){
+    const k=line.id+'-'+line.d
+    const stock=get('stock',k)
+    if(stock&&!line.auto)put('stock',k,{...stock,qty:String(+stock.qty-line.q)})
+   }
+   const id=db.prepare('INSERT INTO orders(token,phone,method,items,total) VALUES(?,?,?,?,?)').run(key,phone,method,JSON.stringify(lines),total).lastInsertRowid
+   reserve(id,lines);if(code)put('orderCoupon',id,code)
+   log('المتجر','طلب جديد #'+id+(code?' · '+code:''))
+   return {id,fresh:true}
+  })
+  if(result.fresh){if(cloud)cloud.after=()=>notifyOrder(result.id);else notifyOrder(result.id)}
+  return send(200,{id:result.id})
+ }
+ if(!authorized||!sessions.has(sid))return send(401,{})
+ if(path==='/api/logout'){sessions.delete(sid);return send(200,{})}
+ if(role!=='owner'&&!(role==='sales'&&(path==='/api/status'||(path==='/api/record'&&['ticket','note','expiry'].includes(body.kind)))))return send(403,{})
+ expire()
+ if(path==='/api/image'){
+  const jpg=Buffer.from(body.jpg,'base64')
+  check(jpg[0]===255&&jpg[1]===216&&jpg[2]===255&&jpg.length<1300000)
+  const key=createHash('sha256').update(jpg).digest('hex')
+  put('image',key,jpg.toString('base64'))
+  return send(200,{url:'/image/'+key})
+ }
+ if(path==='/api/staff'){
+  check(typeof body.name==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(body.name)&&body.name!=='owner')
+  if(body.remove)db.prepare('DELETE FROM staff WHERE name=?').run(body.name)
+  else{
+   check(['sales','view'].includes(body.role)&&strong(body.password),'كلمة المرور تحتاج ٨ خانات على الأقل مع رقم ورمز خاص')
+   const salt=token()
+   db.prepare('INSERT OR REPLACE INTO staff VALUES(?,?,?,?)').run(body.name,salt,scryptSync(body.password,salt,64),body.role)
+  }
+  for(const [key,value] of sessions)if(value.actor===body.name)sessions.delete(key)
+  log(actor,'تحديث حساب '+body.name)
+ }else if(path==='/api/password'){
+  check(typeof body.old==='string'&&timingSafeEqual(scryptSync(body.old,config.salt,64),config.hash),'كلمة المرور الحالية غير صحيحة')
+  check(strong(body.password)&&body.old!==body.password,'اختر كلمة جديدة من ٨ خانات على الأقل مع رقم ورمز خاص')
+  const salt=token()
+  db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,scryptSync(body.password,salt,64))
+  for(const [key,user] of sessions)if(user.actor===actor)sessions.delete(key)
+  res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0')
+  log(actor,'تغيير كلمة المرور')
+ }else if(path==='/api/product'){
+  transaction(()=>{
+   const {i,values,prices:amounts,original,previous,isNew}=body
+   const plans=JSON.parse(settings().prices)
+   check(Number.isInteger(i)&&i>=0&&i<=plans.length&&typeof isNew==='boolean')
+   check(isNew===(i===plans.length)&&JSON.stringify(get('product',i))===JSON.stringify(original)&&JSON.stringify(plans[i]||[])===JSON.stringify(previous),'تم تعديل القائمة من جلسة أخرى. حدّث الصفحة وأعد المحاولة.')
+   check(Array.isArray(amounts)&&[0,3].includes(amounts.length)&&amounts.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x),'راجع أسعار الاشتراك')
+   check(values.name.trim().length<=60&&Number.isInteger(+values.rank)&&+values.rank>=0)
+   const duplicate=plans.some((_,index)=>index!==i&&(get('product',index)?.name||shopNames[index]||'').trim().toLowerCase()===values.name.trim().toLowerCase())
+   check(!duplicate,'يوجد منتج بنفس الاسم.')
+   saveRecord({kind:'product',key:String(i),values},actor)
+   plans[i]=amounts
+   db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
+   log(actor,(isNew?'إضافة منتج · ':'تعديل منتج · ')+values.name)
+  })
+ }else if(path==='/api/record'){
+  transaction(()=>{
+   saveRecord(body,actor)
+   log(actor,(body.remove?'حذف ':'حفظ ')+body.kind+' · '+body.key)
+  })
+ }else if(path==='/api/enroll'){
+  check(!get('security','otp'))
+  const session=sessions.get(sid)
+  session.seed=randomBytes(20)
+  return send(200,{secret:base32(session.seed)})
+ }else if(path==='/api/otp'){
+  const enabled=!!get('security','otp')
+  const session=sessions.get(sid)
+  const seed=enabled?masterKey():session.seed
+  check(seed&&validOtp(seed,body.otp)&&typeof body.password==='string'&&timingSafeEqual(scryptSync(body.password,config.salt,64),config.hash),'تحقق من كلمة المرور والرمز')
+  if(enabled)drop('security','otp')
+  else put('security','otp',seal(seed.toString('hex')).toString('base64'))
+  delete session.seed
+  for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
+  log(actor,enabled?'تعطيل التحقق الثنائي':'تفعيل التحقق الثنائي')
+ }else if(path==='/api/backup'){
+  snapshot()
+  log(actor,'نسخة احتياطية')
+ }else if(path==='/api/revoke'){
+  for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
+  log(actor,'إغلاق الجلسات الأخرى')
+ }else if(path==='/api/units'){
+  check(typeof body.sku==='string'&&/^\d{1,3}-[012]$/.test(body.sku))
+  const rows=db.prepare('SELECT hash,secret FROM codes WHERE sku=? AND assigned IS NULL ORDER BY rowid').all(body.sku)
+  return send(200,rows.map(row=>{
+   const info=get('structured',row.hash)?JSON.parse(unseal(row.secret)):null
+   return {hash:row.hash,email:info?.email,profile:info?.profile,version:createHash('sha256').update(row.secret).digest('hex')}
+  }))
+ }else if(path==='/api/unit'){
+  transaction(()=>{
+   const unit=db.prepare('SELECT sku,secret FROM codes WHERE hash=? AND assigned IS NULL').get(body.hash)
+   check(unit&&createHash('sha256').update(unit.secret).digest('hex')===body.version,'تغيّر الملف أو تم حجزه، حدّث القائمة')
+   const info=JSON.parse(unseal(unit.secret))
+   check(info.profile&&typeof body.password==='string'&&body.password.length<=200&&typeof body.pin==='string')
+   if(body.password)info.password=body.password
+   if(body.pin){
+    check(/^\d{1,12}$/.test(body.pin),'راجع رمز الملف')
+    info.pin=body.pin
+   }
+   db.prepare('UPDATE codes SET secret=? WHERE hash=? AND assigned IS NULL').run(seal(JSON.stringify(info)),body.hash)
+   log(actor,'تعديل ملف متاح '+unit.sku)
+  })
+ }else if(path==='/api/import'){
+  transaction(()=>importCodes(body))
+ }else if(path==='/api/refund'){
+  transaction(()=>{
+   check(db.prepare('UPDATE orders SET status=4 WHERE id=? AND status IN(0,1)').run(body.id).changes,'تحقق من حالة الطلب')
+   log(actor,'تسجيل استرداد يدوي #'+body.id)
+  })
+ }else if(path==='/api/cancel'){
+  transaction(()=>cancel(body.id,actor))
+ }else if(path==='/api/status'){
+  transaction(()=>{
+   check([0,2].includes(body.status)&&db.prepare('UPDATE orders SET status=? WHERE id=? AND status=?').run(body.status===2?0:1,body.id,body.status).changes,'تم تعديل الطلب. حدّث الصفحة')
+   db.prepare('DELETE FROM holds WHERE id=?').run(body.id)
+   const items=JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items)
+   if(body.status===0||items.every(x=>x.auto)){
+    db.prepare('UPDATE orders SET status=1 WHERE id=?').run(body.id)
+    deliver(body.id)
+   }
+   log(actor,(body.status===0?'تسليم':'تحصيل')+' #'+body.id)
+  })
+ }else if(path==='/api/prices'){
+  check(Number.isInteger(body.i)&&prices[body.i]&&Array.isArray(body.values)&&body.values.length===3&&body.values.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x))
+  const latest=JSON.parse(settings().prices)
+  latest[body.i]=body.values
+  db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(latest))
+  log(actor,'تحديث الأسعار · '+body.i)
+ }else return send(404,{})
+ send(200,{})
+ }catch(error){send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
+}
+return {handle,finish(){
+ const value=JSON.stringify({users:[...sessions],attempts})
+ if(cloud&&value!==JSON.stringify(runtime))db.prepare('INSERT OR REPLACE INTO runtime VALUES(1,?)').run(value)
+ db.close()
+}}
+}

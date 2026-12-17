@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فشار | إدارة الاشتراكات</title>
-<script src="fonts.js"></script>
+<script src="/admin/fonts.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:auto;width:min(1120px,94%);background:radial-gradient(ellipse at 80% 0,#302016,transparent 55%),#140f0d;color:#fff3da;font:16px THs,Arial;min-height:100vh;padding:22px 0}
 header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -371,7 +371,16 @@ body.signin{display:grid;grid-template-columns:minmax(0,1fr);padding:20px;box-si
 <div id="panels"></div>
 <section><div class="bar"><h2 id="titleText"></h2><select id="filter" aria-label="حالة الطلب"><option value="">كل الحالات</option><option>بانتظار التسليم</option><option>تم التسليم</option><option>بانتظار الدفع</option><option>ملغي</option><option>مسترد</option></select><input type="search" style="font-size:16px" enterkeyhint="search" id="query" placeholder="رقم الطلب، الجوال أو المنصة"></div><div id="list"></div></section>
 <footer><a href="/index-download.html">واجهة HTML مستقلة</a><a href="/storefront.zip">الواجهة المضغوطة</a><a href="../store/#shop">عرض المتجر ↖</a></footer></main>
-<dialog id="modal"><form id="editor" tabindex="-1" autofocus></form><button onclick="modal.close()">إغلاق</button></dialog>
+<style>
+#modal{width:min(620px,94vw);max-height:88dvh;overflow:auto;padding:clamp(16px,3vw,28px);border-radius:22px}
+#modal::backdrop{background:#100904bf;backdrop-filter:blur(5px)}
+#modal[open]{animation:risePanel .2s ease-out}
+#modal label{display:grid;gap:6px;margin:14px 0}
+#modal input:not([type=checkbox]),#modal select,#modal button{min-height:44px;font-size:16px}
+#editor h2{margin-top:0;color:#ffdfab}
+@keyframes risePanel{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){#modal[open]{animation:none}}
+</style><dialog id="modal"><form id="editor" tabindex="-1" autofocus></form><button onclick="modal.close()">إغلاق</button></dialog>
 <script>
 const names=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 const colors=['#fa5252','#48dda0','#b093ff','#53baff','#ee5555']
@@ -410,6 +419,7 @@ function notice(message){
 async function post(path,body){
  const response=await fetch('/api/'+path,{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})
  if(response.status===401)return location.reload()
+ if(response.ok&&path==='password'){location.replace('/admin?changed=1');return}
  if(!response.ok)return alert(response.status===403?'الصلاحية غير متاحة لهذا الحساب':(await response.json()).message||'تعذر الحفظ')
  modal.close()
  localSearch=''
@@ -535,8 +545,8 @@ const forms={
  expiry:['تعديل التجديد',['end','تاريخ الانتهاء الجديد','date']],
  integration:['ربط واتساب في تذييل المتجر',['whatsapp','رقم الدعم بصيغة 9665XXXXXXXX']],
  alert:['تذكير داخلي',['title','نص التذكير'],['date','التاريخ','date']],
- staff:['حساب موظف',['name','اسم المستخدم بالإنجليزية'],['role','الصلاحية',[['sales','المبيعات والدعم'],['view','قراءة فقط']]],['password','كلمة المرور · ١٤ حرفًا على الأقل','password']],
- password:['تغيير كلمة المرور',['old','كلمة المرور الحالية','password'],['password','كلمة المرور الجديدة · ١٤ حرفًا على الأقل','password']],
+ staff:['حساب موظف',['name','اسم المستخدم بالإنجليزية'],['role','الصلاحية',[['sales','المبيعات والدعم'],['view','قراءة فقط']]],['password','كلمة المرور · ٨ خانات على الأقل مع رقم ورمز خاص','password']],
+ password:['تغيير كلمة المرور',['old','كلمة المرور الحالية','password'],['password','كلمة المرور الجديدة · ٨ خانات على الأقل مع رقم ورمز خاص','password']],
  fees:['رسوم التحصيل',['amount','رسوم الطلب بالريال','number']]
 }
 const extraForms={
@@ -784,6 +794,12 @@ function editRecord(kind,key=''){
   `<input name="${name}" type="${type}" ${type==="number"?'inputmode="decimal"':name==="whatsapp"?'inputmode="tel"':""} ${name==="image"?"":"required"} maxlength="300" ${type==='number'?'min="0" step="0.01"':''} value="${escapeText(value)}">`
   return '<label>'+label+control+'</label>'
  }).join('')+'<button class="active">حفظ</button>'
+ if(kind==='password'){
+  editor.elements.old.autocomplete='current-password'
+  editor.elements.password.autocomplete='new-password'
+  editor.elements.password.minLength=8
+  editor.querySelector('button.active').insertAdjacentHTML('beforebegin','<label>تأكيد كلمة المرور الجديدة<input type="password" name="confirmNew" required autocomplete="new-password" minlength="8"></label>')
+ }
  if(kind==='product'){
   editor.querySelector('button.active').insertAdjacentHTML('beforebegin','<label>رفع صورة من الجهاز<input type="file" accept="image/*" onchange="uploadPicture(this)"></label><img alt="معاينة الغلاف" style="width:100%;max-height:145px;object-fit:cover;border-radius:12px">')
   if(values.image)editor.querySelector('img').src=values.image
@@ -791,6 +807,12 @@ function editRecord(kind,key=''){
  editor.onsubmit=e=>{
   e.preventDefault()
   const values=Object.fromEntries(new FormData(editor))
+  if(['staff','password'].includes(kind)&&(!/\p{Nd}/u.test(values.password)||!/[\p{P}\p{S}]/u.test(values.password)||Array.from(values.password).length<8))return alert('اكتب ٨ خانات على الأقل مع رقم ورمز خاص مثل ! أو "')
+  if(kind==='password'){
+   if(values.password!==values.confirmNew)return alert('كلمتا المرور غير متطابقتين')
+   if(values.password===values.old)return alert('اختر كلمة مختلفة عن الحالية')
+   delete values.confirmNew
+  }
   if(['staff','password'].includes(kind))return post(kind,values)
   if(values.start&&values.end&&values.end<values.start)return alert('تاريخ النهاية يسبق البداية')
   if(kind==='bundle'&&values.first===values.second)return alert('اختر منصتين مختلفتين')
@@ -813,7 +835,7 @@ function erase(kind,key){
 }
 const eraseButton=(kind,key)=>button('حذف',`erase('${kind}','${key}')`)
 function collection(kind,describe){
- return editButton(kind,'','＋ '+forms[kind][0])+(entries(kind).map(([k,v])=>line(describe(k,v),editButton(kind,k)+eraseButton(kind,k))).join('')||empty)
+ return (entries(kind).map(([k,v])=>line(describe(k,v),editButton(kind,k)+eraseButton(kind,k))).join('')||empty)
 }
 function profitability(paid){
  const costs=paid.flatMap(o=>o.items)
@@ -843,7 +865,7 @@ function extra(name){
  case 'قوالب الرسائل':return collection('template',(k,v)=>v.title+'<br>'+v.text+button('نسخ',`navigator.clipboard.writeText(data.records.template['${k}'].text).then(()=>this.textContent='تم النسخ')`))
  case 'تحليلات الزيارات':return analytics()
  case 'النسخ الاحتياطي':return button('إنشاء نسخة الآن',"post('backup',{})")+'<p>نسخة يومية أثناء عمل الخادم. احتفظ بمفتاح تشفير الرموز منفصلًا عند نقل قاعدة البيانات.</p>'+data.backups.map(file=>line(new Date(+file.split('.')[0]).toLocaleString('ar-SA'),'<a href="/backup/'+file+'">تنزيل</a>')).join('')
- case 'أمان الحساب':return line('التحقق بخطوتين للمالك',button(data.otp?'تعطيل':'تفعيل','configureOtp()'))+editButton('password','','تغيير كلمة المرور')+button('إنهاء الجلسات الأخرى',"if(confirm('تسجيل خروج كل الجلسات الأخرى؟'))post('revoke',{})")+data.devices.map(s=>line(s.name+(s.current?' · الجلسة الحالية':''),'تنتهي '+new Date(s.expires).toLocaleString('ar-SA'))).join('')
+ case 'أمان الحساب':return line('التحقق بخطوتين للمالك',button(data.otp?'تعطيل':'تفعيل','configureOtp()'))+button('إنهاء الجلسات الأخرى',"if(confirm('تسجيل خروج كل الجلسات الأخرى؟'))post('revoke',{})")+data.devices.map(s=>line(s.name+(s.current?' · الجلسة الحالية':''),'تنتهي '+new Date(s.expires).toLocaleString('ar-SA'))).join('')
 
  case 'المخزون':return inventory()
  case 'الكوبونات':return '<p>يطبّق المتجر أعلى خصم بين الكوبون والعرض لكل منتج.</p>'+collection('coupon',offerText)
@@ -863,11 +885,11 @@ function extra(name){
  case 'الإشعارات':return [0,2].map(i=>line(states[i],button(num(orders.filter(o=>o.status===i).length)+' ‹','navigate(1,states['+i+'])'))).join('')+line('مخزون منخفض',button(num(low.length),'navigate(6)'))+line('تنتهي خلال أسبوع',button(num(expiring.filter(([,v])=>daysLeft(v.end)>=0&&daysLeft(v.end)<=7).length),'navigate(4)'))+collection('alert',(k,v)=>v.date+' · '+v.title)
  case 'السلات المتروكة':return '<p>سلات مجهولة بعد ٣٠ دقيقة من آخر تحديث، محفوظة لمدة ٣٠ يومًا.</p>'+(entries('cart').filter(([,v])=>Date.now()-v.time>=1800000).map(([k,v])=>line(v.lines.map(x=>names[x.id]+' × '+x.q).join('، ')+' · '+num(v.total/100)+' ريال',new Date(v.time).toLocaleDateString('ar-SA')+eraseButton('cart',k))).join('')||empty)
  case 'الربط والتكامل':return line('تنبيهات تيليجرام',data.telegram?'مفعّلة':'تحتاج إعداد الخادم')+line('واتساب الدعم · '+(rec.integration.main?.whatsapp||'غير مربوط'),editButton('integration','main','ربط واتساب'))+line('التحصيل والتسليم','يدوي')+line('بوابات الدفع','بانتظار حساب التاجر')
- case 'الإعدادات':return line('حجز الطلب · '+(rec.policy.main?.minutes||30)+' دقيقة',editButton('policy','main'))+ line('العملة والتوقيت','ريال سعودي · الرياض')+line('حد انخفاض الرصيد · '+num(limit),editButton('settings','main'))+editButton('password','','تغيير كلمة المرور')
- case 'المسلسلات':return data.catalog.map((title,i)=>line('<img class="showthumb" alt="" loading="lazy" src="/store/'+["breakingbad", "strangerthings", "squidgame", "moneyheist", "wednesday", "witcher", "alrawabi", "rashash", "alasouf", "alaasha", "alhayba", "btoloualrouh", "hotd", "got", "tlou", "penguin", "succession", "eshref", "theboys", "reacher", "fallout", "ringsofpower", "invincible", "jackryan"][i]+'-poster.jpg">'+escapeText(rec.show[i]?.title||title)+'<small>'+(rec.show[i]?.rating?'التقييم '+escapeText(rec.show[i].rating):'العنوان الأصلي')+'</small>',editButton('show',i))).join('')
+ case 'الإعدادات':return line('حجز الطلب · '+(rec.policy.main?.minutes||30)+' دقيقة',editButton('policy','main'))+ line('العملة والتوقيت','ريال سعودي · الرياض')+line('حد انخفاض الرصيد · '+num(limit),editButton('settings','main'))
+ case 'المسلسلات':return data.catalog.map((title,i)=>line('<img class="showthumb" alt="" loading="lazy" src="/assets/'+["breakingbad", "strangerthings", "squidgame", "moneyheist", "wednesday", "witcher", "alrawabi", "rashash", "alasouf", "alaasha", "alhayba", "btoloualrouh", "hotd", "got", "tlou", "penguin", "succession", "eshref", "theboys", "reacher", "fallout", "ringsofpower", "invincible", "jackryan"][i]+'-poster.jpg">'+escapeText(rec.show[i]?.title||title)+'<small>'+(rec.show[i]?.rating?'التقييم '+escapeText(rec.show[i].rating):'العنوان الأصلي')+'</small>',editButton('show',i))).join('')
  case 'تخصيص الواجهة':return editButton('appearance','main','اللون والإعلان')+ line((rec.theme.main?.first||'كل منصاتك،')+' '+(rec.theme.main?.second||'من متجر واحد.'),editButton('theme','main'))+'<a href="/store/" target="_blank">معاينة الواجهة ↖</a>'
  case 'سجل العمليات':return data.audit.map(x=>line(escapeText(x.actor)+' · '+escapeText(x.action),new Date(x.time.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}))).join('')||empty
- case 'الموظفون والصلاحيات':return data.role==='owner'?editButton('staff','','إضافة موظف')+line('owner','المالك')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
+ case 'الموظفون والصلاحيات':return data.role==='owner'?line('owner','المالك')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
  }
 }
 const desk=document.getElementById('desk'),launch=document.getElementById('launch')
@@ -876,14 +898,22 @@ const actions={2:'product',10:'ticket',12:'coupon',13:'offer',14:'alert',16:'sta
 const related=[[1,2,6,15],[3,5,9],[6,13,25],[4,9,1],[3,29,10],[15,22,1],[2,20,21],[8,2],[7,28,2],[1,26,10],[9,29,1],[12,30,29],[13,27,11],[2,12,25],[1,4,6],[5,22,30],[18,24],[19,24],[16,23],[8,17],[6,1],[6,22],[15,21],[18,24],[16,18],[2,13],[9,12],[12,15],[8,9],[10,4],[11,15]]
 const norm=s=>s.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))
 let tiles=true,localSearch='',reverseRows=false
-function jumpAdd(i){
- launch.close()
- navigate(i)
- if(i===2)edit()
- else editRecord(actions[i])
+function sectionAction(){
+ const owner=data.role==='owner'
+ if(!owner&&!(page===10&&data.role==='sales'))return ''
+ const kind=actions[page]
+ const controls={
+ 6:['＋ إضافة مخزون','importDialog()'],
+ 8:['تعديل الواجهة',"editRecord('appearance','main')"],
+ 17:['تعديل الربط',"editRecord('integration','main')"],
+ 19:['ضبط التنبيهات',"editRecord('settings','main')"],
+ 24:['تغيير كلمة المرور',"editRecord('password')"]
+ }
+ const action=controls[page]||(kind&&['＋ إضافة '+(page===2?'منتج':forms[kind][0]),page===2?'edit()':"editRecord('"+kind+"')"])
+ return action?'<button id="sectionAction" class="active" onclick="'+action[1]+'">'+action[0]+'</button>':''
 }
-function launcher(add){
- launch.innerHTML='<div class="topline"><h2>'+(add?'وش تبي تضيف؟':'انتقال سريع')+'</h2><button onclick="launch.close()">إغلاق</button></div><input type="search" autofocus aria-label="بحث سريع" placeholder="'+(add?'ابحث عن نوع الإضافة':'قسم، منتج، رقم طلب أو جوال')+'"><div id="hits"></div>'
+function launcher(){
+ launch.innerHTML='<div class="topline"><h2>انتقال سريع</h2><button onclick="launch.close()">إغلاق</button></div><input type="search" autofocus placeholder="ابحث عن قسم، منتج أو طلب"><div id="hits"></div>'
  const q=launch.querySelector('input'),out=launch.querySelector('#hits')
  function lookup(){
   let html=''
@@ -893,10 +923,9 @@ function launcher(add){
   }
   pages.forEach((n,i)=>{
    if(!allowed(i))return
-   if(add){if(actions[i])hit(i===2?'منتج جديد':forms[actions[i]][0],n,'jumpAdd('+i+')')}
-   else hit(n,Object.keys(groups).find(g=>groups[g].includes(n))||'الرئيسية','navigate('+i+')')
+   hit(n,Object.keys(groups).find(g=>groups[g].includes(n))||'الرئيسية','navigate('+i+')')
   })
-  if(!add&&term){
+  if(term){
    names.forEach((n,i)=>hit(data.records.product[i]?.name||n,'المنتجات','findProduct('+i+')'))
    data.orders.forEach((o,i)=>hit('#'+o.id+' · '+o.phone,states[o.status],'detail('+i+')'))
   }
@@ -913,7 +942,7 @@ function findProduct(i){
 }
 function workbar(){
  const owner=data.role==='owner'
- desk.innerHTML='<div class="topline"><button onclick="launcher(false)">بحث سريع</button>'+(owner?'<button class="active" onclick="launcher(true)">＋ إضافة</button>':'')+'<div class="jump">'+related[page].filter(allowed).map(i=>link(pages[i])).join('')+'</div></div>'
+ desk.innerHTML='<div class="topline"><button onclick="launcher()">بحث سريع</button>'+sectionAction()+'<div class="jump">'+related[page].filter(allowed).map(i=>link(pages[i])).join('')+'</div></div>'
  const paid=data.orders.filter(o=>o.status<2)
  const counts=states.map((s,i)=>data.orders.filter(o=>o.status===i).length)
  const stock=entries('stock'),limit=+(data.records.settings.main?.threshold??5)
@@ -990,7 +1019,7 @@ function sortProducts(v){sortBy=v;document.getElementById('catalogQuery').oninpu
 function render(){renderBody();
  list.classList.toggle('deck',[3,4,7,9,10,11,12,13,16,17,19,20,21,23,24,25,26,27,28,29].includes(page))
  workbar();if(page===2){desk.querySelector('select').value=sortBy;setMode()}}
-document.addEventListener('keydown',e=>{if(!document.body.classList.contains('open')&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open&&!launch.open){e.preventDefault();launcher(false)}})
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('open')&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open&&!launch.open){e.preventDefault();launcher()}})
 
 function renderBody(){
  document.querySelectorAll('#side button').forEach(btn=>{
@@ -1058,7 +1087,7 @@ function productsView(){
  list.innerHTML=`<div class="catalogTools">
  <input id="catalogQuery" type="search" placeholder="ابحث باسم المنتج" aria-label="البحث في المنتجات">
  <select id="catalogFilter" aria-label="حالة المنتج"><option value="">كل الحالات</option><option>متاح</option><option>مخفي</option><option>قريبًا</option><option>نفد</option></select>
- ${data.role==='owner'?'<button class="active" onclick="edit()">＋ إضافة منتج</button>':''}</div><div id="catalogRows"></div>`
+ </div><div id="catalogRows"></div>`
  const field=document.getElementById('catalogQuery')
  const status=document.getElementById('catalogFilter')
  function drawProducts(){

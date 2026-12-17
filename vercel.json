@@ -1,36 +1,52 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p dist && cp index.html dist/ && cp -R assets dist/ && cp admin/fonts.js dist/assets/",
+  "buildCommand": "mkdir -p dist/admin && cp -R assets dist/ && cp admin/fonts.js dist/admin/",
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/store",
-      "destination": "/index.html"
+      "source": "/",
+      "destination": "/api/panel?route=/"
     },
     {
-      "source": "/store/assets/:file",
-      "destination": "/assets/:file"
+      "source": "/index.html",
+      "destination": "/api/panel?route=/"
+    },
+    {
+      "source": "/store",
+      "destination": "/api/panel?route=/"
+    },
+    {
+      "source": "/store/:asset",
+      "destination": "/assets/:asset"
     },
     {
       "source": "/admin",
-      "destination": "/api/panel?op=page"
+      "destination": "/api/panel?route=/admin"
     },
     {
-      "source": "/api/login",
-      "destination": "/api/panel?op=login"
+      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|receipt|record|refund|revoke|staff|status|unit|units|visit)",
+      "destination": "/api/panel?route=/api/:op"
     },
     {
-      "source": "/api/data",
-      "destination": "/api/panel?op=data"
+      "source": "/image/:key",
+      "destination": "/api/panel?route=/image/:key"
     },
     {
-      "source": "/api/logout",
-      "destination": "/api/panel?op=logout"
+      "source": "/backup/:key",
+      "destination": "/api/panel?route=/backup/:key"
+    },
+    {
+      "source": "/storefront.zip",
+      "destination": "/api/panel?route=/storefront.zip"
+    },
+    {
+      "source": "/index-download.html",
+      "destination": "/api/panel?route=/index-download.html"
     }
   ],
   "functions": {
     "api/panel.mjs": {
-      "includeFiles": "admin/**"
+      "includeFiles": "{admin/**,store/index.html,index.html,offline.html,storefront.zip}"
     }
   }
 }
