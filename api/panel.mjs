@@ -80,6 +80,7 @@ export default async function handler(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({message}))}
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
+ if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
  if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite|storefront\.zip|index-download\.html)?$/.test(route))return fail(404,'غير موجود')
  if(req.method!=='GET'&&req.method!=='POST')return fail(405,'طلب غير صالح')
  if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
@@ -100,6 +101,8 @@ export default async function handler(req,res){
    if(headers['Content-Type']?.startsWith('text/html')&&code===200){
     const nonce=randomBytes(18).toString('base64')
     value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
+    // The static checkout srcdoc inherits the parent page's script policy.
+    if(route==='/')value=value.replace(/\\u003cscript(?=[ >])/g,tag=>tag+" nonce='"+nonce+"'")
     headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; upgrade-insecure-requests"
    }
    res.statusCode=code

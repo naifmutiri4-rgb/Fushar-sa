@@ -309,10 +309,15 @@ async function handle(req,res){
   }
   if(['/','/index.html','/store','/store/','/store/index.html'].includes(path)){
    if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#211710;color:#ffedca;text-align:center;padding:18vh 2em;font:22px Arial"><h1>🍿 فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
-   const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+config.prices+'[i][j]??null));'
+   const products=records('product')
+  const displayPrices=prices.map((plan,i)=>products[i]?.state==='hidden'?[]:plan)
+  for(const [id,p] of Object.entries(products)){
+   if(p.state==='hidden')products[id]={name:'غير متاح',state:'hidden',color:'#777777'}
+  }
+  const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+JSON.stringify(displayPrices)+'[i]?.[j]??null));'
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
-   const publicData={products:records('product'),appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published'),availability,today:today(),theme:get('theme','main'),contact:get('integration','main'),shows:records('show'),offers:records('offer')}
+   const publicData={products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published'),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
    const markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
   }
@@ -349,8 +354,8 @@ async function handle(req,res){
   attempts=attempts.filter(t=>t>Date.now()-60000)
   if(attempts.length>=8)return send(429,{})
   attempts.push(Date.now())
-  const name=body.name?.trim()
-  check(typeof name==='string'&&typeof body.password==='string')
+  const name=typeof body.name==='string'?body.name.trim():''
+  check(/^[a-zA-Z0-9_-]{3,24}$/.test(name)&&typeof body.password==='string'&&body.password.length<=300)
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   if(!user||!timingSafeEqual(scryptSync(body.password,user.salt,64),user.hash))return send(401,{})
   if(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp))return send(401,{})
@@ -411,7 +416,7 @@ async function handle(req,res){
   return send(200,{id:result.id})
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
- if(path==='/api/logout'){sessions.delete(sid);return send(200,{})}
+ if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
  if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image'].includes(path))&&!(role==='sales'&&(path==='/api/status'||(path==='/api/record'&&['ticket','note','expiry'].includes(body.kind)))))return send(403,{})
  expire()
  if(path==='/api/image'){
