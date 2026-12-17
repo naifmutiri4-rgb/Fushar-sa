@@ -53,7 +53,7 @@ button,select,input{background:#2a231f}
 @media(max-width:1050px){main{margin:0}aside{display:none}#menuBtn{display:block}body.open aside{display:block}body.open #shade{display:block;position:fixed;inset:0;background:#0008;z-index:3;width:100%}}
 @media(max-width:750px){#panels{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr}#stats button:first-child{grid-column:auto}#stats button{padding:10px;font-size:14px}strong{font-size:23px}h1{font-size:27px}header{justify-content:start}header a{margin-right:auto}#shortcuts button{flex:1;padding:7px;font-size:14px}#shortcuts{display:grid;grid-template-columns:1fr 1fr}.row bdi{overflow-wrap:anywhere}section{padding:13px}}
 dialog select{width:100%}.task{gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}.task button{margin:3px}.task b{font-weight:500}#list{padding-top:12px}#list>button:not(.row){background:#ffe5b9;color:#221a13}#list .task small{display:block;max-width:48ch}dialog{max-height:86dvh;overflow:auto}dialog input,dialog select{font-size:16px}
-.restricted #list button[onclick^="editRecord("],.restricted #list button[onclick^="erase("],.viewer #editor button,body:not(.owner) #editor button[onclick*="cancel"]{display:none}
+.restricted #list button[onclick^="editRecord("],.restricted #list button[onclick^="erase("],.viewer #editor button:not([type=submit]),body:not(.owner) #editor button[onclick*="cancel"]{display:none}
 textarea{width:100%;background:#18120e;color:inherit;border:1px solid #645342;padding:12px;font:16px monospace;direction:ltr}dialog{width:min(540px,94%)}dialog a{color:#ffde9b}dialog .task{font-size:14px}
 @media print{aside,header,footer,button:not(.row),#shortcuts{display:none!important}main{margin:0}body:has(dialog[open]) main{display:none}dialog[open]{position:static;max-height:none}body,dialog,section,.row{background:white;color:black}}
 dialog.orderPage{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:none;border-radius:0;padding:clamp(20px,5vw,65px) max(5%,calc((100vw - 820px)/2))}dialog.orderPage p{padding:12px 0;border-bottom:1px solid #ffffff14;gap:16px;flex-wrap:wrap}dialog.orderPage>button{position:sticky;bottom:0}dialog.orderPage h2{font-size:30px}
@@ -391,7 +391,8 @@ async function load(){
  const response=await fetch('/api/data')
  if(response.status===401||response.status===404)return location.reload();if(!response.ok)return alert('تعذّر تحديث اللوحة')
  data=await response.json()
- if(data.role!=="owner"&&![0,1,2,3,4,5,7,9,10,14].includes(page))page=0
+ const permitted=i=>data.role==='owner'||(data.role==='catalog'?[2,24]:[0,1,2,3,4,5,7,9,10,14,24]).includes(i)
+ if(!permitted(page))page=data.role==='catalog'?2:0
  for(const [index,product] of Object.entries(data.records.product)){
   names[index]=escapeText(product.name)
   colors[index]=product.color
@@ -401,7 +402,7 @@ async function load(){
  for(const [key,n] of Object.entries(data.codes))data.records.stock[key]={...data.records.stock[key],qty:String(n)}
  for(const node of side.querySelectorAll('[data-page]')){
   const index=Number(node.dataset.page)
-  node.hidden=data.role!=='owner'&&![0,1,2,3,4,5,7,9,10,14].includes(index)
+  node.hidden=!permitted(index)
  }
  side.querySelectorAll('details').forEach(d=>d.hidden=!d.querySelector('button:not([hidden])'))
  shortcuts.hidden=data.role!=='owner'
@@ -417,7 +418,13 @@ function notice(message){
  noticeTimer=setTimeout(()=>text.textContent='',3200)
 }
 async function post(path,body){
- const response=await fetch('/api/'+path,{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})
+ const submit=editor.querySelector('button.active')
+ if(submit?.dataset.posting)return
+ if(submit){submit.dataset.posting='yes';submit.disabled=true}
+ let response
+ try{response=await fetch('/api/'+path,{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})}
+ catch{return alert('تعذّر الاتصال، تحقق من الشبكة ثم أعد المحاولة')}
+ finally{if(submit){delete submit.dataset.posting;submit.disabled=false}}
  if(response.status===401)return location.reload()
  if(response.ok&&path==='password'){location.replace('/admin?changed=1');return}
  if(!response.ok)return alert(response.status===403?'الصلاحية غير متاحة لهذا الحساب':(await response.json()).message||'تعذر الحفظ')
@@ -545,7 +552,7 @@ const forms={
  expiry:['تعديل التجديد',['end','تاريخ الانتهاء الجديد','date']],
  integration:['ربط واتساب في تذييل المتجر',['whatsapp','رقم الدعم بصيغة 9665XXXXXXXX']],
  alert:['تذكير داخلي',['title','نص التذكير'],['date','التاريخ','date']],
- staff:['حساب موظف',['name','اسم المستخدم بالإنجليزية'],['role','الصلاحية',[['sales','المبيعات والدعم'],['view','قراءة فقط']]],['password','كلمة المرور · ٨ خانات على الأقل مع رقم ورمز خاص','password']],
+ staff:['حساب موظف',['name','اسم المستخدم بالإنجليزية'],['role','الصلاحية',[['catalog','إدارة المنتجات فقط'],['sales','المبيعات والدعم'],['view','قراءة فقط']]],['password','كلمة المرور · ٨ خانات على الأقل مع رقم ورمز خاص','password']],
  password:['تغيير كلمة المرور',['old','كلمة المرور الحالية','password'],['password','كلمة المرور الجديدة · ٨ خانات على الأقل مع رقم ورمز خاص','password']],
  fees:['رسوم التحصيل',['amount','رسوم الطلب بالريال','number']]
 }
@@ -864,8 +871,8 @@ function extra(name){
  case 'التقييمات':return collection('review',(k,v)=>v.name+' · '+v.rating+'/5 · '+(v.state==='published'?'منشور':'مراجعة')+'<br>'+v.text)
  case 'قوالب الرسائل':return collection('template',(k,v)=>v.title+'<br>'+v.text+button('نسخ',`navigator.clipboard.writeText(data.records.template['${k}'].text).then(()=>this.textContent='تم النسخ')`))
  case 'تحليلات الزيارات':return analytics()
- case 'النسخ الاحتياطي':return button('إنشاء نسخة الآن',"post('backup',{})")+'<p>نسخة يومية أثناء عمل الخادم. احتفظ بمفتاح تشفير الرموز منفصلًا عند نقل قاعدة البيانات.</p>'+data.backups.map(file=>line(new Date(+file.split('.')[0]).toLocaleString('ar-SA'),'<a href="/backup/'+file+'">تنزيل</a>')).join('')
- case 'أمان الحساب':return line('التحقق بخطوتين للمالك',button(data.otp?'تعطيل':'تفعيل','configureOtp()'))+button('إنهاء الجلسات الأخرى',"if(confirm('تسجيل خروج كل الجلسات الأخرى؟'))post('revoke',{})")+data.devices.map(s=>line(s.name+(s.current?' · الجلسة الحالية':''),'تنتهي '+new Date(s.expires).toLocaleString('ar-SA'))).join('')
+ case 'النسخ الاحتياطي':return button('إنشاء نسخة الآن',"post('backup',{})")+'<p>أنشئ نسخة يدويًا قبل التعديلات الكبيرة. احتفظ بمفتاح تشفير الرموز منفصلًا عند نقل قاعدة البيانات.</p>'+data.backups.map(file=>line(new Date(+file.split('.')[0]).toLocaleString('ar-SA'),'<a href="/backup/'+file+'">تنزيل</a>')).join('')
+ case 'أمان الحساب':return data.role!=='owner'?'<p>تغيير كلمة المرور يخص حسابك فقط ويُنهي جلساتك السابقة.</p>':line('التحقق بخطوتين للمالك',button(data.otp?'تعطيل':'تفعيل','configureOtp()'))+button('إنهاء الجلسات الأخرى',"if(confirm('تسجيل خروج كل الجلسات الأخرى؟'))post('revoke',{})")+data.devices.map(s=>line(s.name+(s.current?' · الجلسة الحالية':''),'تنتهي '+new Date(s.expires).toLocaleString('ar-SA'))).join('')
 
  case 'المخزون':return inventory()
  case 'الكوبونات':return '<p>يطبّق المتجر أعلى خصم بين الكوبون والعرض لكل منتج.</p>'+collection('coupon',offerText)
@@ -889,7 +896,7 @@ function extra(name){
  case 'المسلسلات':return data.catalog.map((title,i)=>line('<img class="showthumb" alt="" loading="lazy" src="/assets/'+["breakingbad", "strangerthings", "squidgame", "moneyheist", "wednesday", "witcher", "alrawabi", "rashash", "alasouf", "alaasha", "alhayba", "btoloualrouh", "hotd", "got", "tlou", "penguin", "succession", "eshref", "theboys", "reacher", "fallout", "ringsofpower", "invincible", "jackryan"][i]+'-poster.jpg">'+escapeText(rec.show[i]?.title||title)+'<small>'+(rec.show[i]?.rating?'التقييم '+escapeText(rec.show[i].rating):'العنوان الأصلي')+'</small>',editButton('show',i))).join('')
  case 'تخصيص الواجهة':return editButton('appearance','main','اللون والإعلان')+ line((rec.theme.main?.first||'كل منصاتك،')+' '+(rec.theme.main?.second||'من متجر واحد.'),editButton('theme','main'))+'<a href="/store/" target="_blank">معاينة الواجهة ↖</a>'
  case 'سجل العمليات':return data.audit.map(x=>line(escapeText(x.actor)+' · '+escapeText(x.action),new Date(x.time.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}))).join('')||empty
- case 'الموظفون والصلاحيات':return data.role==='owner'?line('owner','المالك')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
+ case 'الموظفون والصلاحيات':return data.role==='owner'?line('owner','المالك')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':x.role==='catalog'?'إدارة المنتجات فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
  }
 }
 const desk=document.getElementById('desk'),launch=document.getElementById('launch')
@@ -900,7 +907,7 @@ const norm=s=>s.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[٠-٩]/
 let tiles=true,localSearch='',reverseRows=false
 function sectionAction(){
  const owner=data.role==='owner'
- if(!owner&&!(page===10&&data.role==='sales'))return ''
+ if(!owner&&page!==24&&!(page===2&&data.role==='catalog')&&!(page===10&&data.role==='sales'))return ''
  const kind=actions[page]
  const controls={
  6:['＋ إضافة مخزون','importDialog()'],
@@ -1035,7 +1042,7 @@ function renderBody(){
  document.body.classList.toggle('owner',data.role==='owner');const readonly=data.role==='view'
  const restricted=readonly||data.role!=='owner'&&![0,1,3,4,9,10].includes(page)
  document.body.classList.toggle('restricted',restricted)
- document.body.classList.toggle('viewer',readonly)
+ document.body.classList.toggle('viewer',readonly&&page!==24)
  
  filter.hidden=query.hidden=page>=2
  if(page>2){
@@ -1096,7 +1103,7 @@ function productsView(){
    const balance=durations.map((_,j)=>data.records.stock[i+'-'+j]?.qty)
    const state=product?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':balance.every(x=>Number(x)===0)?'نفد':'متاح'
    const values=durations.map((d,j)=>`<span><small>${d}</small><b>${data.prices[i][j]?num(data.prices[i][j])+' ريال':'—'}</b></span>`).join('')
-   const actions=data.role==='owner'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="showInventory(${i})">المخزون</button></div>`:''
+   const actions=data.role==='catalog'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button></div>`:data.role==='owner'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="showInventory(${i})">المخزون</button></div>`:''
    return {amount:data.prices[i][0]??Infinity,rank:Number(product?.rank??i),state,name,html:`<article class="catalogItem">
     <div class="identity"><img alt="" src="${escapeText(coverFor(i))}" onerror="this.hidden=true"><div><h3>${name}</h3><small class="${state==='متاح'?'ok':'tag'}">${state}</small></div></div>
     <div class="priceGroup">${values}</div>${actions}</article>`}
@@ -1107,7 +1114,7 @@ function productsView(){
  drawProducts()
 }
 function edit(i=names.length){
- if(data.role!=='owner')return
+ if(!['owner','catalog'].includes(data.role))return
  const isNew=i===names.length
  const old=data.records.product[i]||null
  const prices=data.prices[i]||[]

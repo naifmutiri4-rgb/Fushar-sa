@@ -200,6 +200,8 @@ mkdirSync(folder,{recursive:true})
 function snapshot(){
  const file=folder+'/'+Date.now()+'.sqlite'
  db.prepare('VACUUM INTO ?').run(file)
+ const copy=new DatabaseSync(file)
+ try{copy.exec('DELETE FROM runtime; VACUUM')}finally{copy.close()}
  return file
 }
 function backupDaily(){
@@ -237,9 +239,9 @@ function extraRecord(kind,key,v){
 }
 function adminData(role,actor,prices,sid){
  const owner=role==='owner'
- const fields=owner?[...kinds,...managers]:['product','expiry','delivery',...(role==='sales'?['note','ticket']:[])]
+ const fields=owner?[...kinds,...managers]:role==='catalog'?['product']:['product','expiry','delivery',...(role==='sales'?['note','ticket']:[])]
  const datasets=Object.fromEntries([...kinds,...managers].map(k=>[k,fields.includes(k)?records(k):{}]))
- const orders=db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
+ const orders=role==='catalog'?[]:db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
  for(const order of orders){
   if(role==='view')order.phone='••••••'+order.phone.slice(-4)
   order.coupon=owner?get('orderCoupon',order.id):null;order.items=JSON.parse(order.items)
@@ -351,6 +353,7 @@ async function handle(req,res){
   const user=name==='owner'?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   if(!user||!timingSafeEqual(scryptSync(body.password,user.salt,64),user.hash))return send(401,{})
   if(name==='owner'&&get('security','otp')&&!validOtp(masterKey(),body.otp))return send(401,{})
+  attempts.pop()
   const id=token()
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
   sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000})
@@ -408,7 +411,7 @@ async function handle(req,res){
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
  if(path==='/api/logout'){sessions.delete(sid);return send(200,{})}
- if(role!=='owner'&&!(role==='sales'&&(path==='/api/status'||(path==='/api/record'&&['ticket','note','expiry'].includes(body.kind)))))return send(403,{})
+ if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image'].includes(path))&&!(role==='sales'&&(path==='/api/status'||(path==='/api/record'&&['ticket','note','expiry'].includes(body.kind)))))return send(403,{})
  expire()
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
@@ -421,17 +424,19 @@ async function handle(req,res){
   check(typeof body.name==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(body.name)&&body.name!=='owner')
   if(body.remove)db.prepare('DELETE FROM staff WHERE name=?').run(body.name)
   else{
-   check(['sales','view'].includes(body.role)&&strong(body.password),'كلمة المرور تحتاج ٨ خانات على الأقل مع رقم ورمز خاص')
+   check(['catalog','sales','view'].includes(body.role)&&strong(body.password),'كلمة المرور تحتاج ٨ خانات على الأقل مع رقم ورمز خاص')
    const salt=token()
    db.prepare('INSERT OR REPLACE INTO staff VALUES(?,?,?,?)').run(body.name,salt,scryptSync(body.password,salt,64),body.role)
   }
   for(const [key,value] of sessions)if(value.actor===body.name)sessions.delete(key)
   log(actor,'تحديث حساب '+body.name)
  }else if(path==='/api/password'){
-  check(typeof body.old==='string'&&timingSafeEqual(scryptSync(body.old,config.salt,64),config.hash),'كلمة المرور الحالية غير صحيحة')
+  const account=role==='owner'?config:db.prepare('SELECT * FROM staff WHERE name=?').get(actor)
+  check(typeof body.old==='string'&&timingSafeEqual(scryptSync(body.old,account.salt,64),account.hash),'كلمة المرور الحالية غير صحيحة')
   check(strong(body.password)&&body.old!==body.password,'اختر كلمة جديدة من ٨ خانات على الأقل مع رقم ورمز خاص')
   const salt=token()
-  db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,scryptSync(body.password,salt,64))
+  if(role==='owner')db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,scryptSync(body.password,salt,64))
+  else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,scryptSync(body.password,salt,64),actor)
   for(const [key,user] of sessions)if(user.actor===actor)sessions.delete(key)
   res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0')
   log(actor,'تغيير كلمة المرور')
