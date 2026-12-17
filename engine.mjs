@@ -300,6 +300,7 @@ async function handle(req,res){
  const {actor,role,expires}=sessions.get(sid)||{}
  const authorized=expires>Date.now()
  const config=settings()
+ const ownerLogin=get("security","ownerLogin")||"owner"
  const prices=JSON.parse(config.prices)
  if(req.method==='GET'){
   if(/^\/image\/[a-f0-9]{64}$/.test(path)){
@@ -348,11 +349,11 @@ async function handle(req,res){
   attempts=attempts.filter(t=>t>Date.now()-60000)
   if(attempts.length>=8)return send(429,{})
   attempts.push(Date.now())
-  const name=body.name||'owner'
+  const name=body.name?.trim()
   check(typeof name==='string'&&typeof body.password==='string')
-  const user=name==='owner'?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
+  const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   if(!user||!timingSafeEqual(scryptSync(body.password,user.salt,64),user.hash))return send(401,{})
-  if(name==='owner'&&get('security','otp')&&!validOtp(masterKey(),body.otp))return send(401,{})
+  if(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp))return send(401,{})
   attempts.pop()
   const id=token()
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
@@ -423,7 +424,7 @@ async function handle(req,res){
   return send(200,{url:'/image/'+key})
  }
  if(path==='/api/staff'){
-  check(typeof body.name==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(body.name)&&body.name!=='owner')
+  check(typeof body.name==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(body.name)&&body.name!=='owner'&&body.name!==ownerLogin)
   if(body.remove)db.prepare('DELETE FROM staff WHERE name=?').run(body.name)
   else{
    check(['catalog','sales','view'].includes(body.role)&&strong(body.password),'كلمة المرور تحتاج ٨ خانات على الأقل مع رقم ورمز خاص')
@@ -437,9 +438,17 @@ async function handle(req,res){
   check(typeof body.old==='string'&&timingSafeEqual(scryptSync(body.old,account.salt,64),account.hash),'كلمة المرور الحالية غير صحيحة')
   check(strong(body.password)&&body.old!==body.password,'اختر كلمة جديدة من ٨ خانات على الأقل مع رقم ورمز خاص')
   const salt=token()
-  if(role==='owner')db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,scryptSync(body.password,salt,64))
+  if(role==='owner'){
+   const login=body.newLogin??ownerLogin
+   check(typeof login==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(login)&&!db.prepare('SELECT 1 FROM staff WHERE name=?').get(login),'اسم غير متاح')
+   const hash=scryptSync(body.password,salt,64)
+   transaction(()=>{
+    put('security','ownerLogin',login)
+    db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,hash)
+   })
+  }
   else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,scryptSync(body.password,salt,64),actor)
-  for(const [key,user] of sessions)if(user.actor===actor)sessions.delete(key)
+  for(const [key,user] of sessions)if(user.actor===actor||(role==='owner'&&user.role==='owner'))sessions.delete(key)
   res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0')
   log(actor,'تغيير كلمة المرور')
  }else if(path==='/api/product'){

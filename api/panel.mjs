@@ -74,6 +74,9 @@ async function run(path,req,body){
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Frame-Options','DENY')
+ res.setHeader('Strict-Transport-Security','max-age=31536000')
+ res.setHeader('Referrer-Policy','no-referrer')
+ res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
  res.setHeader('X-Content-Type-Options','nosniff')
  const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({message}))}
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
@@ -94,6 +97,11 @@ export default async function handler(req,res){
  for(let i=0;i<4;i++){
   try{
    const [code,headers,value]=await run(route,req,body)
+   if(headers['Content-Type']?.startsWith('text/html')&&code===200){
+    const nonce=randomBytes(18).toString('base64')
+    value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
+    headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; upgrade-insecure-requests"
+   }
    res.statusCode=code
    for(const [k,v] of Object.entries(headers))res.setHeader(k,v)
    return res.end(value)

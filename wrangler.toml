@@ -12,3 +12,13 @@ html_handling = "none"
 
 [[r2_buckets]]
 binding = "PRODUCT_IMAGES"
+
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "8701"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "ORDER_LIMIT"
+namespace_id = "8702"
+simple = { limit = 20, period = 60 }
