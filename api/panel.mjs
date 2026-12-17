@@ -49,7 +49,8 @@ async function run(path,req,body){
   try{await app.handle(input,response)}finally{app.finish()}
   const next=readFileSync(db)
   if((code<400||path==='/api/login')&&!next.equals(original||Buffer.alloc(0))){
-   await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag}:{allowOverwrite:false})})
+   if(current&&!current.blob.etag)throw Error("Missing storage revision")
+   await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
    cloud.after?.()
   }
   if(code===200)for(const name of readdirSync(folder)){
@@ -77,7 +78,7 @@ export default async function handler(req,res){
    for(const [k,v] of Object.entries(headers))res.setHeader(k,v)
    return res.end(value)
   }catch(e){
-   if(e instanceof BlobPreconditionFailedError&&i<3)continue
+   if(e instanceof BlobPreconditionFailedError&&i<3){await new Promise(r=>setTimeout(r,60+Math.random()*200));continue}
    console.error('Storage operation failed',e.name,e.code,e.constructor.name,e.stack?.split('\n')[1]?.slice(0,160),e.constructor.name.startsWith('Blob')?e.message.slice(0,130):'')
    return fail(503,'تعذّر الاتصال بالتخزين، أعد المحاولة')
   }
