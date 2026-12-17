@@ -78,7 +78,7 @@ export default async function handler(req,res){
    return res.end(value)
   }catch(e){
    if(e instanceof BlobPreconditionFailedError&&i<3)continue
-   console.error('Storage operation failed',e.name,e.code)
+   console.error('Storage operation failed',e.name,e.code,e.constructor.name,e.stack?.split('\n')[1]?.slice(0,160),e.constructor.name.startsWith('Blob')?e.message.slice(0,130):'')
    return fail(503,'تعذّر الاتصال بالتخزين، أعد المحاولة')
   }
  }
