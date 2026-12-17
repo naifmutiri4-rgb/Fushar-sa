@@ -96,7 +96,7 @@ export default async function handler(req,res){
  }
  for(let i=0;i<4;i++){
   try{
-   const [code,headers,value]=await run(route,req,body)
+   let [code,headers,value]=await run(route,req,body)
    if(headers['Content-Type']?.startsWith('text/html')&&code===200){
     const nonce=randomBytes(18).toString('base64')
     value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
