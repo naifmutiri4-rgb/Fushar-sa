@@ -9,3 +9,6 @@ command = "node cloudflare/build.mjs"
 directory = "./.cf-static"
 binding = "ASSETS"
 html_handling = "none"
+
+[[r2_buckets]]
+binding = "PRODUCT_IMAGES"

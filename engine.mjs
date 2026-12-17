@@ -342,7 +342,7 @@ async function handle(req,res){
  if(req.method!=='POST'||req.headers['x-fushar']!=='1')return send(403,{})
  req.setEncoding('utf8')
  let raw=''
- for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&role==='owner'&&['/api/image','/api/import'].includes(path)?1800000:60000))return send(413,{})}
+ for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&((role==='owner'&&path==='/api/import')||(['owner','catalog'].includes(role)&&path==='/api/image'))?1800000:60000))return send(413,{})}
  const body=JSON.parse(raw)
  if(path==='/api/login'){
   attempts=attempts.filter(t=>t>Date.now()-60000)
@@ -417,6 +417,8 @@ async function handle(req,res){
   const jpg=Buffer.from(body.jpg,'base64')
   check(jpg[0]===255&&jpg[1]===216&&jpg[2]===255&&jpg.length<1300000)
   const key=createHash('sha256').update(jpg).digest('hex')
+  const remote=await cloud?.uploadImage?.(key,jpg)
+  if(remote)return send(200,{url:remote})
   put('image',key,jpg.toString('base64'))
   return send(200,{url:'/image/'+key})
  }

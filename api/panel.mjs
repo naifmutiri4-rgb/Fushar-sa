@@ -1,5 +1,5 @@
 import {get,put,list,BlobPreconditionFailedError} from '@vercel/blob'
-import {randomBytes,createCipheriv,createDecipheriv,createHmac} from 'node:crypto'
+import {timingSafeEqual,randomBytes,createCipheriv,createDecipheriv,createHmac} from 'node:crypto'
 import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync,mkdirSync} from 'node:fs'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import {Readable} from 'node:stream'
@@ -8,6 +8,18 @@ import {createApp} from '../engine.mjs'
 const file='fushar/state-v1.bin'
 const access='private'
 const key=Buffer.from(process.env.FUSHAR_STATE_KEY||'','hex')
+function sign(id,time){
+ return createHmac('sha256',key).update('product-image:'+id+':'+time).digest('hex')
+}
+async function uploadImage(id,jpg){
+ const time=Date.now()
+ const url='https://fushar-sa.naifmutiri1.workers.dev/media/'+id+'.jpg'
+ try{
+  const result=await fetch(url,{method:'PUT',redirect:'error',headers:{'X-Image-Proof':time+'.'+sign(id,time),'Content-Type':'image/jpeg'},body:jpg,signal:AbortSignal.timeout(6000)})
+  if(result.status===201&&result.headers.get('x-image-id')===id)return url
+ }catch{}
+ return null
+}
 function pack(bytes){
  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv)
  const payload=Buffer.concat([cipher.update(gzipSync(bytes)),cipher.final()])
@@ -33,7 +45,7 @@ async function run(path,req,body){
   const original=current?await unpack(current):null
   if(original)writeFileSync(db,original)
   mkdirSync(folder)
-  const cloud={vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[]}
+  const cloud={uploadImage,vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[]}
   if(path==='/api/data'||path.startsWith('/backup/')){
    const {blobs}=await list({prefix:'fushar/backups/'})
    cloud.backups=blobs.map(b=>b.pathname.split('/').pop()).sort().reverse()
@@ -71,6 +83,14 @@ export default async function handler(req,res){
  if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
  let body=req.body||{}
  try{if(typeof body==='string'||Buffer.isBuffer(body))body=JSON.parse(String(body))}catch{return fail(400,'بيانات غير صالحة')}
+ if(route==='/api/verifyupload'){
+  const {id,proof}=body||{}
+  if(req.method!=='POST'||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||typeof proof!=='string'||!/^\d{13}\.[a-f0-9]{64}$/.test(proof))return fail(403,'')
+  const [time,mac]=proof.split('.')
+  if(Math.abs(Date.now()-Number(time))>30000||!timingSafeEqual(Buffer.from(mac),Buffer.from(sign(id,time))))return fail(403,'')
+  res.statusCode=204
+  return res.end()
+ }
  for(let i=0;i<4;i++){
   try{
    const [code,headers,value]=await run(route,req,body)
