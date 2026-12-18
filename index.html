@@ -1098,6 +1098,28 @@ body:has(#co.co) .fly2{display:none}
 #shopGrid .ask b{font-size:14px}
 #shopGrid .btn{width:100%;padding:0;min-height:44px}
 }
+
+#shopGrid .option .visual{height:auto!important;aspect-ratio:1.83;isolation:isolate;border-radius:15px}
+.filmArt,.soundArt,.pArt,.ownArt{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;object-fit:cover}
+.filmArt{display:flex;direction:ltr;background:#100d0b}
+#shopGrid .visual .filmArt img,.pArt .filmArt img{width:36%;height:136%!important;object-fit:cover;object-position:center 1%;margin-top:-2%;flex:none;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);margin-left:-3.8%}
+.filmArt img:first-child{margin-left:-1%!important}
+#shopGrid .visual .ownArt{height:100%!important}
+#shopGrid .visual .word{position:absolute;inset:auto 0 0;padding:16% 0 4%;background:linear-gradient(transparent,#0b0807df 72%,#0b0807);color:#fff;font:bold clamp(19px,3vw,40px)/1.1 THs,Arial;text-shadow:0 2px 6px #000}
+#shopGrid [data-pid=netflix] .word{color:#ff3038;font-family:Impact,Arial;font-weight:1000;letter-spacing:-.05em}
+#shopGrid [data-pid=shahid] .word{color:#46ffc8;font-family:THd}
+#shopGrid [data-pid=youtube] .visual .word{font-size:clamp(12px,2vw,25px)}
+.soundArt{display:flex;align-items:center;justify-content:space-evenly;background:radial-gradient(ellipse at center,#cc1425,#37040d 75%);padding-bottom:12%}
+.soundArt i{width:1%;background:#ff98986b;border-radius:10px}
+.soundArt em{position:absolute;width:24%;aspect-ratio:1.45;border-radius:22%;background:red;display:grid;place-items:center;box-shadow:0 6px 30px #460000}
+.soundArt em:before{content:"";width:31%;aspect-ratio:1;background:white;clip-path:polygon(0 0,100% 50%,0 100%)}
+#ppage .pArt{height:clamp(210px,28vw,340px);z-index:-2}
+#ppage .mood{background:color-mix(in srgb,var(--c) 10%,#120d0b)}
+#ppage .mood:before{background:linear-gradient(transparent 0%,color-mix(in srgb,var(--c) 10%,#120d0b) 99%) top/100% clamp(210px,28vw,340px) no-repeat}
+#ppage .mood .mc{padding:clamp(145px,19vw,240px) 0 24px;width:90%}
+#ppage .synopsis{font-size:16px;line-height:1.8;color:#ebdfcf;margin:8px 0;max-width:54ch}
+#ppage .mood .ds{font-weight:bold;color:#ffdfa5}
+@media(max-width:600px){#ppage .synopsis{font-size:14px}#shopGrid .option .visual{aspect-ratio:1.4}#shopGrid .visual .word{font-size:19px}}
 </style></head>
 <body><div style="position:fixed;bottom:8px;left:10px;background:#211811;color:#fff1db;padding:5px 12px;border-radius:15px;z-index:99999;font:13px Arial;pointer-events:none">معاينة فقط · الطلب والدفع غير مفعّلين</div>
 
@@ -1622,15 +1644,29 @@ const ytArt='<div class="yt"><svg viewBox="0 0 24 24" fill="currentColor"><path 
 const igArt='<div class="yt" style="background:linear-gradient(150deg,#f9a43b,#e4405f 45%,#8a3ab9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".9" fill="currentColor"/></svg></div>';
 const priceH=(p,i)=>{const x=p.plans[i];return x&&x.price!=null?`<div class="pr2"><b>${fa(x.price)}</b>ريال</div>`:`<div class="pr2 ask"><b>${p.soon?'قريبًا':'السعر عند الطلب'}</b></div>`};
 const buyBtn=(p,i,c='',pg='')=>{const x=p.plans[i];if(publicData.availability[SP.indexOf(p)+'-'+i]===0)return '<button class="btn ghost add2" disabled>نفدت الكمية</button>';return x&&x.price!=null?`<button type="button" class="btn ${c}" data-buy="${p.id}"${pg}>أضف للسلة</button>`:`<span class="btn ghost off ${c}" aria-disabled="true">السعر قريب</span>`};
+const cinema={
+ netflix:['NETFLIX','كل حلقة تغيّر حساباتك','من مختبر والتر وايت إلى ألعاب البقاء','تابع تحوّل مدرّس كيمياء في Breaking Bad، أو جرّب تحل لغز اختفاء ويل مع أصدقائه في Stranger Things. وإذا ودّك بتحدّي، اختر لاعبك في Squid Game وشوف كم جولة يصمد.', ['squidgame','breakingbad','strangerthings']],
+ shahid:['شاهد','حكايات من قلب الحارة','من بيوت الرياض إلى طرق المطاردة','عيش تفاصيل الحارة مع عزيزة في شارع الأعشى، وارجع مع عائلة الطيان لأيام العاصوف. وإذا تغيّر مزاجك، ادخل في مطاردة رشاش على طرق الصحراء.', ['alaasha','rashash','alasouf']],
+ osn:['OSN+','صراع على العرش والبقاء','تاج واحد وعائلات ما تعرف الهدنة','ابدأ مع آل تارغاريان في House of the Dragon، ثم تابع صراع البيوت في Game of Thrones. ولتجربة مختلفة، رافق جول وإيلي في رحلتهم عبر عالم The Last of Us.', ['got','tlou','hotd']],
+ prime:['prime video','مغامرات خارج المألوف','وش ينتظرك برا الملجأ؟','اكتشف مع لوسي وش صار للعالم في Fallout، أو تتبّع أول خيط في قضية جاك ريتشر. وإذا تحب الفانتازيا، ارجع للأرض الوسطى مع غالادريال في The Rings of Power.', ['fallout','reacher','ringsofpower']],
+ youtube:['YouTube Premium','مقاطعك وموسيقاك بلا إعلانات','من أول مشوار لآخر أغنية','شغّل بودكاستك واقفل الشاشة والصوت يكمل. حمّل مقاطعك قبل السفر وشاهدها بلا إنترنت، واستمع لقوائمك على YouTube Music Premium.',[]]
+};
+const coverArt=p=>{
+ const c=cinema[p.id];
+ if(p.info?.image)return '<img class="ownArt" alt="" src="'+esc(p.info.image)+'">';
+ if(!c)return '';
+ if(!c[4].length)return '<span class="soundArt" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<i style="height:'+Math.round(13+52*Math.sin(i*4)**2)+'%"></i>').join('')+'<em></em></span>';
+ return '<span class="filmArt" aria-hidden="true">'+c[4].map(id=>'<img alt="" loading="lazy" src="'+esc(AS(p.id+'/'+id+'-poster.jpg'))+'">').join('')+'</span>'
+};
 const card=(p,k)=>{
  const i=sel[p.id]??best(p), available=p.plans.some(x=>x.price!=null);
  if(p.info?.state==='hidden')return '';const label=p.info?.name||['NETFLIX','شاهد','OSN+','prime video','YouTube'][k]||p.name;
  const offer=publicData.offers[k]
  const offerText=offer&&offer.start<=publicData.today&&offer.end>=publicData.today?'خصم '+fa(+offer.percent)+'٪ عند الدفع · ':''
  return `<article class="option" data-pid="${p.id}" style="order:${Number(p.info?.rank??k)};--c:${p.c};--idx:${k}">
- <button class="visual" data-open="${p.id}">${p.info?.image?`<img src="${esc(p.info.image)}" style="width:100%;height:144px;object-fit:cover" alt="${esc(label)}">`:`<span class="word" dir="ltr">${esc(label)}</span>`}</button>
+ <button class="visual" data-open="${p.id}" aria-label="تفاصيل ${esc(p.name)}">${coverArt(p)}${p.info?.image?'':`<span class="word" dir="auto">${esc(cinema[p.id]?.[0]||label)}</span>`}</button>
  <div class="description"><div class="titlebar"><h3><bdi>${esc(p.name)}</bdi></h3><button class="read" data-open="${p.id}">التفاصيل ‹</button></div>
- <p>${offerText}${p.info?.description?esc(p.info.description):p.shows.length?p.shows.slice(0,3).map(o=>'<bdi>'+esc(o.t)+'</bdi>').join('، '):'بدون إعلانات، تحميل وتشغيل بالخلفية'}</p></div>
+ <p>${offerText}${esc(p.info?.description||cinema[p.id]?.[1]||p.name)}</p></div>
  <div class="seg2" style="--d:${i}" role="group" aria-label="مدة اشتراك ${p.name}">${p.plans.map((pl,j)=>`<button data-p="${p.id}" data-di="${j}" aria-pressed="${i===j}">${pl.d}${available?'<strong>'+fa(pl.price)+' ريال</strong>':''}</button>`).join('')}</div>
  <div class="actionRow">${available?priceH(p,i)+buyBtn(p,i,'add2'):'<div class="pr2 ask"><b>السعر قريبًا</b></div><button class="btn ghost" data-open="'+p.id+'">عن الباقة</button>'}</div></article>`}
 const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
@@ -1775,13 +1811,9 @@ const moH=p=>{const i=sel[p.id]??best(p),x=p.plans[i]||{},pr=x.price!=null?fa(x.
       <div class="mslip"><div style="--k:0"><span>الإيميل</span><b dir="ltr">•••@•••.com</b></div><div style="--k:1"><span>الرمز</span><b>••••••</b></div><div style="--k:2"><span>رقم ملفك</span><b>•</b></div></div></div></div>
     <span class="tapd"></span></div></div>
    <ol class="mcap">${S.map((c,k)=>`<li data-mk="${k}"${k?'':' class="on"'}><b>${c[0]}</b><p>${c[1]}</p><i></i></li>`).join('')}</ol></div>`};
-const pg=p=>{const i=sel[p.id]??best(p),all=p.shows.map(s=>AS(p.id+'/'+s.s+'-poster.jpg'));
-  const wall=(all.length?all:P.filter(x=>x.shows.length).flatMap(x=>x.shows.slice(0,3).map(s=>AS(x.id+'/'+s.s+'-poster.jpg'))));
-  const W=Array.from({length:24},(_,k)=>wall[k%wall.length]);
-  const yt=!p.shows.length;
-  const ds=yt?'يوتيوب بدون إعلانات، تحمّل المقاطع، وتشغّلها والشاشة مقفلة، ومعه يوتيوب ميوزك.':`اشتراك ${esc(p.name)} يفتح لك مكتبتها كاملة. من اللي فيها: ${p.shows.slice(0,3).map(s=>'<bdi>'+esc(s.t)+'</bdi>').join('، ')}، وغيرها.`;
-  const long=yt?`اشتراك يوتيوب بريميوم يغيّر طريقة استخدامك ليوتيوب: تشوف أي مقطع بدون ما يقطعك إعلان، تنزّل المقاطع وتشوفها بدون نت، وتقفل الشاشة والصوت يكمل. ومعه يوتيوب ميوزك بدون إعلانات. تختار المدة اللي تناسبك، تدفع من هنا، وتوصلك البيانات على جوالك.`
-    :`اشتراك ${esc(p.name)} يعطيك مكتبة المنصة كاملة طول مدة اشتراكك: مسلسلات وأفلام تشوفها وقت ما تبي. من اللي تلقاه فيها: ${p.shows.map(s=>'<bdi>'+esc(s.t)+'</bdi>').join('، ')}. تختار المدة اللي تناسبك، تدفع من هنا، وتوصلك بيانات الحساب على جوالك.`;
+const pg=p=>{const i=sel[p.id]??best(p),c=cinema[p.id],yt=p.id==='youtube';
+  const ds=esc(c?.[2]||p.name);
+  const long=esc(p.info?.description||c?.[3]||'اختر مدة الاشتراك المناسبة لك.');
   const inc=(yt?ytFe.map(f=>[f[0],f[1]]):[[`حساب أو ملف جاهز على <bdi>${esc(p.name)}</bdi>`,'تدخل وتبدأ تشوف على طول.'],[`مكتبة <bdi>${esc(p.name)}</bdi> كاملة`,'طول مدة اشتراكك.']])
     .concat([['بياناتك على جوالك','الإيميل والرمز ورقم ملفك.'],['المدة اللي تختارها',p.plans.map(x=>esc(x.d)).join('، ')],['دفع داخل الموقع','Apple Pay ومدى وفيزا أو ماستركارد أو PayPal.']]);
   const G=genres(p),vibe=G.length?P.filter(x=>x.id!==p.id).flatMap(x=>x.shows.filter(s=>(s.g||'').split('·').some(t=>G.includes(t.trim()))).map(s=>({x,s}))).slice(0,8):[];
@@ -1789,16 +1821,15 @@ const pg=p=>{const i=sel[p.id]??best(p),all=p.shows.map(s=>AS(p.id+'/'+s.s+'-pos
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
     <button type="button" class="btn sm" data-cart>السلة · <span data-n>${fa(cnt())}</span></button></div>
   <div class="productIntro"><section class="mood" style="--c:${p.c}">
-    <div class="mw" aria-hidden="true">${W.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>
-
-    <div class="mc ppin"><span class="kick ap2" style="--d:.15s"><i></i>اشتراك <bdi>${esc(p.name)}</bdi></span>
+    <div class="pArt" aria-hidden="true">${coverArt(p)}</div>
+    <div class="mc ppin"><span class="kick ap2" style="--d:.15s"><i></i>اشتراك رقمي</span>
       <h1 class="ap2" style="--d:.25s"><bdi>${esc(p.name)}</bdi></h1>
-      <p class="ds ap2" style="--d:.38s">${ds}</p>
+      <p class="ds ap2" style="--d:.38s">${ds}</p><p class="synopsis">${long}</p>
       <div class="facts ap2" style="--d:.5s"><span>توصلك البيانات على جوالك</span></div></div>
   </section>
   <div class="buy ppin ap2" style="--c:${p.c};--d:.6s" data-pid2="${p.id}"><p class="lbo">اختر مدة الاشتراك</p>${optsH(p,i)}<div class="bx">${priceH(p,i)}${buyBtn(p,i,'',' data-pg')}</div></div>
   </div><section class="psec" style="--c:${p.c}"><h2>عن الباقة</h2>
-    <div class="pd"><div><p class="lead2">${long}</p><h3>وش تشمل الباقة؟</h3><ul class="inc">${inc.map(f=>`<li>${CK}<span>${f[0]}<small>${f[1]}</small></span></li>`).join('')}</ul></div>
+    <div class="pd"><div><h3>وش تشمل الباقة؟</h3><ul class="inc">${inc.map(f=>`<li>${CK}<span>${f[0]}<small>${f[1]}</small></span></li>`).join('')}</ul></div>
     <dl class="spec"><div><dt>المنصة</dt><dd><bdi>${esc(p.name)}</bdi></dd></div><div><dt>المدد</dt><dd>${p.plans.map(x=>esc(x.d)).join(' · ')}</dd></div><div><dt>السعر</dt><dd>${fromP(p)}</dd></div><div><dt>التسليم</dt><dd>على رقم جوالك</dd></div><div><dt>الدفع</dt><dd>Apple Pay · مدى · فيزا · ماستركارد · PayPal</dd></div>${G.length?`<div><dt>التصنيفات</dt><dd>${G.map(esc).join(' · ')}</dd></div>`:''}</dl></div></section>
   <section class="psec"><h2>كيف تطلب؟</h2><p class="lead">كذا يمشي طلبك من البداية للنهاية.</p>${moH(p)}</section>
   ${p.shows.length?`<section class="psec"><h2>وش فيها؟</h2><p class="lead">عيّنة من اللي تلقاه في <bdi>${esc(p.name)}</bdi>.</p>
