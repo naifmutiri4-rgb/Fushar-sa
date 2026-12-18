@@ -1109,10 +1109,19 @@ body:has(#co.co) .fly2{display:none}
 #shopGrid [data-pid=netflix] .word{color:#ff3038;font-family:Impact,Arial;font-weight:1000;letter-spacing:-.05em}
 #shopGrid [data-pid=shahid] .word{color:#46ffc8;font-family:THd}
 #shopGrid [data-pid=youtube] .visual .word{font-size:clamp(12px,2vw,25px)}
-.soundArt{display:flex;align-items:center;justify-content:space-evenly;background:radial-gradient(ellipse at center,#cc1425,#37040d 75%);padding-bottom:12%}
-.soundArt i{width:1%;background:#ff98986b;border-radius:10px}
-.soundArt em{position:absolute;width:24%;aspect-ratio:1.45;border-radius:22%;background:red;display:grid;place-items:center;box-shadow:0 6px 30px #460000}
-.soundArt em:before{content:"";width:31%;aspect-ratio:1;background:white;clip-path:polygon(0 0,100% 50%,0 100%)}
+.creatorWall{position:absolute;inset:0;display:flex;direction:ltr;background:#790b13;overflow:hidden;isolation:isolate}
+.creatorWall>span{width:36%;flex:none;position:relative;overflow:hidden;clip-path:polygon(11% 0,100% 0,89% 100%,0 100%);margin-left:-3.6%}
+.creatorWall>span:first-child{margin-left:-.4%}
+#shopGrid .visual .creatorWall img,#ppage .creatorWall img{position:absolute;top:0;left:0;width:100%;height:100%!important;object-fit:cover;object-position:50% 0%;max-width:none}
+.creatorWall>span:nth-child(2) img{object-position:24% 0%!important}
+.creatorWall>span:last-child img{object-position:36% 0%!important;transform:scale(1.85);transform-origin:36% 0}
+.creatorWall:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#66000b 0%,transparent 57%),linear-gradient(90deg,#63100955,transparent 40%,#76000822)}
+#shopGrid [data-pid=youtube] .visual .word{display:flex;align-items:center;justify-content:center;gap:.28em;font:700 clamp(12px,2.9vw,31px)/1.15 Arial,sans-serif;letter-spacing:-.05em}
+#shopGrid [data-pid=youtube] .word:before{content:"";width:1.32em;height:.94em;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Crect width='28' height='20' rx='5' fill='red'/%3E%3Cpath fill='white' d='M11 5L20 10L11 15Z'/%3E%3C/svg%3E")}
+#ppage .pArt:has(.creatorWall){height:auto;aspect-ratio:1.9;max-height:340px}
+#ppage .mood:has(.creatorWall):before{background:linear-gradient(transparent 13%,#2a0e0e 96%) top/100% min(340px,53cqw) no-repeat}
+#ppage .mood:has(.creatorWall){container-type:inline-size;background:#2a0e0e}
+#ppage .mood:has(.creatorWall) .mc{padding-top:min(235px,36cqw)}
 #ppage .pArt{height:clamp(210px,28vw,340px);z-index:-2}
 #ppage .mood{background:color-mix(in srgb,var(--c) 10%,#120d0b)}
 #ppage .mood:before{background:linear-gradient(transparent 0%,color-mix(in srgb,var(--c) 10%,#120d0b) 99%) top/100% clamp(210px,28vw,340px) no-repeat}
@@ -1649,13 +1658,13 @@ const cinema={
  shahid:['شاهد','حكايات من قلب الحارة','من بيوت الرياض إلى طرق المطاردة','عيش تفاصيل الحارة مع عزيزة في شارع الأعشى، وارجع مع عائلة الطيان لأيام العاصوف. وإذا تغيّر مزاجك، ادخل في مطاردة رشاش على طرق الصحراء.', ['alaasha','rashash','alasouf']],
  osn:['OSN+','صراع على العرش والبقاء','تاج واحد وعائلات ما تعرف الهدنة','ابدأ مع آل تارغاريان في House of the Dragon، ثم تابع صراع البيوت في Game of Thrones. ولتجربة مختلفة، رافق جول وإيلي في رحلتهم عبر عالم The Last of Us.', ['got','tlou','hotd']],
  prime:['prime video','مغامرات خارج المألوف','وش ينتظرك برا الملجأ؟','اكتشف مع لوسي وش صار للعالم في Fallout، أو تتبّع أول خيط في قضية جاك ريتشر. وإذا تحب الفانتازيا، ارجع للأرض الوسطى مع غالادريال في The Rings of Power.', ['fallout','reacher','ringsofpower']],
- youtube:['YouTube Premium','مقاطعك وموسيقاك بلا إعلانات','من أول مشوار لآخر أغنية','شغّل بودكاستك واقفل الشاشة والصوت يكمل. حمّل مقاطعك قبل السفر وشاهدها بلا إنترنت، واستمع لقوائمك على YouTube Music Premium.',[]]
+ youtube:['YouTube Premium','مقاطعك وموسيقاك بلا إعلانات','من تحديات دحومي إلى رحلات ريان','تابع دحومي 999 وعبدالله OG وريان مجرم قيمز بدون إعلانات. حمّل حلقاتك قبل السفر، أو اقفل الشاشة وخلّ الصوت يكمل. ويشمل اشتراكك YouTube Music Premium.',[]]
 };
 const coverArt=p=>{
  const c=cinema[p.id];
  if(p.info?.image)return '<img class="ownArt" alt="" src="'+esc(p.info.image)+'">';
  if(!c)return '';
- if(!c[4].length)return '<span class="soundArt" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<i style="height:'+Math.round(13+52*Math.sin(i*4)**2)+'%"></i>').join('')+'<em></em></span>';
+ if(p.id==='youtube')return `<span class="creatorWall" aria-hidden="true">${['yt-rayan.jpg','yt-og.jpg','yt-d7oomy.jpg'].map(file=>`<span><img src="${esc(AS(file))}" alt=""></span>`).join('')}</span>`;
  return '<span class="filmArt" aria-hidden="true">'+c[4].map(id=>'<img alt="" loading="lazy" src="'+esc(AS(p.id+'/'+id+'-poster.jpg'))+'">').join('')+'</span>'
 };
 const card=(p,k)=>{
