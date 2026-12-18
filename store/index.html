@@ -1131,6 +1131,45 @@ body:has(#co.co) .fly2{display:none}
 @media(max-width:600px){#ppage .synopsis{font-size:14px}#shopGrid .option .visual{aspect-ratio:1.4}#shopGrid .visual .word{font-size:19px}}
 </style></head>
 <body>
+<style>#spl{position:fixed;inset:0;z-index:2147483646;background:#0f0a07;display:grid;place-items:center;overflow:hidden;}#spl.exit{animation:splOut .6s cubic-bezier(.7,0,.3,1) 0s forwards}
+#spl .lk{position:relative;width:340px;height:160px}
+#spl .sb{position:absolute;left:50%;top:50%;width:112px;height:140px;margin:-74px 0 0 -56px;animation:sbUp .8s cubic-bezier(.2,.85,.25,1) .15s both,sbR .75s cubic-bezier(.65,0,.25,1) 1.55s forwards}
+#spl .sb circle{transform-box:fill-box;transform-origin:50% 100%;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.75s + var(--i)*80ms)}
+#spl .sw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Aref Ruqaa","THd",serif;font-weight:700;font-size:96px;line-height:1;color:#F6EEDF;white-space:nowrap;opacity:0;animation:swIn .8s cubic-bezier(.2,.8,.2,1) 1.6s forwards}
+@keyframes sbUp{from{transform:translateY(70vh)}to{transform:none}}
+@keyframes sbR{from{transform:none}to{transform:translateX(112px) scale(.86)}}
+@keyframes kUp{from{transform:scale(0) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@keyframes swIn{0%{opacity:0;transform:translate(-20%,-50%);filter:blur(10px)}100%{opacity:1;transform:translate(-78%,-50%);filter:none}}
+@keyframes splOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+@media (max-width:420px){#spl .lk{transform:scale(.82)}}
+
+#pwall img:not(.decoded),.filmArt img:not(.decoded),.creatorWall img:not(.decoded),.tile img:not(.decoded),.dc-item img:not(.decoded),.visual img:not(.decoded),img.failedArt{opacity:0!important}
+.filmArt,.creatorWall{background:linear-gradient(135deg,#261e19,#130f0d)}
+#shopGrid .visual .filmArt img,.pArt .filmArt img{margin-top:-6%}
+#shopGrid .visual:after{content:"فشار";position:absolute;top:0;right:0;padding:5px 9px 14px 22px;font:700 clamp(14px,2vw,23px)/1.2 THd,serif;color:#fff5df;text-shadow:0 1px 4px black;background:radial-gradient(ellipse at top right,#100907d9,transparent 73%);pointer-events:none}
+.clipBox{max-width:760px;margin:22px auto;padding:18px;background:#231613;border-radius:20px}
+.clipBox button,.clipBox a{display:inline-block;cursor:pointer;padding:11px 15px;color:#ffe7ce;font:inherit;border-radius:14px;background:#ffffff10;margin:4px;border:0}
+.clipBox button[aria-pressed=true]{background:#ffe7ce;color:#21150f}
+.clipBox iframe{width:100%;aspect-ratio:16/9;min-height:210px;border:0;border-radius:14px;margin-top:12px}
+.clipBox p{color:#dfcebd;line-height:1.7}
+@media(prefers-reduced-motion:reduce){#spl,#spl *{animation:none!important}#spl{display:none}}
+</style><div id="spl" aria-hidden="true"><div class="lk"><svg class="sb" viewBox="0 0 90 112"><g fill="#F2B45A"><circle style="--i:5" cx="45" cy="13" r="10"/><circle style="--i:3" cx="32" cy="24" r="12"/><circle style="--i:4" cx="58" cy="24" r="12"/><circle style="--i:0" cx="20" cy="38" r="12"/><circle style="--i:1" cx="45" cy="34" r="14"/><circle style="--i:2" cx="70" cy="38" r="12"/></g><rect x="6" y="44" width="78" height="9" rx="3" fill="#F6EEDF"/><path d="M10 52h70l-8 58H18z" fill="#F6EEDF"/><path d="M26.5 52h10l-1.6 58h-7.4zM53.5 52h10l-5.4 58h-7.4z" fill="#C2412D"/></svg><span class="sw">فشار</span></div></div>
+
+<script>(()=>{
+ const e=document.getElementById('spl'),start=performance.now();
+ let seen=false;try{seen=sessionStorage.getItem('fsh_spl')==='1';sessionStorage.setItem('fsh_spl','1')}catch{}
+ if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)e.remove();
+ const close=()=>{if(e.isConnected){e.classList.add('exit');setTimeout(()=>e.remove(),650)}};
+ e.onclick=close;setTimeout(close,5200);
+ const ready=new Set();
+ function reveal(img){const url=img.src;const done=()=>{if(img.src!==url||!img.naturalWidth)return;img.classList.remove('failedArt');img.classList.add('decoded');if(img.closest('#pwall')){ready.add(url);if(ready.size===6)setTimeout(close,Math.max(0,2900-performance.now()+start))}};
+ if(img.decode)img.decode().then(done,done);else done()}
+ document.addEventListener('load',ev=>{if(ev.target instanceof HTMLImageElement)reveal(ev.target)},true);
+ document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof HTMLImageElement))return;img.classList.add('failedArt');const u=new URL(img.src,location.href);
+ if(u.origin!==location.origin||!u.pathname.startsWith('/assets/')||u.search)return;
+ setTimeout(()=>{if(!img.isConnected||img.src!==u.href)return;u.search='?retry=1';img.src=u.href},650)},true);
+ document.addEventListener('DOMContentLoaded',()=>Array.from(document.images).filter(i=>i.complete&&i.naturalWidth).forEach(reveal))
+})()</script>
 
 <div class="grain" aria-hidden="true"></div>
 
@@ -1199,7 +1238,7 @@ body:has(#co.co) .fly2{display:none}
             <div class="sbar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
             <div class="scr">
               <div class="sc s1"><div class="art"><span class="sun"></span><span class="hill"></span><span class="hill b"></span></div>
-                <span class="ad">إعلان · تخطّي بعد ٥</span><span class="pill ok">بدون إعلانات</span><div class="prog"><i></i></div></div>
+                <span class="ad">مثال على إعلان</span><span class="pill ok">بدون إعلانات</span><div class="prog"><i></i></div></div>
               <div class="sc s2"><svg class="ringv" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="fil"/></svg>
                 <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg>
                 <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -1439,7 +1478,7 @@ if(publicData.contact){
   area.append(message)
  }
  const receipts=document.createElement('details')
- receipts.innerHTML='<summary style="padding:14px;cursor:pointer">طلباتي على هذا الجهاز</summary>'
+ receipts.innerHTML='<summary style="padding:14px;cursor:pointer">طلباتي المحفوظة في هذا المتصفح</summary>'
  receipts.id='deviceOrders'
  document.querySelector('.aup[data-ap="1"]').append(receipts)
  function renderDelivery(host,result){
@@ -1546,7 +1585,7 @@ addEventListener('resize',()=>drawReel(0));
 /* ---------- hero poster wall ---------- */
 {const w=$('#pwall'),L=ALL.map(o=>poster(o.p,o.s)),n=L.length,C=innerWidth<700?7:9;
  for(let c=0;c<C;c++){const col=document.createElement('div');col.className='pcol'+(c%2?' dn':'');col.style.setProperty('--d',(60+(c*7)%23)+'s');
-  const l=[];for(let k=0;k<6;k++)l.push(L[(c*5+k*3)%n]);[...l,...l].forEach(src=>{const i=new Image();i.alt='';i.decoding='async';i.loading='lazy';i.src=src;col.append(i)});w.append(col)}}
+  const l=[];for(let k=0;k<6;k++)l.push(L[(c*5+k*3)%n]);[...l,...l].forEach(src=>{const i=new Image();i.alt='';i.decoding='async';i.loading='eager';col.append(i);i.src=src});w.append(col)}}
 /* ---------- wall: scroll-linked opposing rows ---------- */
 {const rows=[...document.querySelectorAll('.row')],half=Math.ceil(M/2);
  rows.forEach((row,ri)=>{const set=ALL.slice(ri?half:0,ri?M:half);let html='';
@@ -1574,7 +1613,7 @@ dc.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(
 let x0=null,moved=false;dc.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false});
 dc.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>40){moved=true;go(act+(e.clientX<x0?1:-1))}x0=null;setTimeout(()=>moved=false,0)});
 const ytF=[
- ['بدون إعلانات','شاهد أي مقطع بدون ما يقطعك إعلان.','<path d="M3 7h18v10H3z"/><path d="M4 20L20 4"/>'],
+ ['بدون إعلانات','مع بريميوم ما تحتاج تضغط «تخطّي» لإعلانات يوتيوب. رعايات صانع المحتوى داخل الفيديو ممكن تبقى.','<path d="M3 7h18v10H3z"/><path d="M4 20L20 4"/>'],
  ['تحميل','نزّل المقاطع وشاهدها بدون نت.','<path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/>'],
  ['تشغيل بالخلفية','اقفل الشاشة والصوت يكمل.','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 9l5 3-5 3z"/>'],
  ['يوتيوب ميوزك','موسيقى بدون إعلانات معاه.','<circle cx="8" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M11 17V5l10-2v12"/>']];
@@ -1820,6 +1859,16 @@ const moH=p=>{const i=sel[p.id]??best(p),x=p.plans[i]||{},pr=x.price!=null?fa(x.
       <div class="mslip"><div style="--k:0"><span>الإيميل</span><b dir="ltr">•••@•••.com</b></div><div style="--k:1"><span>الرمز</span><b>••••••</b></div><div style="--k:2"><span>رقم ملفك</span><b>•</b></div></div></div></div>
     <span class="tapd"></span></div></div>
    <ol class="mcap">${S.map((c,k)=>`<li data-mk="${k}"${k?'':' class="on"'}><b>${c[0]}</b><p>${c[1]}</p><i></i></li>`).join('')}</ol></div>`};
+document.addEventListener('click',event=>{
+ const btn=event.target.closest('#ppage .clipBox [data-video]');if(!btn)return;
+ const box=btn.closest('.clipBox'),host=box.querySelector('.viewer'),id=btn.dataset.video;
+ const active=btn.getAttribute('aria-pressed')==='true';
+ box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!active&&b===btn)));host.replaceChildren();if(active)return;
+ const player=document.createElement('iframe'),link=document.createElement('a');
+ player.title=btn.textContent;player.allowFullscreen=true;player.allow='autoplay; encrypted-media; picture-in-picture';player.referrerPolicy='strict-origin-when-cross-origin';
+ player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&autoplay=1';
+ link.href='https://www.youtube.com/watch?v='+id;link.textContent='افتح المقطع في يوتيوب';host.append(player,link)
+});
 const pg=p=>{const i=sel[p.id]??best(p),c=cinema[p.id],yt=p.id==='youtube';
   const ds=esc(c?.[2]||p.name);
   const long=esc(p.info?.description||c?.[3]||'اختر مدة الاشتراك المناسبة لك.');
@@ -1837,7 +1886,13 @@ const pg=p=>{const i=sel[p.id]??best(p),c=cinema[p.id],yt=p.id==='youtube';
       <div class="facts ap2" style="--d:.5s"><span>توصلك البيانات على جوالك</span></div></div>
   </section>
   <div class="buy ppin ap2" style="--c:${p.c};--d:.6s" data-pid2="${p.id}"><p class="lbo">اختر مدة الاشتراك</p>${optsH(p,i)}<div class="bx">${priceH(p,i)}${buyBtn(p,i,'',' data-pg')}</div></div>
-  </div><section class="psec" style="--c:${p.c}"><h2>عن الباقة</h2>
+  </div>
+  ${yt?`<section class="psec"><div class="clipBox"><h2>وش تبي تشوف؟</h2><p>اختر مقطعًا من قناة صاحبه. المعاينة تستخدم حسابك الحالي في يوتيوب، وقد تظهر إعلانات إذا ما كان عندك بريميوم.</p>
+  <button type="button" data-video="ZsnSLJrU45g" aria-pressed="false">▶ عبدالله OG</button>
+  <button type="button" data-video="cEsH9TLoV3s" aria-pressed="false">▶ دحومي 999</button>
+  <button type="button" data-video="OCUsO0eugxk" aria-pressed="false">▶ مجرم قيمز</button>
+  <div class="viewer"></div><p>المقاطع من قنوات أصحابها، ولا تعني توصيتهم بالمتجر.</p></div></section>`:''}
+  <section class="psec" style="--c:${p.c}"><h2>عن الباقة</h2>
     <div class="pd"><div><h3>وش تشمل الباقة؟</h3><ul class="inc">${inc.map(f=>`<li>${CK}<span>${f[0]}<small>${f[1]}</small></span></li>`).join('')}</ul></div>
     <dl class="spec"><div><dt>المنصة</dt><dd><bdi>${esc(p.name)}</bdi></dd></div><div><dt>المدد</dt><dd>${p.plans.map(x=>esc(x.d)).join(' · ')}</dd></div><div><dt>السعر</dt><dd>${fromP(p)}</dd></div><div><dt>التسليم</dt><dd>على رقم جوالك</dd></div><div><dt>الدفع</dt><dd>Apple Pay · مدى · فيزا · ماستركارد · PayPal</dd></div>${G.length?`<div><dt>التصنيفات</dt><dd>${G.map(esc).join(' · ')}</dd></div>`:''}</dl></div></section>
   <section class="psec"><h2>كيف تطلب؟</h2><p class="lead">كذا يمشي طلبك من البداية للنهاية.</p>${moH(p)}</section>
@@ -1873,7 +1928,7 @@ const openP=(id,push)=>{const p=SP.find(x=>x.id===id);if(!p)return;cur=id;
   PG.innerHTML=pg(p);PG.scrollTop=0;PG.classList.add('on');document.documentElement.classList.add('pp-on');document.body.style.overflow='hidden';
   if(push&&location.hash!=='#p-'+id){try{history.pushState({p:id},'','#p-'+id)}catch(e){}}
   setTimeout(()=>{const b=PG.querySelector('[data-back]');b&&b.focus({preventScroll:true})},60);moStart()};
-const closeP=()=>{if(!PG.classList.contains('on'))return;moStop();PG.classList.remove('on');document.documentElement.classList.remove('pp-on');document.body.style.overflow='';cur=null;if(pgFrom)pgFrom.focus({preventScroll:true})};
+const closeP=()=>{if(!PG.classList.contains('on'))return;moStop();PG.querySelector('.viewer')?.replaceChildren();PG.classList.remove('on');document.documentElement.classList.remove('pp-on');document.body.style.overflow='';cur=null;if(pgFrom)pgFrom.focus({preventScroll:true})};
 const syncPg=()=>{if(!cur)return;const p=SP.find(x=>x.id===cur),i=sel[cur]??best(p);
   PG.querySelectorAll('.opts button').forEach((b,j)=>b.setAttribute('aria-checked',j===i));
   PG.querySelectorAll('[data-pid2]').forEach(w=>{const sg=w.querySelector('.seg2');if(sg){sg.style.setProperty('--d',i);sg.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
@@ -1896,17 +1951,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap&text=%D9%81%D8%B4%D8%A7%D8%B1" rel="stylesheet">
 <style>
 .logo svg.bkt{width:25px!important;height:31px!important}
-#spl{position:fixed;inset:0;z-index:300;background:#0f0a07;display:grid;place-items:center;overflow:hidden;animation:splOut .6s cubic-bezier(.7,0,.3,1) 3s forwards}
-#spl .lk{position:relative;width:340px;height:160px}
-#spl .sb{position:absolute;left:50%;top:50%;width:112px;height:140px;margin:-74px 0 0 -56px;animation:sbUp .8s cubic-bezier(.2,.85,.25,1) .15s both,sbR .75s cubic-bezier(.65,0,.25,1) 1.55s forwards}
-#spl .sb circle{transform-box:fill-box;transform-origin:50% 100%;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.75s + var(--i)*80ms)}
-#spl .sw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Aref Ruqaa","THd",serif;font-weight:700;font-size:96px;line-height:1;color:#F6EEDF;white-space:nowrap;opacity:0;animation:swIn .8s cubic-bezier(.2,.8,.2,1) 1.6s forwards}
-@keyframes sbUp{from{transform:translateY(70vh)}to{transform:none}}
-@keyframes sbR{from{transform:none}to{transform:translateX(112px) scale(.86)}}
-@keyframes kUp{from{transform:scale(0) translateY(20px);opacity:0}to{transform:none;opacity:1}}
-@keyframes swIn{0%{opacity:0;transform:translate(-20%,-50%);filter:blur(10px)}100%{opacity:1;transform:translate(-78%,-50%);filter:none}}
-@keyframes splOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
-@media (max-width:420px){#spl .lk{transform:scale(.82)}}
 .poem .pc{font-family:"Aref Ruqaa","THd",serif!important;font-weight:700;animation:none!important;transform:none!important}
 .poem .pc::before,.poem .pc::after{display:none!important;animation:none!important}
 .poem .hl::after{display:none!important}
@@ -1941,10 +1985,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
 .toast2.on{transform:translate(-50%,0);opacity:1}
 @media (prefers-reduced-motion:reduce){.toast2{transition:opacity .2s}}
 </style>
-<div id="spl" aria-hidden="true" hidden><div class="lk"><svg class="sb" viewBox="0 0 90 112"><g fill="#F2B45A"><circle style="--i:5" cx="45" cy="13" r="10"/><circle style="--i:3" cx="32" cy="24" r="12"/><circle style="--i:4" cx="58" cy="24" r="12"/><circle style="--i:0" cx="20" cy="38" r="12"/><circle style="--i:1" cx="45" cy="34" r="14"/><circle style="--i:2" cx="70" cy="38" r="12"/></g><rect x="6" y="44" width="78" height="9" rx="3" fill="#F6EEDF"/><path d="M10 52h70l-8 58H18z" fill="#F6EEDF"/><path d="M26.5 52h10l-1.6 58h-7.4zM53.5 52h10l-5.4 58h-7.4z" fill="#C2412D"/></svg><span class="sw">فشار</span></div></div>
-<script>(()=>{const e=document.getElementById('spl');let seen=false;try{seen=sessionStorage.getItem('fsh_spl')==='1';sessionStorage.setItem('fsh_spl','1')}catch(x){}
-if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){e.remove();return}
-e.hidden=false;const done=()=>e.remove();e.addEventListener('click',done);e.addEventListener('animationend',ev=>{if(ev.animationName==='splOut')done()});setTimeout(done,4200)})()</script>
+
 <div class="tab2" id="tab2" role="navigation" aria-label="التنقل">
 <a href="#top" data-t="top" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
 <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>الاشتراكات</a>
