@@ -34,6 +34,11 @@ CREATE TABLE IF NOT EXISTS staff(name TEXT PRIMARY KEY, salt TEXT, hash BLOB, ro
 const get=(kind,key)=>JSON.parse(db.prepare('SELECT v FROM records WHERE kind=? AND k=?').get(kind,String(key))?.v||'null')
 const put=(kind,key,value)=>db.prepare('INSERT OR REPLACE INTO records VALUES(?,?,?)').run(kind,String(key),JSON.stringify(value))
 const drop=(kind,key)=>db.prepare('DELETE FROM records WHERE kind=? AND k=?').run(kind,String(key))
+if(!get('migration','benefit1'))transaction(()=>{
+ const defaults=[['بدون إعلانات يوتيوب','شاهد بدون انتظار زر التخطّي. قد تبقى رعايات داخل المقطع.'],['تحميل المقاطع','نزّل المقاطع المتاحة قبل السفر وشاهدها بدون إنترنت.'],['التشغيل في الخلفية','اقفل الشاشة واستمر بالاستماع وأنت في الطريق.'],['YouTube Music','استمع إلى قوائمك المفضلة مع YouTube Music Premium.']]
+ defaults.forEach(([title,text],i)=>put('benefit','base'+i,{title,text,rank:String(i+1),state:'visible'}))
+ put('migration','benefit1',true)
+})
 function records(kind){
  return Object.fromEntries(db.prepare('SELECT k,v FROM records WHERE kind=?').all(kind).map(row=>[row.k,JSON.parse(row.v)]))
 }
@@ -214,7 +219,7 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle']
+const managers=['benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
  if(kind==='policy')check(/^\d+$/.test(v.minutes)&&+v.minutes>=5&&+v.minutes<=1440)
@@ -233,7 +238,8 @@ function extraRecord(kind,key,v){
  if(kind==='bundle')check(/^\d+$/.test(v.first)&&/^\d+$/.test(v.second)&&v.first!==v.second&&+v.percent>0&&+v.percent<=100)
  if(kind==='reward')check(/^05\d{8}$/.test(key)&&Number.isInteger(+v.points))
  if(kind==='affiliate')check(/^\w+$/.test(key)&&+v.rate>=0&&+v.rate<=100)
- if(kind==='review')check(+v.rating>=1&&+v.rating<=5)
+ if(kind==='benefit')check(v.title?.trim()&&v.title.length<=48&&v.text?.trim()&&v.text.length<=180&&/^\d{1,3}$/.test(v.rank)&&['visible','hidden'].includes(v.state),'اكتب عنوانًا حتى ٤٨ حرفًا ووصفًا حتى ١٨٠ حرفًا وترتيبًا من ٠ إلى ٩٩٩')
+ if(kind==='review')check(/^[1-5]$/.test(v.rating)&&v.name?.trim()&&v.text?.trim()&&['pending','published'].includes(v.state))
  check(Object.values(v).every(x=>x.length<=250&&!/[`$\\]/.test(x)))
  put(kind,key,v)
 }
@@ -317,7 +323,7 @@ async function handle(req,res){
   const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+JSON.stringify(displayPrices)+'[i]?.[j]??null));'
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
-   const publicData={products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published'),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
+   const publicData={benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
    const markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
   }
@@ -351,6 +357,17 @@ async function handle(req,res){
  let raw=''
  for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&((role==='owner'&&path==='/api/import')||(['owner','catalog'].includes(role)&&path==='/api/image'))?1800000:60000))return send(413,{})}
  const body=JSON.parse(raw)
+ if(path==='/api/review'){
+  const {name,text,rating}=body||{}
+  check(typeof name==='string'&&name.trim().length>=2&&name.length<=40&&typeof text==='string'&&text.trim().length>=3&&text.length<=240&&typeof rating==='string'&&/^[1-5]$/.test(rating),'تحقق من الاسم والتعليق واختر عدد النجوم')
+  const visitor=createHash('sha256').update(String(req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown')).digest('hex').slice(0,24)
+  const now=Date.now()
+  const recent=Object.values(records('review')).filter(r=>r.state==='pending')
+  if(recent.length>=500||recent.some(r=>r.name===name.trim()&&r.text===text.trim())||recent.filter(r=>r.visitor===visitor&&now-r.created<600000).length>=4)return send(429,{message:'سبق استلام التقييم أو تجاوزت عدد المحاولات. جرّب لاحقًا.'})
+  check(!/[<>"&`$\\]/.test(name+text),'اكتب الاسم والتعليق بدون رموز خاصة')
+  put('review',token(),{name:name.trim(),text:text.trim(),rating,state:'pending',visitor,created:now})
+  return send(201,{state:'pending'})
+ }
  if(path==='/api/login'){
   attempts=attempts.filter(t=>t>Date.now()-60000)
   if(attempts.length>=8)return send(429,{})

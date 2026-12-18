@@ -1136,6 +1136,29 @@ body:has(#co.co) .fly2{display:none}
 #yt .clipList button{margin:0;padding:10px 2px;min-height:44px;font-size:14px}
 #yt .clipBox p{margin:12px 5px 4px;font-size:13px}
 #ppage .smi img,.mpo img,.mit img{object-position:center top!important;height:160%!important}
+#yt .premPanel{background:#100f10;border:1px solid #ffffff21;border-radius:24px;overflow:hidden;text-align:right}
+.premHead,.reviewHeading,#perks summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.premHead{direction:ltr;color:white;padding:18px;font:18px Arial;letter-spacing:-.6px}
+.premHead i{display:inline-block;background:#ff0033;border-radius:6px;padding:4px 9px;font:13px Arial}
+.premHead small{font:14px THs;letter-spacing:normal;color:#ddd}
+#yt .premPanel video{border-radius:0}
+#perks{padding:0 20px;color:white}#perks details{border-top:1px solid #ffffff1c}
+#perks summary,#reviewBox summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none}
+#perks summary:after{content:'＋';color:#ff4860}#perks details[open] summary:after{content:'−'}
+#perks p{margin:0 0 18px;color:#ccc;line-height:1.65}
+#reviews{padding-block:44px;scroll-margin-top:80px}
+.reviewHeading h2{margin:0;font-size:clamp(32px,5vw,58px)}
+#reviewScore,#reviewResult,#reviewWall span,#ratingLabel{color:#f6be67}
+#reviewBox,#reviewWall article{border:1px solid #f6dfb622;background:#241b16;border-radius:18px;padding:0 20px;overflow-wrap:anywhere}
+#shareReview{max-width:660px;padding:4px 0 16px}#shareReview :is(textarea,input[name=name]){display:block;background:#120e0c;border:1px solid #ffffff30;border-radius:12px;padding:12px;color:white;font:16px THs;width:100%;margin:8px 0 16px}
+#shareReview small{display:inline-block;color:#dccbb7;margin:8px}#shareReview fieldset{border:0;padding:0;margin:0 0 10px;min-width:0}
+.starPick{display:flex;direction:rtl}.starPick label{position:relative;cursor:pointer;display:grid;place-items:center;width:46px;height:48px;font:33px Arial;color:#887767}
+.starPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.starPick label:has(:checked),.starPick label:has(~ label :checked){color:#ffc15b}
+.starPick label:focus-within{outline:1px solid #ffd699;border-radius:8px}
+#reviewWall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:16px 0}
+#reviewWall article{padding-block:18px}#reviewWall span{float:left}#reviewWall p{white-space:pre-wrap;line-height:1.8;margin:12px 0 0}
+@media(prefers-reduced-motion:no-preference){#perks details[open] p,#reviewBox[open] form,#reviewWall article{animation:perkIn .28s ease-out both}@keyframes perkIn{from{opacity:0;transform:translateY(7px)}}}
 </style></head>
 <body>
 <style>#spl{position:fixed;inset:0;z-index:2147483646;background:#0f0a07;display:grid;place-items:center;overflow:hidden;}#spl.exit{animation:splOut .6s cubic-bezier(.7,0,.3,1) 0s forwards}
@@ -1241,16 +1264,12 @@ body:has(#co.co) .fly2{display:none}
           <div class="dcnav"><button class="round" id="prev" type="button" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="round" id="next" type="button" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
         </div>
         <div class="ytm" id="yt" aria-label="مميزات يوتيوب بريميوم">
-          <div class="clipBox">
- <video id="premiumDemo" muted playsinline controls preload="none" aria-label="عرض فشار لمزايا يوتيوب بريميوم"></video>
- <div class="viewer"></div>
- <div class="clipList"><button type="button" data-video="demo" aria-pressed="true">عرض المزايا</button><button type="button" data-video="ZsnSLJrU45g" aria-pressed="false">▶ عبدالله OG</button>
-  <button type="button" data-video="cEsH9TLoV3s" aria-pressed="false">▶ دحومي 999</button>
-  <button type="button" data-video="OCUsO0eugxk" aria-pressed="false">▶ مجرم قيمز</button>
-  </div>
- <p>مقاطع القنوات تُعرض من يوتيوب وقد تظهر معها إعلانات. أصحابها لا يعلنون للمتجر.</p>
+          <div class="premPanel">
+ <div class="premHead"><strong dir="ltr"><svg width="27" height="19" viewBox="0 0 27 19" aria-hidden="true" style="vertical-align:middle"><rect width="27" height="19" rx="6" fill="#ff0033"/><path fill="white" d="M11 5L19 9.5L11 14Z"/></svg> YouTube Premium</strong><small>عرض المزايا</small></div>
+ <video id="premiumDemo" muted playsinline controls preload="none" aria-label="عرض مزايا بريميوم"></video>
+ <div class="viewer"></div><div id="perks"></div>
  </div></div></div>
-      <div id="pickCard" aria-live="polite"></div>
+ <div id="pickCard" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -1272,7 +1291,15 @@ body:has(#co.co) .fly2{display:none}
   </div>
 </section>
 
-<section class="how" id="how">
+<section id="reviews" class="wrap">
+ <div class="reviewHeading"><div><h2>تقييماتكم</h2><p id="reviewScore"></p></div><button type="button" class="btn" id="writeReview">أضف تقييمك</button></div>
+ <details id="reviewBox"><summary>كيف كانت تجربتك مع فشار؟</summary>
+ <form id="shareReview"><label>الاسم الظاهر<input name="name" required minlength="2" maxlength="40" placeholder="اسمك الأول"></label>
+ <fieldset><legend>تقييمك من خمس نجوم <output id="ratingLabel"></output></legend><div class="starPick"><label><input type="radio" name="rating" value="1" required aria-label="1 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="2" required aria-label="2 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="3" required aria-label="3 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="4" required aria-label="4 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="5" required aria-label="5 من ٥"><span>★</span></label></div></fieldset>
+ <label>رأيك<textarea name="text" rows="3" required minlength="3" maxlength="240" placeholder="وش عجبك؟ ووش نقدر نحسّن؟ لا تكتب بيانات اشتراكك."></textarea></label>
+ <button type="submit" class="btn">إرسال التقييم</button><small>تظهر التقييمات بعد مراجعتها.</small><p role="status" id="reviewResult"></p></form></details>
+ <div id="reviewWall"></div><button class="btn ghost" id="moreReviews" hidden>عرض المزيد</button></section>
+ <section class="how" id="how">
   <div class="wrap hwgrid solo"><div class="sv"><h2>طريقة التسليم.</h2><p class="lead">ثلاث خطوات، وتستلم اشتراكك فورًا.</p></div>
     <figure class="vid sv" hidden><video id="howv" muted playsinline loop preload="metadata" aria-label="فيديو يشرح خطوات التسليم"></video>
       <button class="snd" id="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg><span>شغّل الصوت</span></button>
@@ -1467,10 +1494,31 @@ if(publicData.contact){
   message.textContent=bundle.title+' · خصم '+bundle.percent+'٪ عند شراء المنصتين معًا'
   area.prepend(message)
  }
- for(const r of publicData.reviews){
-  const message=document.createElement('blockquote')
-  message.textContent=r.rating+'/5 · '+r.text+' — '+r.name
-  area.append(message)
+ const reviews=publicData.reviews,form=$('#shareReview'),result=$('#reviewResult')
+ $('#writeReview').onclick=()=>{const d=$('#reviewBox');d.open=true;d.querySelector('input').focus();d.scrollIntoView({block:"center"})}
+ const average=reviews.length?(reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length).toFixed(1):''
+ $('#reviewScore').textContent=average?average+' من ٥  ·  عدد التقييمات '+reviews.length:'كن أول من يشارك تجربته'
+ let shown=0
+ function showReviews(){
+  for(const r of reviews.slice(shown,shown+6)){
+   const item=document.createElement('article')
+   item.innerHTML=`<strong>${esc(r.name)}</strong><span aria-label="${Number(r.rating)} من ٥">${'★'.repeat(Math.min(5,Number(r.rating)))}</span><p>${esc(r.text)}</p>`
+   $('#reviewWall').append(item)
+  }
+  shown+=6;$('#moreReviews').hidden=shown>=reviews.length
+ }
+ showReviews();$('#moreReviews').onclick=showReviews
+ form.onchange=()=>{$('#ratingLabel').textContent=form.elements.rating.value+' من ٥'}
+ form.onsubmit=async e=>{
+  e.preventDefault();const submit=form.querySelector('[type=submit]');if(submit.disabled)return
+  submit.disabled=true;result.textContent='جارٍ الإرسال…'
+  try{
+   const res=await fetch('/api/review',{method:'POST',headers:{'X-Fushar':'1','Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))})
+   const reply=await res.json()
+   if(!res.ok||reply.state!=='pending')throw Error(reply.message||'تعذّر حفظ التقييم. حاول مرة ثانية.')
+   form.reset();$('#ratingLabel').textContent='';result.textContent='شكرًا لك! وصل تقييمك وبيظهر بعد مراجعة المتجر.'
+  }catch(error){result.textContent=error.message||'تعذّر الاتصال'}
+  finally{submit.disabled=false}
  }
  const receipts=document.createElement('details')
  receipts.innerHTML='<summary style="padding:14px;cursor:pointer">طلباتي المحفوظة في هذا المتصفح</summary>'
@@ -1607,21 +1655,23 @@ dc.addEventListener('click',e=>{const b=e.target.closest('.dc-item');if(b&&!move
 dc.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(act+1)}if(e.key==='ArrowRight'){e.preventDefault();go(act-1)}});
 let x0=null,moved=false;dc.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false});
 dc.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>40){moved=true;go(act+(e.clientX<x0?1:-1))}x0=null;setTimeout(()=>moved=false,0)});
-const ytF=[
+const ytF=publicData.benefits?.map(b=>[esc(b.title),esc(b.text)])??[
  ['بدون إعلانات','مع بريميوم ما تحتاج تضغط «تخطّي» لإعلانات يوتيوب. رعايات صانع المحتوى داخل الفيديو ممكن تبقى.','<path d="M3 7h18v10H3z"/><path d="M4 20L20 4"/>'],
  ['تحميل','نزّل المقاطع وشاهدها بدون نت.','<path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/>'],
  ['تشغيل بالخلفية','اقفل الشاشة والصوت يكمل.','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 9l5 3-5 3z"/>'],
  ['يوتيوب ميوزك','موسيقى بدون إعلانات معاه.','<circle cx="8" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M11 17V5l10-2v12"/>']];
 const demo=$('#premiumDemo');
+ $('#perks').innerHTML=ytF.map(([title,text],i)=>`<details name="premium" ${i===0?'open':''}><summary><bdi>${title}</bdi></summary><p>${text}</p></details>`).join('');
+
 function resetVideos(show){
  demo.pause();demo.hidden=false;
  $('#yt .viewer').replaceChildren();
- document.querySelectorAll('#yt [data-video]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.video==='demo')));
+
  if(!show)return;
  if(!demo.src)demo.src='/assets/premium.mp4';
  if(!RM)demo.play().catch(()=>{});else demo.preload='metadata'
 }
-demo.addEventListener('error',()=>{demo.hidden=true;$('#yt .viewer').textContent='تعذّر تشغيل العرض. اختر مقطعًا من القنوات أدناه.'});
+demo.addEventListener('error',()=>{demo.hidden=true;$('#yt .viewer').textContent='تعذّر تشغيل الفيديو. تقدر تقرأ المزايا هنا.'});
 /* ---------- plans ---------- */
 function renderPlans(){const p=P[pc],list=CONFIG.plans[p.id]||[];
   $('#plTitle').textContent='باقات '+p.name+'.';$('#plansGrid').style.setProperty('--pl',p.c);
@@ -1634,7 +1684,7 @@ function renderPlans(){const p=P[pc],list=CONFIG.plans[p.id]||[];
 function setPlatform(i){pc=i;const p=P[i];
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
   $('#pick').style.setProperty('--sc',p.c);$('#pick').classList.toggle('is-yt',!p.shows.length);resetVideos(p.id==='youtube');
- $('#pick .lead').textContent=p.id==='youtube'?'شاهد مزايا بريميوم أو اختر مقطعًا من القنوات.':'اختر المنصة وقلّب المسلسلات. اسحب، أو استخدم الأسهم.';
+ $('#pick .lead').textContent=p.id==='youtube'?'شاهد العرض واضغط على أي ميزة لتعرف كيف تستفيد منها.':'اختر المنصة وقلّب المسلسلات. اسحب، أو استخدم الأسهم.';
   if(p.shows.length)buildDC();else fill(pickCard,p,{t:p.name,y:'',g:'بدون إعلانات · تحميل · تشغيل بالخلفية',ch:'كل يوتيوب، ويوتيوب ميوزك',r:null,q:'',soon:false},true);
   renderPlans()}
 setPlatform(0);
@@ -1858,10 +1908,6 @@ document.addEventListener('click',event=>{
  const btn=event.target.closest('.clipBox [data-video]');if(!btn)return;
  const box=btn.closest('.clipBox'),host=box.querySelector('.viewer'),id=btn.dataset.video;
  const active=btn.getAttribute('aria-pressed')==='true';
- if(box.closest('#yt')){
-  if(active||id==='demo'){resetVideos(true);demo.play().catch(()=>{});return}
-  demo.pause();demo.hidden=true;
- }
  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!active&&b===btn)));host.replaceChildren();if(active)return;
  const player=document.createElement('iframe'),link=document.createElement('a');
  player.title=btn.textContent;player.allowFullscreen=true;player.allow='autoplay; encrypted-media; picture-in-picture';player.referrerPolicy='strict-origin-when-cross-origin';

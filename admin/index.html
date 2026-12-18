@@ -462,7 +462,7 @@ function searchSections(){
  missingSection.hidden=[...side.querySelectorAll('button')].some(item=>!item.hidden&&!item.style.display)
 }
 findSection.oninput=searchSections
-function readRoute(){return location.hash==='#inventory'?6:location.hash==='#products'?2:/^#page-([1-9]|[12]\d|30)$/.test(location.hash)?Number(location.hash.slice(6)):0}
+function readRoute(){return location.hash==='#inventory'?6:location.hash==='#products'?2:/^#page-([1-9]|[12]\d|3[01])$/.test(location.hash)?Number(location.hash.slice(6)):0}
 let page=readRoute()
 window.addEventListener('hashchange',()=>{if(!data)return;const i=readRoute();if(modal.open)modal.close();if(launch.open)launch.close();navigate(allowed(i)?i:0)})
 function navigate(index,state=''){
@@ -486,7 +486,7 @@ const groups={
 }
 const plusGroups={
  'التشغيل':['التسليم التلقائي','الموردون','المصروفات','النسخ الاحتياطي','أمان الحساب'],
- 'النمو':['الباقات المجمعة','الولاء','المسوّقون','التقييمات','قوالب الرسائل','تحليلات الزيارات']
+ 'النمو':['الباقات المجمعة','الولاء','المسوّقون','التقييمات','قوالب الرسائل','تحليلات الزيارات','مزايا يوتيوب']
 }
 Object.assign(groups,plusGroups)
 const pages=['نظرة عامة','الطلبات','المنتجات',...Object.values(groups).flat().filter(x=>!['الطلبات','المنتجات'].includes(x))]
@@ -562,6 +562,7 @@ const extraForms={
  policy:['مهلة الدفع',['minutes','دقائق حجز الطلبات الجديدة من ٥ إلى ١٤٤٠','number']],
  expense:['مصروف',['title','البند'],['amount','القيمة بالريال','number'],['date','التاريخ','date']],
  supplier:['مورد',['name','اسم المورد'],['contact','وسيلة التواصل'],['products','الباقات وشروط التوريد']],
+ benefit:['ميزة يوتيوب',['title','اسم الميزة'],['text','وصف مختصر'],['rank','ترتيب العرض','number'],['state','الظهور',[['visible','ظاهرة'],['hidden','مخفية']]]],
  review:['تقييم',['name','اسم العميل'],['text','نص التقييم'],['rating','النجوم من ١ إلى ٥','number'],['state','حالة النشر',[['pending','مراجعة'],['published','منشور']]]],
  template:['قالب رسالة',['title','الغرض'],['text','الرسالة']],
  bundle:['باقة مجمعة',['title','عنوان العرض متضمنًا المنصتين'],['first','المنصة الأولى',options(names)],['second','المنصة الثانية',options(names)],['percent','نسبة الخصم لكلتا المنصتين','number']],
@@ -790,17 +791,22 @@ async function uploadPicture(input){
  }catch{alert('تعذر تحميل الصورة. جرّب صورة JPEG أو PNG.')}
  finally{submit.disabled=false}
 }
+function moderate(key){
+ const {name,text,rating,state}=data.records.review[key]
+ return post('record',{kind:'review',key,values:{name,text,rating,state:state==='published'?'pending':'published'}})
+}
 function editRecord(kind,key=''){
  const [title,...fields]=forms[kind]
  const existing=data.records[kind]?.[key]||{}
  const product=kind==='product'?{name:names[key]||'',rank:key,color:colors[key]||'#ca7731',state:'visible'}:{}
- const values={...product,key,start:dateNow(),date:dateNow(),first:'كل منصاتك،',second:'من متجر واحد.',title:data.catalog[key],...existing}
+ const values={...product,key,start:dateNow(),date:dateNow(),first:'كل منصاتك،',second:'من متجر واحد.',title:data.catalog[key],...(kind==="benefit"?{rank:entries(kind).length+1}:{}),...existing}
  editor.innerHTML='<h2>'+title+'</h2>'+fields.map(([name,label,type='text'])=>{
   const value=values[name]??''
   const control=Array.isArray(type)?`<select name="${name}">${type.map(([v,t])=>`<option value="${v}" ${value===v?'selected':''}>${t}</option>`).join('')}</select>`:
   `<input name="${name}" type="${type}" ${type==="number"?'inputmode="decimal"':name==="whatsapp"?'inputmode="tel"':""} ${name==="image"?"":"required"} maxlength="300" ${type==='number'?'min="0" step="0.01"':''} value="${escapeText(value)}">`
   return '<label>'+label+control+'</label>'
  }).join('')+'<button class="active">حفظ</button>'
+ if(kind==='benefit'){editor.elements.title.maxLength=48;editor.elements.text.maxLength=180;editor.elements.rank.step=1;editor.elements.rank.max=999}
  if(kind==='password'){
   editor.elements.old.autocomplete='current-password'
   editor.elements.password.autocomplete='new-password'
@@ -868,7 +874,8 @@ function extra(name){
  case 'الباقات المجمعة':return collection('bundle',(k,v)=>v.title+' · '+names[v.first]+' + '+names[v.second]+' · '+v.percent+'٪')
  case 'الولاء':return collection('reward',(k,v)=>k+' · '+v.points+' نقطة')
  case 'المسوّقون':return collection('affiliate',(k,v)=>v.name+' · '+k+' · '+v.rate+'٪ · عمولة '+num(paid.filter(o=>o.coupon===k).reduce((n,o)=>n+o.total*Number(v.rate)/10000,0))+' ريال')
- case 'التقييمات':return collection('review',(k,v)=>v.name+' · '+v.rating+'/5 · '+(v.state==='published'?'منشور':'مراجعة')+'<br>'+v.text)
+ case 'مزايا يوتيوب':return '<p>تظهر المزايا في «اختر بنفسك» وتفاصيل اشتراك يوتيوب. الرقم الأصغر يظهر أولًا.</p>'+ (entries('benefit').sort((a,b)=>a[1].rank-b[1].rank).map(([k,v])=>line(num(+v.rank)+' · '+escapeText(v.title)+' · '+(v.state==='visible'?'ظاهرة':'مخفية')+'<br><small>'+escapeText(v.text)+'</small>',editButton('benefit',k)+eraseButton('benefit',k))).join('')||empty)
+ case 'التقييمات':return entries('review').sort((a,b)=>a[1].state.localeCompare(b[1].state)||(b[1].created||0)-(a[1].created||0)).map(([k,v])=>line(escapeText(v.name)+' · <span style="color:#f6bd59">'+ '★'.repeat(Math.min(5,+v.rating))+'</span> · '+(v.state==='published'?'منشور':'بانتظار المراجعة')+'<br>'+escapeText(v.text),button(v.state==='published'?'إخفاء':'نشر',`moderate('${k}')`)+editButton('review',k)+eraseButton('review',k))).join('')||empty
  case 'قوالب الرسائل':return collection('template',(k,v)=>v.title+'<br>'+v.text+button('نسخ',`navigator.clipboard.writeText(data.records.template['${k}'].text).then(()=>this.textContent='تم النسخ')`))
  case 'تحليلات الزيارات':return analytics()
  case 'النسخ الاحتياطي':return button('إنشاء نسخة الآن',"post('backup',{})")+'<p>أنشئ نسخة يدويًا قبل التعديلات الكبيرة. احتفظ بمفتاح تشفير الرموز منفصلًا عند نقل قاعدة البيانات.</p>'+data.backups.map(file=>line(new Date(+file.split('.')[0]).toLocaleString('ar-SA'),'<a href="/backup/'+file+'">تنزيل</a>')).join('')
@@ -901,7 +908,7 @@ function extra(name){
 }
 const desk=document.getElementById('desk'),launch=document.getElementById('launch')
 const allowed=i=>!!side.querySelector('[data-page="'+i+'"]:not([hidden])')
-const actions={2:'product',10:'ticket',12:'coupon',13:'offer',14:'alert',16:'staff',21:'supplier',22:'expense',25:'bundle',26:'reward',27:'affiliate',28:'review',29:'template'}
+const actions={31:'benefit',2:'product',10:'ticket',12:'coupon',13:'offer',14:'alert',16:'staff',21:'supplier',22:'expense',25:'bundle',26:'reward',27:'affiliate',28:'review',29:'template'}
 const related=[[1,2,6,15],[3,5,9],[6,13,25],[4,9,1],[3,29,10],[15,22,1],[2,20,21],[8,2],[7,28,2],[1,26,10],[9,29,1],[12,30,29],[13,27,11],[2,12,25],[1,4,6],[5,22,30],[18,24],[19,24],[16,23],[8,17],[6,1],[6,22],[15,21],[18,24],[16,18],[2,13],[9,12],[12,15],[8,9],[10,4],[11,15]]
 const norm=s=>s.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))
 let tiles=true,localSearch='',reverseRows=false
@@ -949,7 +956,7 @@ function findProduct(i){
 }
 function workbar(){
  const owner=data.role==='owner'
- desk.innerHTML='<div class="topline"><button onclick="launcher()">بحث سريع</button>'+sectionAction()+'<div class="jump">'+related[page].filter(allowed).map(i=>link(pages[i])).join('')+'</div></div>'
+ desk.innerHTML='<div class="topline"><button onclick="launcher()">بحث سريع</button>'+sectionAction()+'<div class="jump">'+(related[page]||[8,2,28]).filter(allowed).map(i=>link(pages[i])).join('')+'</div></div>'
  const paid=data.orders.filter(o=>o.status<2)
  const counts=states.map((s,i)=>data.orders.filter(o=>o.status===i).length)
  const stock=entries('stock'),limit=+(data.records.settings.main?.threshold??5)

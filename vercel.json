@@ -24,7 +24,7 @@
       "destination": "/api/panel?route=/admin"
     },
     {
-      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|receipt|record|refund|revoke|staff|status|unit|units|visit)",
+      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|receipt|review|record|refund|revoke|staff|status|unit|units|visit)",
       "destination": "/api/panel?route=/api/:op"
     },
     {
