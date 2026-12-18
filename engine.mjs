@@ -322,6 +322,7 @@ async function handle(req,res){
    return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
   }
   if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.jpg$/.test(path))return file('assets/'+path.split('/').pop(),'image/jpeg')
+  if(path==='/assets/premium.mp4')return file('assets/premium.mp4','video/mp4')
   if(path==='/assets/how.mp4'||path==='/how.mp4'||path==='/store/how.mp4')return file('assets/how.mp4','video/mp4')
   if(path==='/admin/fonts.js')return file('admin/fonts.js','text/javascript')
   if(path==='/Fushar.zip'&&authorized&&role==='owner'&&!existsSync('Fushar.zip'))return send(404,{message:'احتفظ بنسخة المشروع الأصلية'})

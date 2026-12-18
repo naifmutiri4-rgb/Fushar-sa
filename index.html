@@ -1102,7 +1102,7 @@ body:has(#co.co) .fly2{display:none}
 #shopGrid .option .visual{height:auto!important;aspect-ratio:1.83;isolation:isolate;border-radius:15px}
 .filmArt,.soundArt,.pArt,.ownArt{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;object-fit:cover}
 .filmArt{display:flex;direction:ltr;background:#100d0b}
-#shopGrid .visual .filmArt img,.pArt .filmArt img{width:36%;height:136%!important;object-fit:cover;object-position:center 1%;margin-top:-2%;flex:none;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);margin-left:-3.8%}
+#shopGrid .visual .filmArt img,.pArt .filmArt img{width:36%;height:165%!important;object-fit:cover;object-position:center top;margin-top:0;flex:none;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);margin-left:-3.8%}
 .filmArt img:first-child{margin-left:-1%!important}
 #shopGrid .visual .ownArt{height:100%!important}
 #shopGrid .visual .word{position:absolute;inset:auto 0 0;padding:16% 0 4%;background:linear-gradient(transparent,#0b0807df 72%,#0b0807);color:#fff;font:bold clamp(19px,3vw,40px)/1.1 THs,Arial;text-shadow:0 2px 6px #000}
@@ -1129,6 +1129,13 @@ body:has(#co.co) .fly2{display:none}
 #ppage .synopsis{font-size:16px;line-height:1.8;color:#ebdfcf;margin:8px 0;max-width:54ch}
 #ppage .mood .ds{font-weight:bold;color:#ffdfa5}
 @media(max-width:600px){#ppage .synopsis{font-size:14px}#shopGrid .option .visual{aspect-ratio:1.4}#shopGrid .visual .word{font-size:19px}}
+#pick.is-yt .ytm{display:block}
+#yt .clipBox{margin:0;padding:10px;border:1px solid #ffffff17;background:#190e0c}
+#yt video,#yt iframe{display:block;width:100%;aspect-ratio:16/9;border-radius:13px;background:#100a08;margin:0}
+#yt .clipList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+#yt .clipList button{margin:0;padding:10px 2px;min-height:44px;font-size:14px}
+#yt .clipBox p{margin:12px 5px 4px;font-size:13px}
+#ppage .smi img,.mpo img,.mit img{object-position:center top!important;height:160%!important}
 </style></head>
 <body>
 <style>#spl{position:fixed;inset:0;z-index:2147483646;background:#0f0a07;display:grid;place-items:center;overflow:hidden;}#spl.exit{animation:splOut .6s cubic-bezier(.7,0,.3,1) 0s forwards}
@@ -1145,7 +1152,7 @@ body:has(#co.co) .fly2{display:none}
 
 #pwall img:not(.decoded),.filmArt img:not(.decoded),.creatorWall img:not(.decoded),.tile img:not(.decoded),.dc-item img:not(.decoded),.visual img:not(.decoded),img.failedArt{opacity:0!important}
 .filmArt,.creatorWall{background:linear-gradient(135deg,#261e19,#130f0d)}
-#shopGrid .visual .filmArt img,.pArt .filmArt img{margin-top:-6%}
+#shopGrid .visual .filmArt img,.pArt .filmArt img{margin-top:-4%}
 #shopGrid .visual:after{content:"فشار";position:absolute;top:0;right:0;padding:5px 9px 14px 22px;font:700 clamp(14px,2vw,23px)/1.2 THd,serif;color:#fff5df;text-shadow:0 1px 4px black;background:radial-gradient(ellipse at top right,#100907d9,transparent 73%);pointer-events:none}
 .clipBox{max-width:760px;margin:22px auto;padding:18px;background:#231613;border-radius:20px}
 .clipBox button,.clipBox a{display:inline-block;cursor:pointer;padding:11px 15px;color:#ffe7ce;font:inherit;border-radius:14px;background:#ffffff10;margin:4px;border:0}
@@ -1234,27 +1241,15 @@ body:has(#co.co) .fly2{display:none}
           <div class="dcnav"><button class="round" id="prev" type="button" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="round" id="next" type="button" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
         </div>
         <div class="ytm" id="yt" aria-label="مميزات يوتيوب بريميوم">
-          <div class="ph2" aria-hidden="true">
-            <div class="sbar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-            <div class="scr">
-              <div class="sc s1"><div class="art"><span class="sun"></span><span class="hill"></span><span class="hill b"></span></div>
-                <span class="ad">مثال على إعلان</span><span class="pill ok">بدون إعلانات</span><div class="prog"><i></i></div></div>
-              <div class="sc s2"><svg class="ringv" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="fil"/></svg>
-                <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg>
-                <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                <span class="pill off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M3 3l18 18"/></svg>يشتغل بدون نت</span></div>
-              <div class="sc s3"><div class="clk">١١:٤٠</div><div class="date">الشاشة مقفلة</div>
-                <div class="mini"><span class="th"></span><span class="mt"><b>المقطع شغّال</b><small>بالخلفية</small></span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div></div>
-              <div class="sc s4"><div class="disc"><span></span></div>
-                <svg class="nt n1" viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/></svg>
-                <svg class="nt n2" viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/></svg>
-                <svg class="nt n3" viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/></svg>
-                <span class="pill ok">موسيقى بدون إعلانات</span></div>
-            </div>
-          </div>
-          <div class="ytcap"><div class="ytchips" id="ytChips"></div><h3 id="ytT"></h3><p id="ytP"></p></div>
-        </div>
-      </div>
+          <div class="clipBox">
+ <video id="premiumDemo" muted playsinline controls preload="none" aria-label="عرض فشار لمزايا يوتيوب بريميوم"></video>
+ <div class="viewer"></div>
+ <div class="clipList"><button type="button" data-video="demo" aria-pressed="true">عرض المزايا</button><button type="button" data-video="ZsnSLJrU45g" aria-pressed="false">▶ عبدالله OG</button>
+  <button type="button" data-video="cEsH9TLoV3s" aria-pressed="false">▶ دحومي 999</button>
+  <button type="button" data-video="OCUsO0eugxk" aria-pressed="false">▶ مجرم قيمز</button>
+  </div>
+ <p>مقاطع القنوات تُعرض من يوتيوب وقد تظهر معها إعلانات. أصحابها لا يعلنون للمتجر.</p>
+ </div></div></div>
       <div id="pickCard" aria-live="polite"></div>
     </div>
   </div>
@@ -1617,17 +1612,16 @@ const ytF=[
  ['تحميل','نزّل المقاطع وشاهدها بدون نت.','<path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/>'],
  ['تشغيل بالخلفية','اقفل الشاشة والصوت يكمل.','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 9l5 3-5 3z"/>'],
  ['يوتيوب ميوزك','موسيقى بدون إعلانات معاه.','<circle cx="8" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M11 17V5l10-2v12"/>']];
-let ytI=0,ytTm=0;const YD=3400,ytSc=[...document.querySelectorAll('#yt .sc')],ytBars=[...document.querySelectorAll('#yt .sbar i')];
-$('#yt').style.setProperty('--dur',YD+'ms');
-$('#ytChips').innerHTML=ytF.map((f,i)=>`<button type="button" data-i="${i}">${f[0]}</button>`).join('');
-function ytShow(i,auto){ytI=i;clearTimeout(ytTm);
-  ytSc.forEach((sc,k)=>{sc.classList.remove('on');if(k===i){void sc.offsetWidth;sc.classList.add('on')}});
-  ytBars.forEach((b,k)=>{b.className=k<i?'done':'';if(k===i){void b.offsetWidth;b.className='cur'}});
-  document.querySelectorAll('#ytChips button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  $('#ytT').textContent=ytF[i][0];$('#ytP').textContent=ytF[i][1];
-  if(!RM&&$('#pick').classList.contains('is-yt'))ytTm=setTimeout(()=>ytShow((i+1)%ytSc.length),YD)}
-$('#ytChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ytShow(+b.dataset.i)});
-
+const demo=$('#premiumDemo');
+function resetVideos(show){
+ demo.pause();demo.hidden=false;
+ $('#yt .viewer').replaceChildren();
+ document.querySelectorAll('#yt [data-video]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.video==='demo')));
+ if(!show)return;
+ if(!demo.src)demo.src='/assets/premium.mp4';
+ if(!RM)demo.play().catch(()=>{});else demo.preload='metadata'
+}
+demo.addEventListener('error',()=>{demo.hidden=true;$('#yt .viewer').textContent='تعذّر تشغيل العرض. اختر مقطعًا من القنوات أدناه.'});
 /* ---------- plans ---------- */
 function renderPlans(){const p=P[pc],list=CONFIG.plans[p.id]||[];
   $('#plTitle').textContent='باقات '+p.name+'.';$('#plansGrid').style.setProperty('--pl',p.c);
@@ -1639,7 +1633,8 @@ function renderPlans(){const p=P[pc],list=CONFIG.plans[p.id]||[];
 
 function setPlatform(i){pc=i;const p=P[i];
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
-  $('#pick').style.setProperty('--sc',p.c);$('#pick').classList.toggle('is-yt',!p.shows.length);if(p.shows.length)clearTimeout(ytTm);else ytShow(0);
+  $('#pick').style.setProperty('--sc',p.c);$('#pick').classList.toggle('is-yt',!p.shows.length);resetVideos(p.id==='youtube');
+ $('#pick .lead').textContent=p.id==='youtube'?'شاهد مزايا بريميوم أو اختر مقطعًا من القنوات.':'اختر المنصة وقلّب المسلسلات. اسحب، أو استخدم الأسهم.';
   if(p.shows.length)buildDC();else fill(pickCard,p,{t:p.name,y:'',g:'بدون إعلانات · تحميل · تشغيل بالخلفية',ch:'كل يوتيوب، ويوتيوب ميوزك',r:null,q:'',soon:false},true);
   renderPlans()}
 setPlatform(0);
@@ -1860,9 +1855,13 @@ const moH=p=>{const i=sel[p.id]??best(p),x=p.plans[i]||{},pr=x.price!=null?fa(x.
     <span class="tapd"></span></div></div>
    <ol class="mcap">${S.map((c,k)=>`<li data-mk="${k}"${k?'':' class="on"'}><b>${c[0]}</b><p>${c[1]}</p><i></i></li>`).join('')}</ol></div>`};
 document.addEventListener('click',event=>{
- const btn=event.target.closest('#ppage .clipBox [data-video]');if(!btn)return;
+ const btn=event.target.closest('.clipBox [data-video]');if(!btn)return;
  const box=btn.closest('.clipBox'),host=box.querySelector('.viewer'),id=btn.dataset.video;
  const active=btn.getAttribute('aria-pressed')==='true';
+ if(box.closest('#yt')){
+  if(active||id==='demo'){resetVideos(true);demo.play().catch(()=>{});return}
+  demo.pause();demo.hidden=true;
+ }
  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!active&&b===btn)));host.replaceChildren();if(active)return;
  const player=document.createElement('iframe'),link=document.createElement('a');
  player.title=btn.textContent;player.allowFullscreen=true;player.allow='autoplay; encrypted-media; picture-in-picture';player.referrerPolicy='strict-origin-when-cross-origin';
@@ -1925,7 +1924,7 @@ PG.addEventListener('scroll',()=>{
 },{passive:true});
 const openP=(id,push)=>{const p=SP.find(x=>x.id===id);if(!p)return;cur=id;
   if(!PG.classList.contains('on'))pgFrom=document.activeElement;
-  PG.innerHTML=pg(p);PG.scrollTop=0;PG.classList.add('on');document.documentElement.classList.add('pp-on');document.body.style.overflow='hidden';
+  resetVideos(false);PG.innerHTML=pg(p);PG.scrollTop=0;PG.classList.add('on');document.documentElement.classList.add('pp-on');document.body.style.overflow='hidden';
   if(push&&location.hash!=='#p-'+id){try{history.pushState({p:id},'','#p-'+id)}catch(e){}}
   setTimeout(()=>{const b=PG.querySelector('[data-back]');b&&b.focus({preventScroll:true})},60);moStart()};
 const closeP=()=>{if(!PG.classList.contains('on'))return;moStop();PG.querySelector('.viewer')?.replaceChildren();PG.classList.remove('on');document.documentElement.classList.remove('pp-on');document.body.style.overflow='';cur=null;if(pgFrom)pgFrom.focus({preventScroll:true})};
