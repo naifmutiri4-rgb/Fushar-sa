@@ -619,7 +619,8 @@ async function configureOtp(){
   const response=await fetch('/api/enroll',{method:'POST',headers:{'X-Fushar':'1'},body:'{}'})
   if(!response.ok)return alert('حدّث الصفحة')
   const seed=await response.json()
-  instructions='<p>أضف هذا المفتاح في تطبيق المصادقة كرمز زمني، ثم أدخل الرمز الحالي.</p><code style="overflow-wrap:anywhere">'+seed.secret+'</code>'
+  const qr=/^<svg[\s\S]*<\/svg>\s*$/.test(seed.qr||'')&&!/<script|on\w+=/i.test(seed.qr)?seed.qr:''
+  instructions=(qr?'<p>١. افتح تطبيق المصادقة في جوالك واضغط +، ثم صوّر هذا الرمز بالكاميرا.</p><div class="otpQr" style="width:min(240px,100%);margin:6px auto 12px;padding:10px;background:#fff;border-radius:14px" role="img" aria-label="رمز QR لإضافة فشار في تطبيق المصادقة">'+qr+'</div><p>أو أضف المفتاح يدويًا كرمز زمني:</p>':'<p>أضف هذا المفتاح في تطبيق المصادقة كرمز زمني:</p>')+'<code dir="ltr" style="display:block;text-align:center;font-size:14px;overflow-wrap:anywhere;user-select:all">'+escapeText(seed.secret)+'</code><p>احفظ المفتاح في مكان آمن، تحتاجه لو غيّرت جوالك.</p><p>'+(qr?'٢. ':'')+'اكتب كلمة مرورك والرمز اللي يطلع في التطبيق، واضغط تفعيل.</p>'
  }
  editor.innerHTML='<h2>التحقق بخطوتين</h2>'+instructions+'<label>كلمة المرور الحالية<input type="password" name="password" required></label><label>رمز التطبيق<input inputmode="numeric" maxlength="6" name="otp" required></label><button class="active">'+(data.otp?'تعطيل':'تفعيل')+'</button>'
  editor.onsubmit=e=>{e.preventDefault();post('otp',Object.fromEntries(new FormData(editor)))}

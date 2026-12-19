@@ -546,7 +546,10 @@ async function handle(req,res){
   check(!get('security','otp'))
   const session=sessions.get(sid)
   session.seed=randomBytes(20)
-  return send(200,{secret:base32(session.seed)})
+  const secret=base32(session.seed),uri='otpauth://totp/'+encodeURIComponent('فشار:'+ownerLogin)+'?secret='+secret+'&issuer='+encodeURIComponent('فشار')+'&algorithm=SHA1&digits=6&period=30'
+  let qr=''
+  try{const {default:QR}=await import('qrcode');qr=await QR.toString(uri,{type:'svg',errorCorrectionLevel:'M',margin:2,color:{dark:'#131124',light:'#FFFFFF'}})}catch{}
+  return send(200,{secret,uri,qr})
  }else if(path==='/api/otp'){
   const enabled=!!get('security','otp')
   const session=sessions.get(sid)
