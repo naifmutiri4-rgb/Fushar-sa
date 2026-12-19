@@ -1356,12 +1356,11 @@ addEventListener('resize',()=>drawReel(0));
  const sec=$('#wall');let tk=false;
  let W=[],drift=0,lastT=0,vis=false,run=false,mt=0;const meas=()=>{W=rows.map(r=>r.scrollWidth/3)};
  const wrap=(v,w)=>w?((v%w)+w)%w-w/2:0;
- const paint=()=>{const off=(innerHeight-sec.getBoundingClientRect().top)*.25;rows.forEach((r,i)=>r.style.transform=`translate3d(calc(-33.333% + ${wrap((off+drift)*r.dataset.dir,W[i])}px),0,0)`)};
- const upd=t=>{if(!vis){run=false;lastT=0;return}if(lastT)drift+=Math.min(64,t-lastT)*.03;lastT=t;if(t-mt>1000){mt=t;meas()}paint();requestAnimationFrame(upd)};
+ const paint=()=>{const off=0;rows.forEach((r,i)=>r.style.transform=`translate3d(calc(-33.333% + ${wrap((off+drift)*r.dataset.dir,W[i])}px),0,0)`)};
+ const upd=t=>{if(!vis){run=false;lastT=0;return}if(lastT)drift+=Math.min(64,t-lastT)*.04;lastT=t;if(t-mt>1000){mt=t;meas()}paint();requestAnimationFrame(upd)};
  if(!RM){meas();addEventListener('resize',meas);
   const startRun=()=>{if(!run&&vis){run=true;requestAnimationFrame(upd)}};
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting);startRun()},{rootMargin:'200px 0px'}).observe(sec);else{vis=true;startRun()}
-  addEventListener('scroll',()=>{if(!run&&!tk){tk=true;requestAnimationFrame(()=>{tk=false;paint()})}},{passive:true})}
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting);startRun()},{rootMargin:'200px 0px'}).observe(sec);else{vis=true;startRun()}}
  $('#rows').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const pi=P.findIndex(p=>p.id===b.dataset.p);
    setPlatform(pi);go(P[pi].shows.findIndex(s=>s.s===b.dataset.s),true);$('#pick').scrollIntoView({behavior:RM?'auto':'smooth'})})}
 
