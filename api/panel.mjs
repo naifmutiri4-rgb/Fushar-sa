@@ -81,7 +81,7 @@ export async function execute(route,headers,raw){
   catch(e){
    if(e instanceof BlobPreconditionFailedError&&i<3){await new Promise(r=>setTimeout(r,60+Math.random()*200));continue}
    console.error('Payment webhook failed',e.name,e.code,e.stack?.split('\n').slice(0,3).join(' | '))
-   return [503,{'Content-Type':'application/json'},JSON.stringify({stage:'run',error:String(e.name)})]
+   return [503,{'Content-Type':'application/json'},JSON.stringify({stage:'run',error:String(e.name),m:String(e.message).slice(0,140).replace(/\/var\/task\//g,'')})]
   }
  }
 }
