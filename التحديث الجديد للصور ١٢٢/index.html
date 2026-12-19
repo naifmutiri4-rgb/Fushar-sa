@@ -1,0 +1,36 @@
+<!doctype html><html dir=rtl lang=ar><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>فشار | تحت الضوء</title>
+<style>
+@font-face{font-family:t;src:url(./thmanyahsans-Black.woff2)}@font-face{font-family:m;src:url(./thmanyahsans-Medium.woff2)}
+*{box-sizing:border-box}body{background:#090810;color:#faf9ff;font:16px m,Arial;margin:0;--pad:max(5vw,(100vw - 1300px)/2)}header,nav,summary,p,h1{margin-inline:var(--pad)}header,nav{display:flex;align-items:center;gap:10px}header{height:84px;border-bottom:1px solid #252432}header img, h2{margin-left:auto}header a,button{background:#211f30;color:white;font:inherit;text-decoration:none;border:none;cursor:pointer;border-radius:24px;padding:9px 16px}header a{color:#0b0a12;background:#daff55}h1,h2,summary{font-family:t;font-weight:400}h1{font-size:clamp(34px,5vw,68px);margin-block:30px 0}p{color:#bcb8cf;line-height:1.65;margin-top:6px}h2,summary{font-size:clamp(21px,3vw,30px);margin-block:0}nav button{font:23px Arial;width:38px;height:38px;padding:0}nav{margin-top:28px}small{color:#baabeb}section{display:flex;gap:14px;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:24px var(--pad) 12px;direction:rtl;background:radial-gradient(ellipse at 80% 90%,#36235650,transparent 55%)}
+section a{scroll-snap-align:start;flex:0 0 clamp(175px,46vw,245px);opacity:.74;transform:scale(.95);transition:.45s}section a.active,section a:hover,section a:focus-visible{opacity:1;transform:translateY(-9px)}img.poster{display:block;width:100%;height:auto;aspect-ratio:2/3;border-radius:16px;background:#161521}a.active img{box-shadow:0 16px 28px #0006}details{padding-block:38px}summary{cursor:pointer;color:#daff55}main{margin:22px var(--pad);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,205px),1fr));gap:12px}dialog{background:#100f19;color:white;border:none;padding:10px;border-radius:18px;max-width:95vw}dialog::backdrop{background:#04030ae8}dialog img{display:block;max-width:85vw;max-height:73svh;border-radius:12px}dialog div{display:flex;justify-content:space-between;align-items:center;padding-top:8px}dialog a{color:#daff55}footer{padding-bottom:40px}@media(max-width:520px){header img{width:85px}header button,header a{padding:8px 12px;font-size:14px}nav{gap:7px}nav button{width:32px;height:32px}small{font-size:12px}section{gap:6px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><img src="./logo-dark.svg" width="117" alt="فشار"><button id="pause"></button><a href="Fushar-Spotlight-122.zip" download>تحميل الكل</a></header>
+<h1>تحت الضوء</h1><p>٧٢ مسلسلًا و٥٠ فيلمًا · اضغط على البوستر لتكبيره</p><div id="rails"></div>
+<details><summary>المكتبة كاملة (١٢٢)</summary><main></main></details>
+<footer><p>الترتيب حسب تقييمات IMDb المحفوظة، وقد تتغير. روابط المنصات من بيانات المتجر وJustWatch السعودية. تحقّق من التوفّر قبل الاشتراك.</p></footer>
+<dialog><img alt=""><div><button>إغلاق</button><a download>حفظ الصورة</a></div></dialog><script src="data.js"></script><script>
+const q=s=>document.querySelector(s),dialog=q('dialog'),pauseBtn=q('#pause'),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+let playing=!reduced;function toggle(){pauseBtn.textContent=playing?'إيقاف الحركة':'تشغيل الحركة'}toggle();pauseBtn.onclick=()=>{playing=!playing;toggle()}
+dialog.onclick=e=>{if(e.target===dialog||e.target.tagName==='BUTTON')dialog.close()}
+function card(x){let a=document.createElement('a'),im=new Image;im.src=x.img;im.alt=x.title;im.className='poster';im.loading='lazy';a.href=x.img;a.append(im);a.onclick=e=>{e.preventDefault();dialog.querySelector('img').src=x.img;dialog.querySelector('img').alt=x.title;dialog.querySelector('a').href=x.img;dialog.showModal()};return a}
+let ranked=titles.filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating)
+function rail(title,items){
+ if(!items.length)return
+ let h=document.createElement('nav'),s=document.createElement('section')
+ h.innerHTML='<h2>'+title+'</h2><small>'+items.length+' عمل</small><button aria-label="السابق">›</button><button aria-label="التالي">‹</button>'
+ q('#rails').append(h,s);s.append(...items.map(card));s.firstChild.className='active'
+ let k=0,delay=0,hover=false
+ function step(){return s.children[1]?s.firstChild.offsetWidth+parseFloat(getComputedStyle(s).gap):1}
+ function move(n){let end=s.scrollWidth-s.clientWidth;if(end<2)return;let v=Math.abs(s.scrollLeft),dest=n>0&&end-v<3?0:n<0&&v<3?end:Math.min(end,Math.max(0,(k+n)*step()));s.scrollTo({left:-dest,behavior:reduced?'instant':'smooth'})}
+ s.onscroll=()=>{let next=Math.round(Math.abs(s.scrollLeft)/step());if(next!==k&&s.children[next]){s.children[k].className='';s.children[next].className='active';k=next}}
+ function hold(){delay=Date.now()+6500}
+ s.onpointerdown=hold;s.onwheel=hold;s.onmouseenter=()=>hover=true;s.onmouseleave=()=>hover=false;s.ontouchend=()=>{hover=false;hold()}
+ h.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{hold();move(i?1:-1)})
+ function fit(){h.querySelectorAll('button').forEach(b=>b.hidden=s.scrollWidth<=s.clientWidth+1)}new ResizeObserver(fit).observe(s)
+ setInterval(()=>{let r=s.getBoundingClientRect();if(playing&&!hover&&!dialog.open&&!document.hidden&&Date.now()>delay&&r.top<innerHeight-100&&r.bottom>100&&!s.contains(document.activeElement))move(1)},4200+q('#rails').children.length*95)
+}
+rail('أعلى المسلسلات تقييمًا',ranked.filter(x=>x.type==='series').slice(0,12))
+rail('أعلى الأفلام تقييمًا',ranked.filter(x=>x.type==='movie').slice(0,12))
+for(let [id,label] of [['Netflix','نتفلكس'],['Shahid VIP','شاهد'],['OSN+','OSN+'],['Amazon Prime Video','برايم فيديو'],['Disney Plus','ديزني+'],['STARZPLAY','ستارزبلاي'],['Zee5','ZEE5']])rail(label,ranked.filter(x=>x.platforms.includes(id)))
+q('main').append(...titles.map(card))
+</script></html>
