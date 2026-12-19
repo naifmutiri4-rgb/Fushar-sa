@@ -151,7 +151,7 @@ h2{font-family:"THd","THs",serif;font-size:clamp(34px,4.6vw,62px);line-height:1.
   box-shadow:0 18px 30px -20px #000;transition:transform .45s var(--e)}
 .tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--e),filter .4s}
 .tile:hover img{transform:scale(1.06)}
-.tile::after{content:attr(data-t);position:absolute;inset:auto 0 0;padding:28px 10px 10px;font-size:13px;font-weight:500;color:#fff;text-align:center;direction:rtl;
+.tile::after{content:none;position:absolute;inset:auto 0 0;padding:28px 10px 10px;font-size:13px;font-weight:500;color:#fff;text-align:center;direction:rtl;
   background:linear-gradient(transparent,#000c);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--e)}
 .tile:hover::after,.tile:focus-visible::after{opacity:1;transform:none}
 @media (max-width:640px){.tile{width:118px;border-radius:11px}.rows,.row{gap:10px}}
@@ -959,8 +959,8 @@ body:has(#co.co) .fly2{display:none}
 
 <section class="wall" id="wall">
   <div class="wrap whead">
-    <div class="sv"><h2>من بريكنغ باد<br>إلى العاصوف.</h2>
-    <p class="lead">عيّنة من اللي تلقاه في المنصات اللي نوفّر اشتراكها. اضغط أي بوستر وتطلع لك معلوماته.</p></div>
+    <div class="sv"><h2>أعلى المسلسلات تقييمًا<br>من كل منصة.</h2>
+    <p class="lead">حسب التقييمات المحفوظة في متجرنا. اضغط على البوستر لتفاصيل المسلسل.<br><a style="display:inline-block;margin-top:14px;color:#daff55" href="/assets/library/posters.html">كل الأفلام والمسلسلات ←</a></p></div>
   </div>
   <div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 </section>
@@ -1131,7 +1131,7 @@ const P=[
 ];
 /* =========================================== */
 
-const AS=p=>(window.ASSETS&&window.ASSETS[p])||'./assets/'+p.split('/').pop().replace(/\.jpg$/,'.webp');
+const AS=p=>(window.ASSETS&&window.ASSETS[p])||'./assets/'+p.split('/').pop().replace(/\.jpg$/,'.webp')+(p.endsWith('-poster.jpg')?'?v=ratings2':'');
 const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fa=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace('.','٫');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1315,7 +1315,14 @@ if(publicData.contact){
  setInterval(heartbeat,120000)
 }
 
-const ALL=[];P.forEach(p=>p.shows.forEach(s=>{if(!s.soon)ALL.push({p,s})}));
+// Rank after admin edits without changing the stored index mapping.
+const ranked=P.map(p=>{
+ const score=s=>!s.soon&&Number.isFinite(s.r)&&s.r>0&&s.r<=10?s.r:0;
+ p.shows.sort((a,b)=>score(b)-score(a));
+ return p.shows.filter(score).slice(0,4).map(s=>({p,s}));
+});
+const ALL=[0,1,2,3].flatMap(i=>ranked.map(group=>group[i]).filter(Boolean));
+if(!ALL.length) P.forEach(p=>p.shows.forEach(s=>{if(!s.soon)ALL.push({p,s})}));
 const M=ALL.length,reel=$('#reel'),slots=[...reel.querySelectorAll('.slot')],heroCard=card($('#heroCard'));
 const cache=ALL.map(o=>({src:poster(o.p,o.s)}));{const sp=document.getElementById('spinsec');if(sp&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();cache.forEach(c=>{const i=new Image();i.decoding='async';i.src=c.src})}},{rootMargin:'600px 0px'});io.observe(sp)}}
 let pos=0,cur=0,spinning=false;
