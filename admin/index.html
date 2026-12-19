@@ -34,7 +34,7 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .ofSaved span{display:inline-flex;border-radius:99px;background:#131124;box-shadow:inset 0 0 0 1px #AB94FF55}
 .ofSaved button{min-height:36px;border:0;background:none;color:inherit;font:inherit;padding:0 12px;cursor:pointer}
 .ofSaved .x{padding:0 10px;opacity:.7}
-.otag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font-style:normal;font-size:12px;font-weight:700;vertical-align:middle}
+.otag{display:inline-block;width:auto;height:auto;line-height:1.6;white-space:nowrap;margin-left:0;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font-style:normal;font-size:12px;font-weight:700;vertical-align:middle}
 .kanban{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
 .kcol{background:#1E1B2F;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:160px}
 .kcol h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between}
@@ -70,6 +70,21 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .crow button{min-height:36px;margin-inline-start:auto}
 .stepPrev{background:#131124;border-radius:12px;padding:12px;margin:8px 0}.stepPrev p{white-space:pre-wrap;margin:6px 0 0;line-height:1.8}.stepPrev p.bad{color:#FF8FA3}
 .batchMeta{margin:8px 0;border-radius:12px;background:#131124;padding:2px 12px}.batchMeta summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+/* library §3 */
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.segs button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c,#F8F7FF) 45%,transparent);background:transparent;color:var(--c,#F8F7FF);font:inherit;cursor:pointer}
+.segs button[aria-pressed=true]{background:var(--c,#F8F7FF);color:#131124;font-weight:700}
+.segs b{margin-inline-start:4px}
+.cust,.tick{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;background:#1E1B2F;margin:0 0 8px}
+.cust>div:first-of-type,.tick>div:first-child{flex:1;min-width:0}
+.custAct{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.custAct button,.custAct a{min-height:40px}
+.pinNote{margin:8px 0;padding:10px 12px;border-radius:10px;background:#F8C66A1f;border-inline-start:4px solid #F8C66A;color:#FCE3AE}
+.tick.late{box-shadow:inset 0 0 0 1px #FF8FA3}
+.lateT{color:#FF8FA3}
+.c360{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+@media (max-width:700px){.cust,.tick{flex-direction:column;align-items:stretch}.custAct{justify-content:flex-start}}
+.c360 bdi{white-space:nowrap;font-size:.82em}
 </style>
 <style>
 body{width:100%;padding:0;background:#110F20;font-size:15px}
@@ -661,7 +676,7 @@ const forms={
  stock:['تحديث الرصيد',['key','الباقة',bundles],['qty','الكمية المتاحة بعد الحجوزات','number'],['cost','تكلفة الوحدة بالريال','number']],
  coupon:['كوبون',['key','رمز الخصم بالإنجليزية'],['percent','نسبة الخصم','number'],['start','من','date'],['end','إلى','date']],
  offer:['عرض',['key','المنتج',options(names)],['percent','نسبة الخصم','number'],['start','من','date'],['end','إلى','date']],
- ticket:['تذكرة دعم',['subject','رقم الطلب أو اسم العميل'],['message','وصف المشكلة والحل'],['state','الحالة',[['جديدة','جديدة'],['قيد المعالجة','قيد المعالجة'],['مغلقة','مغلقة']]]],
+ ticket:['تذكرة دعم',['subject','العنوان أو اسم العميل'],['message','وصف المشكلة والحل'],['priority','الأولوية',[['عادي','عادي'],['عاجل','عاجل · خلال ساعة'],['منخفض','منخفض · خلال يوم']]],['order','رقم الطلب (اختياري)'],['phone','جوال العميل (اختياري)'],['state','الحالة',[['جديدة','جديدة'],['قيد المعالجة','قيد المعالجة'],['مغلقة','مغلقة']]]],
  note:['ملاحظات العميل',['text','ملاحظة داخلية']],
  show:['تعديل المسلسل',['title','اسم المسلسل'],['rating','التقييم من ١٠','number']],
  theme:['تخصيص العنوان',['first','السطر الأول · مثال: كل اللي تبي تشوفه،'],['second','السطر الثاني · «فشار TV» يظهر بلون الهوية']],
@@ -937,7 +952,7 @@ function editRecord(kind,key=''){
  editor.innerHTML='<h2>'+title+'</h2>'+fields.map(([name,label,type='text'])=>{
   const value=values[name]??''
   const control=Array.isArray(type)?`<select name="${name}">${type.map(([v,t])=>`<option value="${v}" ${value===v?'selected':''}>${t}</option>`).join('')}</select>`:
-  `<input name="${name}" type="${type}" ${type==="number"?'inputmode="decimal"':name==="whatsapp"?'inputmode="tel"':""} ${name==="image"?"":"required"} maxlength="300" ${type==='number'?'min="0" step="0.01"':''} value="${escapeText(value)}">`
+  `<input name="${name}" type="${type}" ${type==="number"?'inputmode="decimal"':name==="whatsapp"?'inputmode="tel"':""} ${name==="image"||/اختياري/.test(label)?"":"required"} maxlength="300" ${type==='number'?'min="0" step="0.01"':''} value="${escapeText(value)}">`
   return '<label>'+label+control+'</label>'
  }).join('')+'<button class="active">حفظ</button>'
  if(kind==='benefit'){editor.elements.title.maxLength=48;editor.elements.text.maxLength=180;editor.elements.rank.step=1;editor.elements.rank.max=999}
@@ -1906,6 +1921,120 @@ function supplierBoard(){
   if(name==='المخزون')h=h+stockBoard()
   if(name==='الموردون')h=supplierBoard()+'<h3 class="subh">بيانات الموردين</h3>'+h
   return h
+ }
+}
+
+/* ===== library §3: customers, support, carts ===== */
+const SLA={'عاجل':60,'عادي':480,'منخفض':1440}
+const maskPhone=p=>String(p).length>6?String(p).slice(0,2)+'****'+String(p).slice(-4):String(p)
+function customers(){
+ const by={}
+ for(const o of data.orders){const c=by[o.phone]||(by[o.phone]={phone:o.phone,orders:[],paid:[],last:0});c.orders.push(o);if(o.status<2&&!o.test)c.paid.push(o);const t=new Date(o.created.replace(' ','T')+'Z').getTime();if(t>c.last)c.last=t}
+ const today=dateNow(),cartPhones=new Set(Object.values(data.records.cart||{}).map(v=>v.phone).filter(Boolean))
+ for(const p of cartPhones)if(!by[p])by[p]={phone:p,orders:[],paid:[],last:0}
+ return Object.values(by).map(c=>{
+  c.ltv=c.paid.reduce((n,o)=>n+o.total,0)/100
+  c.ends=c.orders.flatMap(o=>o.items.map((_,i)=>data.records.expiry?.[o.id+'-'+i]?.end)).filter(Boolean).sort()
+  c.wallet=c.orders.filter(o=>o.refund?.method==='wallet').reduce((n,o)=>n+(+o.refund.amount||0),0)
+  const lastPaid=Math.max(0,...c.paid.map(o=>new Date(o.created.replace(' ','T')+'Z').getTime()))
+  c.seg=[]
+  if(c.paid.length===1)c.seg.push('new')
+  if(c.paid.length>=2)c.seg.push('repeat')
+  if(c.orders.some(o=>tagsOf(o).includes('vip')))c.seg.push('vip')
+  if(c.ends.length&&c.ends.at(-1)<today&&Date.now()-lastPaid>30*86400000)c.seg.push('lapsed')
+  if(cartPhones.has(c.phone))c.seg.push('cart')
+  return c
+ }).sort((a,b)=>b.last-a.last)
+}
+const SEGS={new:['جدد','#DAFF55'],repeat:['متكررون','#AB94FF'],vip:['VIP','#F8C66A'],lapsed:['لم يجددوا ٣٠ يوم','#FF8FA3'],cart:['سلات متروكة','#7FD6FF']}
+let segPick=''
+function customersPage(){
+ const all=customers(),counts=Object.fromEntries(Object.keys(SEGS).map(k=>[k,all.filter(c=>c.seg.includes(k)).length]))
+ const list=segPick?all.filter(c=>c.seg.includes(segPick)):all
+ const view=data.role==='view'
+ return '<div class="segs" role="group" aria-label="شرائح العملاء"><button type="button" aria-pressed="'+(!segPick)+'" onclick="segPick=\'\';render()">الكل <b>'+num(all.length)+'</b></button>'+Object.entries(SEGS).map(([k,[l,c]])=>'<button type="button" style="--c:'+c+'" aria-pressed="'+(segPick===k)+'" onclick="segPick=\''+k+'\';render()">'+l+' <b>'+num(counts[k])+'</b></button>').join('')+'</div>'+
+ (list.map(c=>{const note=data.records.note?.[c.phone]?.text
+  return '<div class="cust"><div><bdi dir="ltr">'+escapeText(maskPhone(c.phone))+'</bdi>'+c.seg.map(s=>'<i class="otag" style="--c:'+SEGS[s][1]+'">'+SEGS[s][0]+'</i>').join('')+'<br><small>'+num(c.paid.length)+' طلب مدفوع · إنفاق '+riyal(c.ltv)+(c.ends.length?' · آخر اشتراك ينتهي '+c.ends.at(-1):'')+'</small>'+(note?'<p class="pinNote"><b>ملاحظة مثبتة:</b> '+escapeText(note)+'</p>':'')+'</div><div class="custAct">'+(view?'':button('الملف الكامل',"customer360('"+c.phone+"')")+editButton('note',c.phone,note?'تعديل الملاحظة':'ملاحظة'))+'</div></div>'}).join('')||'<p>لا يوجد عملاء في هذه الشريحة.</p>')
+}
+function customer360(phone){
+ const c=customers().find(x=>x.phone===phone);if(!c)return
+ const today=dateNow(),subs=c.orders.filter(o=>o.status===1).flatMap(o=>o.items.map((x,i)=>({o,x,end:data.records.expiry?.[o.id+'-'+i]?.end})))
+ const tickets=Object.entries(data.records.ticket||{}).filter(([,t])=>t.phone===phone||c.orders.some(o=>String(o.id)===t.order))
+ const note=data.records.note?.[phone]?.text
+ modal.classList.add('orderPage','drawer')
+ modal.onclose=()=>modal.classList.remove('orderPage','drawer')
+ editor.innerHTML='<h2>ملف العميل</h2>'+(note?'<p class="pinNote"><b>ملاحظة مثبتة:</b> '+escapeText(note)+'</p>':'')+
+ '<div class="c360">'+tile('الجوال','<bdi dir="ltr">'+escapeText(phone)+'</bdi>')+tile('إجمالي الإنفاق',riyal(c.ltv))+tile('الطلبات',num(c.orders.length),num(c.paid.length)+' مدفوع')+tile('رصيد المحفظة',riyal(c.wallet))+'</div>'+
+ '<p>'+c.seg.map(s=>'<i class="otag" style="--c:'+SEGS[s][1]+'">'+SEGS[s][0]+'</i>').join('')+'</p>'+
+ '<h3 class="subh">الطلبات</h3>'+(c.orders.map(o=>line('#'+o.id+' · '+escapeText(o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' '+dur(x.id)[x.d]).join('، '))+' · '+num(o.total/100)+' ريال'+tagChips(o),statusText(o.status)+button('فتح','modal.close();detail('+data.orders.indexOf(o)+')'))).join('')||'<p>لا توجد طلبات.</p>')+
+ '<h3 class="subh">الاشتراكات</h3>'+(subs.map(({o,x,end})=>line(escapeText((data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d])+' · طلب #'+o.id,end?(end<today?'<span class="pending">منتهي '+end+'</span>':'<span class="ok">نشط حتى '+end+'</span>'):'بدون تاريخ انتهاء')).join('')||'<p>لا توجد اشتراكات.</p>')+
+ '<h3 class="subh">تذاكر الدعم</h3>'+(tickets.map(([k,t])=>line(escapeText(t.subject)+' · '+escapeText(t.state),escapeText(t.priority||'عادي'))).join('')||'<p>لا توجد تذاكر.</p>')+
+ '<h3 class="subh">التقييمات</h3><p class="hint">التقييمات في المتجر تُرسل بالاسم فقط، وما ترتبط برقم الجوال.</p>'+
+ (data.role!=='view'?'<div class="dtop">'+editButton('note',phone,note?'تعديل الملاحظة المثبتة':'إضافة ملاحظة مثبتة')+'<a class="waMini" target="_blank" rel="noopener" href="https://wa.me/'+waNum(phone)+'">واتساب</a></div>':'')
+ if(!modal.open)modal.showModal()
+}
+function ticketAge(t){if(!t.opened)return null;const end=t.answered?+t.answered:Date.now();return Math.floor((end-+t.opened)/60000)}
+const fmtMin=m=>m<60?num(m)+' د':m<1440?num(Math.floor(m/60))+' س '+num(m%60)+' د':num(Math.floor(m/1440))+' يوم'
+function ticketsPage(){
+ const rank={'جديدة':0,'قيد المعالجة':1,'مغلقة':2},pr={'عاجل':0,'عادي':1,'منخفض':2}
+ const list=Object.entries(data.records.ticket||{}).sort((a,b)=>rank[a[1].state]-rank[b[1].state]||pr[a[1].priority||'عادي']-pr[b[1].priority||'عادي']||(+a[1].opened||0)-(+b[1].opened||0))
+ const sales=data.role==='owner'||data.role==='sales'
+ return '<p class="hint">مؤقت SLA يحسب من فتح التذكرة لين أول رد (تغيير الحالة من «جديدة»). الهدف: عاجل ساعة · عادي ٨ ساعات · منخفض يوم. التذكرة المتأخرة ترسل تنبيه لتيليجرام مرة وحدة.</p>'+(list.map(([k,t])=>{
+  const p=t.priority||'عادي',age=ticketAge(t),late=age!==null&&age>SLA[p],o=t.order?data.orders.find(x=>String(x.id)===t.order):null
+  return '<div class="tick'+(late&&!t.answered?' late':'')+'"><div><b>'+escapeText(t.subject)+'</b> <i class="otag" style="--c:'+({'عاجل':'#FF8FA3','عادي':'#AB94FF','منخفض':'#7FD6FF'})[p]+'">'+p+'</i> <span class="'+(t.state==='مغلقة'?'ok':'pending')+'">'+escapeText(t.state)+'</span><br><small>'+escapeText(t.message)+'</small><br><small>'+(o?'طلب #'+o.id+' · ':'')+(t.phone?'<bdi dir="ltr">'+escapeText(maskPhone(t.phone))+'</bdi> · ':'')+(age===null?'':(t.answered?'أول رد بعد ':'مفتوحة منذ ')+fmtMin(age)+(late?' · <b class="lateT">متأخرة</b>':''))+'</small></div><div class="custAct">'+(sales?editButton('ticket',k):'')+(data.role==='owner'&&o?button('تحويل لطلب استبدال','detail('+data.orders.indexOf(o)+')')+button('تعويض أيام',"compensate('"+k+"',"+o.id+")"):'')+(data.role==='owner'?eraseButton('ticket',k):'')+'</div></div>'}).join('')||'<p>لا توجد تذاكر.</p>')
+}
+async function compensate(tk,id){
+ const o=data.orders.find(x=>x.id===id);if(!o)return
+ const days=+((prompt('عدد أيام التعويض لطلب #'+id)||'').trim().replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)))
+ if(!Number.isInteger(days)||days<1||days>365)return
+ const keys=o.items.map((_,i)=>id+'-'+i)
+ for(const key of keys){
+  const end=data.records.expiry?.[key]?.end,base=end&&end>dateNow()?end:dateNow(),d=new Date(base+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+days)
+  const r=await fetch('/api/record',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({kind:'expiry',key,values:{end:d.toISOString().slice(0,10)}})})
+  if(!r.ok)return alert('تعذّر تمديد الاشتراك')
+ }
+ const t=data.records.ticket[tk]
+ await fetch('/api/record',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({kind:'ticket',key:tk,values:{subject:t.subject,message:(t.message+' · تعويض '+days+' يوم').slice(0,300),state:'قيد المعالجة',priority:t.priority||'عادي',order:t.order||'',phone:t.phone||''}})})
+ await load();notice('تم تعويض '+num(days)+' يوم')
+}
+let cartSel=new Set()
+function cartsPage(){
+ const list=Object.entries(data.records.cart||{}).filter(([,v])=>Date.now()-v.time>=1800000).sort((a,b)=>b[1].time-a[1].time)
+ const owner=data.role==='owner',tpl=Object.values(data.records.template||{}).find(t=>/سلة|متروك/.test(t.title||''))
+ const msg=v=>tpl?tpl.text:'مرحبًا، معك فشار TV. لاحظنا إن طلبك ('+v.lines.map(x=>(names[x.id]||'')+' · '+(dur(x.id)[x.d]||'')).join('، ')+') ما اكتمل. تحتاج مساعدة في إتمام الطلب؟'
+ return '<p class="hint">سلات بعد ٣٠ دقيقة من آخر تحديث، محفوظة لمدة ٣٠ يومًا. رسالة واتساب تستخدم قالبًا عنوانه فيه «سلة» من «قوالب الرسائل» إن وجد.</p>'+(owner&&list.length?'<div class="otools"><label class="chk"><input type="checkbox" onchange="cartSel=this.checked?new Set('+escapeText(JSON.stringify(list.map(([k])=>k)))+'):new Set();render()"'+(cartSel.size&&cartSel.size===list.length?' checked':'')+'> تحديد الكل</label><button type="button" class="danger" '+(cartSel.size?'':'disabled')+' onclick="bulkCarts()">حذف المحدد ('+num(cartSel.size)+')</button></div>':'')+
+ (list.map(([k,v])=>'<div class="cust">'+(owner?'<input type="checkbox" aria-label="تحديد السلة" '+(cartSel.has(k)?'checked':'')+' onchange="this.checked?cartSel.add(\''+k+'\'):cartSel.delete(\''+k+'\');render()">':'')+'<div>'+v.lines.map(x=>'<bdi>'+escapeText(names[x.id]||'منتج محذوف')+'</bdi> ('+(dur(x.id)[x.d]||'')+') × '+num(x.q)).join('، ')+' — '+num(v.total/100)+' ريال<br><small>'+(v.phone?'الجوال <bdi dir="ltr">'+escapeText(data.role==='view'?maskPhone(v.phone):v.phone)+'</bdi>':'بدون رقم جوال')+' · '+new Date(v.time).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</small></div><div class="custAct">'+(v.phone&&data.role!=='view'?'<button type="button" onclick="copyText(\''+escapeText(v.phone)+'\',this)">نسخ الرقم</button><a class="waMini" target="_blank" rel="noopener" href="https://wa.me/'+waNum(v.phone)+'?text='+encodeURIComponent(msg(v))+'">تذكير واتساب</a>':'')+(owner&&v.phone?button('تحويل لطلب يدوي',"cartToOrder('"+k+"')"):'')+(owner?eraseButton('cart',k):'')+'</div></div>').join('')||'<p>لا توجد سلات متروكة.</p>')
+}
+async function bulkCarts(){
+ if(!cartSel.size||!confirm('حذف '+num(cartSel.size)+' سلة؟'))return
+ for(const k of cartSel){const r=await fetch('/api/record',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({kind:'cart',key:k,remove:true})});if(!r.ok)return alert('تعذّر حذف بعض السلات')}
+ const n=cartSel.size;cartSel=new Set();await load();notice('تم حذف '+num(n)+' سلة')
+}
+async function cartToOrder(k){
+ const m=prompt('طريقة الدفع المتوقعة: ١ Apple Pay · ٢ مدى · ٣ Visa · ٤ Mastercard · ٥ STC Pay','2');if(m===null)return
+ const method=+String(m).trim().replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))-1
+ if(!(method>=0&&method<=4))return alert('اختر رقمًا من ١ إلى ٥')
+ const r=await fetch('/api/cartorder',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({key:k,method})})
+ const j=await r.json().catch(()=>({}))
+ if(!r.ok)return alert(j.message||'تعذّر التحويل')
+ await load()
+ const url=location.origin+j.link
+ notice('تم إنشاء الطلب #'+j.id+' بانتظار الدفع')
+ if(confirm('تم إنشاء الطلب #'+j.id+'. تنسخ رابط الاستلام للعميل؟'))navigator.clipboard.writeText(url)
+}
+{
+ const baseExtra3=extra
+ extra=function(name){
+  if(name==='جميع العملاء')return customersPage()
+  if(name==='الدعم الفني')return ticketsPage()
+  if(name==='السلات المتروكة')return cartsPage()
+  return baseExtra3(name)
+ }
+ const baseDetail3=detail
+ detail=function(k){
+  baseDetail3(k)
+  const note=data.records.note?.[data.orders[k]?.phone]?.text
+  if(note)editor.querySelector('h2')?.insertAdjacentHTML('afterend','<p class="pinNote" role="note"><b>ملاحظة مثبتة على العميل:</b> '+escapeText(note)+'</p>')
  }
 }
 

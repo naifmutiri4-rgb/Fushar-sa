@@ -67,6 +67,13 @@ function saveRecord({kind,key,values,remove},actor){
  const fields={stock:['qty','cost'],coupon:['percent','start','end'],offer:['percent','start','end'],ticket:['subject','message','state'],note:['text'],show:['title','rating'],theme:['first','second'],settings:['threshold','target'],integration:['whatsapp'],expiry:['end'],fees:['amount'],alert:['title','date']}
  check(fields[kind]?.every(field=>typeof v[field]==='string'&&v[field].trim()))
  for(const field of ['start','end','date'])if(v[field])check(/^\d{4}-\d{2}-\d{2}$/.test(v[field])&&new Date(v[field]).toISOString().slice(0,10)===v[field])
+ if(kind==='ticket'){
+  check((!v.order||/^\d{1,9}$/.test(v.order))&&(!v.phone||/^\+?\d{8,15}$/.test(v.phone))&&(!v.priority||['عاجل','عادي','منخفض'].includes(v.priority)),'راجع رقم الطلب والجوال والأولوية')
+  const old=get('ticket',key)
+  v.opened=old?.opened||String(Date.now())
+  v.answered=old?.answered||(v.state!=='جديدة'?String(Date.now()):'')
+  if(old?.lateSent)v.lateSent=old.lateSent
+ }
  if(kind==='stock')check(Number.isFinite(+v.cost))
  if(kind==='show')check(+key<catalog.length)
  if(kind==='expiry')check(/^\d+-\d+$/.test(key))
@@ -353,7 +360,7 @@ function adminData(role,actor,prices,sid){
  const datasets=Object.fromEntries([...kinds,...managers].map(k=>[k,fields.includes(k)?records(k):{}]))
  const orders=role==='catalog'?[]:db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
  for(const order of orders){
-  if(role==='view')order.phone='••••••'+order.phone.slice(-4)
+  if(role==='view')order.phone=order.phone.slice(0,2)+'****'+order.phone.slice(-4)
   order.test=!!get('testOrder',order.id);order.units=role==='owner'||role==='sales'?db.prepare('SELECT sku FROM codes WHERE assigned=? ORDER BY rowid').all(order.id).map(r=>r.sku):[];order.paid=owner?!!get('payment',order.id):false;order.link=owner||role==='sales'?(get('claim',get('claimOf',order.id)||'')?.exp||0):0;order.manual=order.status===0?get('providerJob',order.id)?.reason||null:null;order.replaced=role==='owner'||role==='sales'?db.prepare('SELECT COUNT(*) n FROM codes WHERE assigned=?').get(-order.id).n:0;order.refund=owner?get('refundref',order.id):null
   order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
@@ -408,7 +415,7 @@ const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
 const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
 const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
 const itemsOf=lines=>lines.map(({id,d,q,price})=>({product:id,name:productName(id),duration:durationsOf(id)[d]||String(d),qty:q,...(price!=null?{price}:{})}))
-const EVENT_AR={'order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','payment.problem':'تنبيه دفع','test':'رسالة تجريبية'}
+const EVENT_AR={'ticket.late':'تذكرة دعم متأخرة','order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','payment.problem':'تنبيه دفع','test':'رسالة تجريبية'}
 let queue=[]
 function telegramText(event,data,test){
  const head=(test?'[تجربة] ':'')+'فشار · '+(EVENT_AR[event]||event)
@@ -416,6 +423,7 @@ function telegramText(event,data,test){
  if(event==='order.created'||event==='order.paid')return head+' #'+data.order+'\nالمبلغ: '+data.total+' ريال\nالجوال: '+data.phone+(items?'\n'+items:'')
  if(event==='cart.abandoned')return head+'\nالمبلغ: '+data.total+' ريال\nالجوال: '+data.phone+(items?'\n'+items:'')+'\nواتساب: '+data.whatsapp
  if(event==='stock.low')return head+'\n'+data.name+' ('+data.duration+'): المتبقي '+data.remaining+' (الحد '+data.threshold+')'
+ if(event==='ticket.late')return head+'\n'+data.subject+'\nالأولوية: '+data.priority+' · مفتوحة منذ '+data.minutes+' دقيقة'
  if(event==='payment.problem')return head+' #'+data.order+'\n'+data.reason
  if(event==='delivery.manual')return head+' #'+data.order+'\nالسبب: '+data.reason+'\nسلّم الطلب من لوحة التحكم.'
  return head+'\nالربط يعمل. وقت الإرسال: '+new Date().toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})
@@ -486,6 +494,17 @@ function watchStock(skus){
    put('lowSent',sku,true)
    emit('stock.low',{sku,product:i,name:productName(i),duration:durationsOf(i)[d]||String(d),remaining:level,threshold:limit},'stock.low:'+sku+':'+Date.now())
   }else if(level>limit&&get('lowSent',sku))drop('lowSent',sku)
+ }
+}
+const SLA_MIN={'عاجل':60,'عادي':480,'منخفض':1440}
+function sweepTickets(){
+ const now=Date.now()
+ for(const [k,v] of Object.entries(records('ticket'))){
+  if(v.state!=='جديدة'||v.lateSent||!v.opened)continue
+  const lim=SLA_MIN[v.priority||'عادي'],mins=Math.floor((now-+v.opened)/60000)
+  if(mins<lim)continue
+  put('ticket',k,{...v,lateSent:String(now)})
+  emit('ticket.late',{ticket:k,subject:v.subject,priority:v.priority||'عادي',minutes:mins},'ticket.late:'+k)
  }
 }
 // cart.abandoned: carts with a phone number, untouched for the set minutes, once per cart.
@@ -655,7 +674,7 @@ async function handle(req,res){
   if(!cloud&&path==='/admin'){res.writeHead(302,{Location:'/admin/'});return res.end()}
   if(path==='/admin/'||path==='/admin')return file(authorized?'admin/index.html':'admin/login.html','text/html;charset=utf-8')
   if(path==='/api/data'&&!authorized)return send(401,{})
-  if(path==='/api/data'&&authorized){expire();sweepCarts();await flush();return send(200,adminData(role,actor,prices,sid))}
+  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();await flush();return send(200,adminData(role,actor,prices,sid))}
   if(path.startsWith('/backup/')&&authorized&&role==='owner'){
    const filename=path.split('/').pop()
    check(/^\d+\.sqlite$/.test(filename))
@@ -918,6 +937,24 @@ async function handle(req,res){
    db.prepare('UPDATE codes SET secret=? WHERE hash=? AND assigned IS NULL').run(seal(JSON.stringify(info)),body.hash)
    log(actor,'تعديل ملف متاح '+unit.sku)
   })
+ }else if(path==='/api/cartorder'){
+  check(typeof body.key==='string'&&/^[-a-f0-9]{36}$/.test(body.key)&&Number.isInteger(body.method)&&body.method>=0&&body.method<=4)
+  const made=transaction(()=>{
+   const cart=get('cart',body.key)
+   check(cart&&cart.phone&&Array.isArray(cart.lines)&&cart.lines.length,'السلة بدون رقم جوال أو فارغة')
+   check(!db.prepare('SELECT 1 FROM orders WHERE token=?').get(body.key),'تحولت السلة لطلب من قبل')
+   const {lines,total}=calculate(cart.lines.map(({id,d,q})=>({id,d,q})),'',JSON.parse(settings().prices))
+   for(const line of lines){const k=line.id+'-'+line.d,stock=get('stock',k);if(stock&&!line.auto)put('stock',k,{...stock,qty:String(+stock.qty-line.q)})}
+   const id=db.prepare('INSERT INTO orders(token,phone,method,items,total) VALUES(?,?,?,?,?)').run(body.key,cart.phone,body.method,JSON.stringify(lines),total).lastInsertRowid
+   reserve(id,lines)
+   drop('cart',body.key)
+   log(actor,'تحويل سلة متروكة لطلب يدوي #'+id)
+   emit('order.created',orderData(id),'order.created:'+id)
+   watchStock(lines.map(x=>x.id+'-'+x.d))
+   return {id,link:'/#t='+issueClaim(id)}
+  })
+  await flush()
+  return send(200,made)
  }else if(path==='/api/codes'){
   check(typeof body.sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(body.sku))
   const q=typeof body.q==='string'?body.q.trim().toLowerCase():''
