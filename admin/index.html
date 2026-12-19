@@ -285,7 +285,19 @@ body aside{background:#0F0D1BDE;backdrop-filter:none}
 .stockBack form button,.stockBack select{margin-top:12px}
 .stockBack [role=status]{color:#D6D1FD}
 @media(prefers-reduced-motion:reduce){.flip{transition:none}}
-</style><aside id="drawer" aria-label="التنقل"><button id="menuClose" aria-label="إغلاق القائمة" onclick="toggleMenu(false)">×</button><b class="logo"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</b><input id="findSection" type="search" placeholder="ابحث عن قسم" aria-label="البحث في الأقسام"><small id="missingSection" hidden>ما لقينا قسم بهذا الاسم</small><div id="side"></div><button onclick="logout()">تسجيل الخروج</button></aside>
+
+/* review fixes */
+textarea[dir=rtl],#editor textarea[dir=rtl]{direction:rtl;letter-spacing:0;font-family:inherit;font-size:16px;line-height:1.6;white-space:pre-wrap}
+fieldset .priceInputs:first-of-type{row-gap:4px}fieldset .priceInputs:first-of-type label{margin:4px 0}
+fieldset .priceInputs:first-of-type{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-items:end}
+fieldset .priceInputs input{min-width:0;width:100%}
+.floorNote{color:#FFC861;font-size:14px;margin:8px 0 0}.floorNote:empty{display:none}
+#menuBtn{min-width:44px;min-height:44px}
+.meters strong.zero{font-size:16px;color:#9D98C7;font-weight:500;padding-top:6px}
+.scenery{opacity:.1!important}
+footer a,.foot a{min-height:44px;display:inline-flex;align-items:center}
+.row.labels span{color:inherit!important;font-size:inherit!important}
+</style><aside id="drawer" role="navigation" aria-label="أقسام الإدارة"><button id="menuClose" aria-label="إغلاق القائمة" onclick="toggleMenu(false)">×</button><b class="logo"><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</b><input id="findSection" type="search" placeholder="ابحث عن قسم" aria-label="البحث في الأقسام"><small id="missingSection" hidden>ما لقينا قسم بهذا الاسم</small><div id="side"></div><button onclick="logout()">تسجيل الخروج</button></aside>
 <style>
 @media screen{
 body{background:#0C0A18;color:#F8F7FF}
@@ -369,7 +381,7 @@ body.signin{display:grid;grid-template-columns:minmax(0,1fr);padding:20px;box-si
 <div id="desk"></div><dialog id="launch"></dialog><div id="shortcuts"></div>
 <div id="stats"></div>
 <div id="panels"></div>
-<section><div class="bar"><h2 id="titleText"></h2><select id="filter" aria-label="حالة الطلب"><option value="">كل الحالات</option><option>بانتظار التسليم</option><option>تم التسليم</option><option>بانتظار الدفع</option><option>ملغي</option><option>مسترد</option></select><input type="search" style="font-size:16px" enterkeyhint="search" id="query" placeholder="رقم الطلب، الجوال أو المنصة"></div><div id="list"></div></section>
+<section><div class="bar"><h2 id="titleText"></h2><select id="filter" aria-label="حالة الطلب"><option value="">كل الحالات</option><option>بانتظار التسليم</option><option>تم التسليم</option><option>بانتظار الدفع</option><option>ملغي</option><option>مسترد</option></select><input type="search" style="font-size:16px" enterkeyhint="search" id="query" aria-label="ابحث في الطلبات" placeholder="رقم الطلب أو الجوال"></div><div id="list"></div></section>
 <footer><a href="/index-download.html">واجهة HTML مستقلة</a><a href="/storefront.zip">الواجهة المضغوطة</a><a href="../store/#shop">عرض المتجر ↖</a></footer></main>
 <style>
 #modal{width:min(620px,94vw);max-height:88dvh;overflow:auto;padding:clamp(16px,3vw,28px);border-radius:22px}
@@ -385,6 +397,12 @@ body.signin{display:grid;grid-template-columns:minmax(0,1fr);padding:20px;box-si
 const names=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 const colors=['#fa5252','#48dda0','#b093ff','#53baff','#ee5555']
 const durations=['شهر','٣ أشهر','سنة']
+const dur=i=>data?.durations?.[i]||durations
+const live=i=>data?.records.product[i]?.state!=='deleted'
+// Fushar TV: suggested prices (placeholders only) and the provider's floor in riyals ($2/$3.5/$6.5/$12 × 3.75)
+const isFtv=i=>dur(i).length===5
+const suggested=i=>isFtv(i)?[19,39,59,89,119]:[]
+const floor=i=>isFtv(i)?[7.5,13.2,24.4,45,45]:[]
 const states=['بانتظار التسليم','تم التسليم','بانتظار الدفع','ملغي','مسترد']
 let data
 async function load(){
@@ -397,7 +415,7 @@ async function load(){
   names[index]=escapeText(product.name)
   colors[index]=product.color
  }
- bundles.splice(0,bundles.length,...names.flatMap((name,i)=>durations.map((d,j)=>[i+'-'+j,name+' · '+d])))
+ bundles.splice(0,bundles.length,...names.flatMap((name,i)=>live(i)?dur(i).map((d,j)=>[i+'-'+j,name+' · '+d]):[]))
  forms.bundle[2][2]=forms.bundle[3][2]=forms.offer[1][2]=options(names)
  for(const [key,n] of Object.entries(data.codes))data.records.stock[key]={...data.records.stock[key],qty:String(n)}
  for(const node of side.querySelectorAll('[data-page]')){
@@ -486,7 +504,7 @@ const groups={
 }
 const plusGroups={
  'التشغيل':['التسليم التلقائي','الموردون','المصروفات','النسخ الاحتياطي','أمان الحساب'],
- 'النمو':['الباقات المجمعة','الولاء','المسوّقون','التقييمات','قوالب الرسائل','تحليلات الزيارات','مزايا يوتيوب']
+ 'النمو':['الباقات المجمعة','الولاء','المسوّقون','التقييمات','قوالب الرسائل','تحليلات الزيارات']
 }
 Object.assign(groups,plusGroups)
 const pages=['نظرة عامة','الطلبات','المنتجات',...Object.values(groups).flat().filter(x=>!['الطلبات','المنتجات'].includes(x))]
@@ -539,7 +557,7 @@ const line=(title,value)=>`<div class="task"><span>${title}</span><b>${value}</b
 const button=(title,action)=>`<button type="button" onclick="${action}">${title}</button>`
 const empty='<p>ما فيه سجلات حاليًا</p>'
 const bundles=names.flatMap((name,i)=>durations.map((d,j)=>[i+'-'+j,name+' · '+d]))
-const options=array=>array.map((name,i)=>[String(i),name])
+const options=array=>array.flatMap((name,i)=>live(i)?[[String(i),name]]:[])
 const forms={
  stock:['تحديث الرصيد',['key','الباقة',bundles],['qty','الكمية المتاحة بعد الحجوزات','number'],['cost','تكلفة الوحدة بالريال','number']],
  coupon:['كوبون',['key','رمز الخصم بالإنجليزية'],['percent','نسبة الخصم','number'],['start','من','date'],['end','إلى','date']],
@@ -585,9 +603,10 @@ async function configureOtp(){
 function inventory(){
  const posters=['breakingbad-poster','alaasha-poster','hotd-poster','reacher-poster','popcorn']
  return '<div class="shelf">'+names.map((n,i)=>{
+  if(!live(i))return ''
   const product=data.records.product[i]
   const image=product?.image||'/assets/'+(posters[i]||'popcorn')+'.jpg'
-  const plans=durations.map((d,j)=>{
+  const plans=dur(i).map((d,j)=>{
    const sku=i+'-'+j
    const available=data.codes[sku]??data.records.stock[sku]?.qty
    const reserved=data.orders.filter(o=>o.status===2).flatMap(o=>o.items).filter(x=>x.id===i&&x.d===j).reduce((v,x)=>v+x.q,0)
@@ -604,7 +623,7 @@ function inventory(){
    <div class="stockBack" inert>
     <div class="bar"><h2>${platform(i)}</h2><button onclick="flipStock(${i},false)">رجوع</button></div>
     <form autocomplete="off" onsubmit="addProfile(event,${i})">
-     <select aria-label="مدة الاشتراك" name="duration" onchange="showBalance(${i})">${durations.map((d,j)=>`<option value="${j}">${d}</option>`).join('')}</select>
+     <select aria-label="مدة الاشتراك" name="duration" onchange="showBalance(${i})">${dur(i).map((d,j)=>`<option value="${j}">${d}</option>`).join('')}</select>
      <small class="balanceText"></small>
      <label>الإيميل<input name="email" dir="ltr" type="email" autocomplete="off" autocapitalize="none" required maxlength="200"></label>
      <label>كلمة المرور<input name="password" dir="ltr" type="password" required autocomplete="new-password" maxlength="200"></label>
@@ -658,7 +677,7 @@ async function addProfile(event,i){
   form.elements.duration.value=sku.split('-')[1]
   document.querySelectorAll('#flip'+i+' .balance b')[+form.elements.duration.value].textContent=num(data.codes[sku])
   showBalance(i)
-  message.textContent='تم حفظ الملف · '+durations[+form.elements.duration.value]
+  message.textContent='تم حفظ الملف · '+dur(i)[+form.elements.duration.value]
  }catch{message.textContent='تحقق من الاتصال ثم حدّث المخزون'}
  finally{submit.disabled=false}
 }
@@ -891,7 +910,7 @@ function extra(name){
  }).join('')||empty
  case 'المدفوعات':return ['Apple Pay','مدى','Visa','Mastercard','PayPal'].map((m,i)=>line(m,money(paid.filter(o=>o.method===i)))).join('')+paid.map(o=>line('#'+o.id+' · '+money([o]),editButton('fees',o.id,'الرسوم · '+(rec.fees[o.id]?.amount||0)))).join('')
  case 'التقارير والأرباح':return button('تصدير Excel بصيغة CSV','exportSales()')+button('طباعة / PDF','window.print()')+profitability(paid)
- case 'الاشتراكات':return orders.map((o,k)=>o.status===1?line('#'+o.id+' · '+o.items.map(x=>names[x.id]+' '+durations[x.d]+' × '+x.q).join('، '),button('التفاصيل','detail('+k+')')):'').join('')||empty
+ case 'الاشتراكات':return orders.map((o,k)=>o.status===1?line('#'+o.id+' · '+o.items.map(x=>names[x.id]+' '+dur(x.id)[x.d]+' × '+x.q).join('، '),button('التفاصيل','detail('+k+')')):'').join('')||empty
  case 'التجديدات':return orders.filter(o=>o.status===1).flatMap(o=>o.items.map((x,i)=>{
   const key=o.id+'-'+i,end=rec.expiry[key]?.end
   return line('#'+o.id+' · '+names[x.id]+' · '+o.phone+'<br>'+(end?end+' · '+(daysLeft(end)<0?'منتهي':'متبقي '+num(daysLeft(end))+' يوم'):'حدّد تاريخ الانتهاء'),editButton('expiry',key,'تجديد'))
@@ -962,7 +981,7 @@ function workbar(){
  const stock=entries('stock'),limit=+(data.records.settings.main?.threshold??5)
  const expiry=entries('expiry').map(([,x])=>Math.round((Date.parse(x.end)-Date.parse(dateNow()))/86400000))
  const low=stock.filter(([,v])=>+v.qty<=limit)
- const meters=(a,total)=>'<div class="meters">'+a.map(([label,v,cmd])=>'<button '+(cmd?'onclick="'+cmd+'"':'disabled')+'>'+label+' <strong>'+num(v)+'</strong><i style="width:'+Math.min(100,100*v/Math.max(total,1))+'%"></i></button>').join('')+'</div>'
+ const meters=(a,total)=>'<div class="meters">'+a.map(([label,v,cmd])=>'<button '+(cmd?'onclick="'+cmd+'"':'disabled')+'>'+label+' <strong'+(v?'':' class="zero"')+'>'+(v?num(v):'لا يوجد')+'</strong><i style="width:'+Math.min(100,100*v/Math.max(total,1))+'%"></i></button>').join('')+'</div>'
  let info=''
  if([1,14].includes(page))info=meters(states.map((s,i)=>[s,counts[i],'navigate(1,states['+i+'])']),data.orders.length)
  if(page===2){
@@ -1024,7 +1043,7 @@ function workbar(){
 }
 function sectionTerm(i){const f=desk.querySelector('input');if(f){f.value=['نشط','مجدول','منتهي'][i];f.oninput()}}
 function productStatus(i){
- return data.records.product[i]?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':durations.every((_,j)=>Number(data.records.stock[i+'-'+j]?.qty)===0)?'نفد':'متاح'
+ return data.records.product[i]?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':dur(i).every((_,j)=>Number(data.records.stock[i+'-'+j]?.qty)===0)?'نفد':'متاح'
 }
 function pickStatus(i){const f=document.getElementById('catalogFilter');f.selectedIndex=f.selectedIndex===i+1?0:i+1;f.onchange()}
 function setMode(){document.getElementById('catalogRows').classList.toggle('tiles',tiles);document.getElementById('mode').textContent=tiles?'عرض كقائمة':'عرض كبطاقات'}
@@ -1060,7 +1079,7 @@ function renderBody(){
  const orders=data.orders
  titleText.textContent=['آخر الطلبات','سجل الطلبات','أسعار الباقات بالريال'][page]
  filter.hidden=query.hidden=page===2
- const columns=page===2?['المنصة',...durations,'الحالة']:['الطلب','المنصة','المدة','المبلغ','الحالة']
+ const columns=page===2?['المنصة',...dur(0),'الحالة']:['الطلب','المنصة','المدة','المبلغ','الحالة']
  const head='<div class="row labels">'+columns.map(c=>'<span>'+c+'</span>').join('')+'</div>'
  if(page===2)return productsView()
  const search=query.value.trim().toLowerCase().replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))
@@ -1069,7 +1088,7 @@ function renderBody(){
  const {id:i,d}=order.items[0]
  const s=order.status,price=order.total/100
  if(filter.value&&filter.value!==states[s]||!(id+order.phone+order.items.map(x=>names[x.id]).join("")).toLowerCase().includes(search))return ''
- return '<button class="row" onclick="detail('+k+')"><bdi>'+id+'</bdi>'+platform(i)+'<span>'+(order.items.length>1?'عدة باقات':durations[d]+' × '+order.items[0].q)+'</span><span>'+num(price)+' ريال</span>'+statusText(s)+'<span>‹</span></button>'
+ return '<button class="row" onclick="detail('+k+')"><bdi>'+id+'</bdi>'+platform(i)+'<span>'+(order.items.length>1?'عدة باقات':dur(i)[d]+' × '+order.items[0].q)+'</span><span>'+num(price)+' ريال</span>'+statusText(s)+'<span>‹</span></button>'
  }).join('')
  list.innerHTML=head+(rows||(search||filter.value?'<p>ما فيه طلبات مطابقة.</p>':'<p>تظهر هنا الطلبات عند وصولها من المتجر.</p>'))
 }
@@ -1078,7 +1097,7 @@ function detail(k){
  modal.classList.add('orderPage')
  modal.onclose=()=>modal.classList.remove('orderPage')
  const s=o.status
- editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+durations[x.d]+' × '+x.q+' · '+num(x.price*x.q)+' ريال</span></p>').join('')+
+ editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+x.q+' · '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p><p><span>MAC أو المستخدم</span><bdi dir="ltr">'+escapeText(o.info.mac||'—')+'</bdi></p>':'')+
  '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','PayPal'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+'</p>'+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
  if(data.role!=='view')editor.innerHTML+='<a target="_blank" href="https://wa.me/966'+o.phone.slice(1)+'">واتساب</a>'+button('طباعة الطلب','window.print()')+data.audit.filter(x=>x.action.split(' ').includes('#'+o.id)).map(x=>line(escapeText(x.action),x.time)).join('')
@@ -1106,15 +1125,16 @@ function productsView(){
  const status=document.getElementById('catalogFilter')
  function drawProducts(){
   const rows=names.map((name,i)=>{
+   if(!live(i))return null
    const product=data.records.product[i]
-   const balance=durations.map((_,j)=>data.records.stock[i+'-'+j]?.qty)
+   const balance=dur(i).map((_,j)=>data.records.stock[i+'-'+j]?.qty)
    const state=product?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':balance.every(x=>Number(x)===0)?'نفد':'متاح'
-   const values=durations.map((d,j)=>`<span><small>${d}</small><b>${data.prices[i][j]?num(data.prices[i][j])+' ريال':'—'}</b></span>`).join('')
+   const values=dur(i).map((d,j)=>`<span><small>${d}</small><b>${data.prices[i][j]?num(data.prices[i][j])+' ريال':'—'}</b></span>`).join('')
    const actions=data.role==='catalog'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button></div>`:data.role==='owner'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="showInventory(${i})">المخزون</button></div>`:''
    return {amount:data.prices[i][0]??Infinity,rank:Number(product?.rank??i),state,name,html:`<article class="catalogItem">
     <div class="identity"><img alt="" src="${escapeText(coverFor(i))}" onerror="this.hidden=true"><div><h3>${name}</h3><small class="${state==='متاح'?'ok':'tag'}">${state}</small></div></div>
     <div class="priceGroup">${values}</div>${actions}</article>`}
-  }).filter(row=>(!status.value||row.state===status.value)&&row.name.toLowerCase().includes(field.value.trim().toLowerCase())).sort((a,b)=>sortBy==="price"?a.amount-b.amount:sortBy==="name"?a.name.localeCompare(b.name,"ar"):a.rank-b.rank)
+  }).filter(row=>row&&(!status.value||row.state===status.value)&&row.name.toLowerCase().includes(field.value.trim().toLowerCase())).sort((a,b)=>sortBy==="price"?a.amount-b.amount:sortBy==="name"?a.name.localeCompare(b.name,"ar"):a.rank-b.rank)
   document.getElementById('catalogRows').innerHTML=rows.map(row=>row.html).join('')||'<p>ما لقينا منتجات مطابقة.</p>'
  }
  field.oninput=status.onchange=drawProducts
@@ -1132,9 +1152,9 @@ function edit(i=names.length){
  <div class="editLayout"><div>
  <label>اسم المنتج<input name="name" value="${escapeText(model.name)}" required maxlength="60"></label>
  <label>وصف البطاقة<textarea name="description" rows="2" maxlength="250" dir="rtl">${escapeText(model.description)}</textarea></label>
- <fieldset><legend>الأسعار بالريال</legend><div class="priceInputs">${durations.map((d,k)=>`<label>${d}<input type="number" name="price" inputmode="decimal" min="0.01" max="100000" step="0.01" value="${prices[k]??''}"></label>`).join('')}</div><small>لإظهار «قريبًا» اترك الأسعار الثلاثة فارغة.</small></fieldset>
+ <fieldset><legend>الأسعار بالريال</legend><div class="priceInputs">${dur(i).map((d,k)=>`<label>${d}<input type="number" name="price" inputmode="decimal" min="0.01" max="100000" step="0.01" value="${prices[k]??''}" placeholder="${suggested(i)[k]??''}"></label>`).join('')}</div><p class="floorNote" id="floorNote" role="status"></p><small>لإظهار «قريبًا» اترك كل الأسعار فارغة.</small></fieldset>
  <div class="priceInputs"><label>لون البطاقة<input name="color" type="color" value="${model.color}"></label><label>الترتيب<input type="number" name="rank" min="0" value="${model.rank}" required></label>
- <label>الظهور<select name="state"><option value="visible">متاح</option><option value="hidden">مخفي</option></select></label></div></div>
+ <label>الظهور<select name="state"><option value="visible">متاح</option><option value="hidden">مخفي</option></select></label><label>أقصى كمية<input type="number" name="maxQty" inputmode="numeric" min="0" max="9" placeholder="بدون حد" value="${escapeText(model.maxQty||'')}"></label></div></div>
  <div><label>معاينة البطاقة</label><div id="sample"><img alt=""><div><bdi></bdi><small></small></div></div>
  <label>صورة من الجهاز<input type="file" accept="image/*" onchange="uploadPicture(this)"></label>
  <label>أو رابط الصورة<input name="image" dir="ltr" type="text" placeholder="https://" maxlength="250" value="${escapeText(model.image)}"></label>
@@ -1147,6 +1167,8 @@ function edit(i=names.length){
  const img=sample.querySelector('img')
  img.onerror=()=>{img.hidden=true}
  editor.oninput=()=>{
+  const low=Array.from(fields.price).map((x,k)=>x.value&&floor(i)[k]&&x.valueAsNumber<floor(i)[k]?dur(i)[k]:null).filter(Boolean)
+  editor.querySelector('#floorNote').textContent=low.length?'تنبيه: سعر '+low.join('، ')+' أقل من تكلفة المزوّد التقريبية.':''
   sample.style.setProperty('--tone',fields.color.value)
   sample.querySelector('bdi').textContent=fields.name.value||'اسم المنتج'
   sample.querySelector('small').textContent=fields.description.value
@@ -1164,7 +1186,9 @@ function edit(i=names.length){
   values.name=values.name.trim()
   values.image=values.image.trim()
   const amounts=Array.from(fields.price).filter(x=>x.value).map(x=>x.valueAsNumber)
-  if(!values.name||amounts.length&&amounts.length!==3){issue.textContent='اكتب اسم المنتج وأكمل أسعار المدد الثلاث أو اتركها كلها فارغة.';return}
+  const need=dur(i).length
+  if(!/^\d?$/.test(values.maxQty||'')){issue.textContent='الحد الأقصى رقم من ١ إلى ٩، أو اتركه فارغًا.';return}
+  if(!values.name||amounts.length&&amounts.length!==need){issue.textContent='اكتب اسم المنتج وأكمل أسعار المدد كلها ('+num(need)+') أو اتركها كلها فارغة.';return}
   save.disabled=true
   try{
    const response=await fetch('/api/product',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({i,values,prices:amounts,original:old,previous:prices,isNew})})

@@ -89,7 +89,9 @@ function calculate(items,code,prices){
   check(!seen.has(key)&&[id,d,q].every(Number.isInteger)&&q>0&&q<=9&&prices[id]?.[d])
   seen.add(key)
   const stock=get('stock',key)
-  check(get('product',id)?.state!=='hidden','المنتج مخفي')
+  check(!gone(get('product',id)),'المنتج غير متاح')
+  const limit=+get('product',id)?.maxQty||0
+  check(!limit||q<=limit,'الحد الأقصى لهذه الباقة '+String(limit).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x])+' لكل طلب')
   check(auto(key)?free(key)>=q:!stock||+stock.qty>=q,'الكمية المتاحة لا تكفي. عدّل السلة.')
   const offer=get('offer',id)
   const discounts=Object.values(records('bundle')).filter(b=>[b.first,b.second].includes(String(id))&&[b.first,b.second].every(k=>items.some(x=>x.id===+k)))
@@ -107,13 +109,40 @@ function deliver(id){
  JSON.parse(order.items).forEach((item,i)=>{
   const end=new Date(date)
   end.setUTCDate(1)
-  end.setUTCMonth(end.getUTCMonth()+[1,3,12][item.d])
+  end.setUTCMonth(end.getUTCMonth()+monthsOf(item.id,item.d))
   const last=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0))
   end.setUTCDate(Math.min(last.getUTCDate(),Number(date.slice(-2))))
   put('expiry',id+'-'+i,{end:end.toISOString().slice(0,10)})
  })
 }
+// durations per product, read from the store's CONFIG.plans (label and months)
+const planInfo=(()=>{const from=store.indexOf('plans:{'),body=store.slice(from,store.indexOf('\n  }',from))
+ return [...body.matchAll(/^\s*([a-z0-9]+):\[(.*)\],?\s*$/gm)].map(m=>{const items=[...m[2].matchAll(/\{d:"([^"]+)"(?:,m:(\d+))?/g)]
+  return {key:m[1],labels:items.map(x=>x[1]),months:items.map((x,k)=>+x[2]||[1,3,12][k])}})})()
+const durationsOf=i=>planInfo[i]?.labels.length?planInfo[i].labels:['شهر','٣ أشهر','سنة']
+const monthsOf=(i,d)=>planInfo[i]?.months[d]??[1,3,12][d]
+const gone=p=>p?.state==='hidden'||p?.state==='deleted'
 const catalog=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[2])
+// one-time: retire the old platform products (kept for order history) and make sure Fushar TV exists at its slot
+if(!get('migration','fushartv')){
+ const ftv=planInfo.findIndex(p=>p.key==='fushartv')
+ if(ftv>=0)transaction(()=>{
+  const plans=JSON.parse(settings().prices)
+  const oldNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
+  for(let i=0;i<ftv;i++){
+   const p=get('product',i)
+   put('product',i,{name:p?.name||oldNames[i]||'منتج محذوف',description:p?.description||'',color:p?.color||'#777777',rank:p?.rank||String(i),state:'deleted',image:p?.image||''})
+   plans[i]=[]
+   db.prepare('DELETE FROM records WHERE kind=? AND k=?').run('offer',String(i))
+  }
+  while(plans.length<=ftv)plans.push([])
+  for(const [k,b] of Object.entries(records('bundle')))if(+b.first<ftv||+b.second<ftv)db.prepare('DELETE FROM records WHERE kind=? AND k=?').run('bundle',k)
+  if(!get('product',ftv))put('product',ftv,{name:'فشار TV',description:'قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. على جوالك وتلفزيونك.',color:'#DAFF55',rank:'0',state:'visible',image:''})
+  db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
+  put('migration','fushartv',{at:new Date().toISOString()})
+  db.prepare('INSERT INTO audit(actor,action) VALUES(?,?)').run('النظام','حذف المنتجات القديمة وإضافة فشار TV')
+ })
+}
 
 
 db.exec(`CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, sku TEXT, secret BLOB, assigned INTEGER);
@@ -138,7 +167,7 @@ const free=sku=>db.prepare('SELECT COUNT(*) AS n FROM codes WHERE sku=? AND assi
 const auto=sku=>!!get('auto',sku)
 function importCodes({sku,text='',format='code',profile}){
  if(profile)format='profile'
- check(typeof sku==='string'&&/^(0|[1-9]\d{0,2})-[012]$/.test(sku)&&JSON.parse(settings().prices)[+sku.split('-')[0]]&&typeof text==='string')
+ check(typeof sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(sku)&&JSON.parse(settings().prices)[+sku.split('-')[0]]&&typeof text==='string')
  const count={profile:4,code:1,pair:2,triple:3}[format]
  check(Number.isInteger(count))
  const batch=profile?[profile]:text.split(/\r?\n/).filter(row=>row.trim())
@@ -226,6 +255,8 @@ function extraRecord(kind,key,v){
  if(kind==='product'){
   check(/^(0|[1-9]\d{0,2})$/.test(key))
   check(/^\d{1,3}$/.test(key)&&+key<=JSON.parse(settings().prices).length&&v.name?.trim()&&/^#[a-f0-9]{6}$/i.test(v.color)&&['visible','hidden'].includes(v.state)&&Number.isFinite(+v.rank))
+  if(v.maxQty)check(/^[1-9]$/.test(v.maxQty),'الحد الأقصى رقم من ١ إلى ٩')
+  check(get('product',key)?.state!=='deleted','المنتج محذوف')
   if(v.image&&!/^\/image\/[a-f0-9]{64}$/.test(v.image))check(/^https:\/\/[a-z0-9./_%-]+$/i.test(v.image))
   const plans=JSON.parse(settings().prices)
   if(+key===plans.length){
@@ -250,10 +281,10 @@ function adminData(role,actor,prices,sid){
  const orders=role==='catalog'?[]:db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
  for(const order of orders){
   if(role==='view')order.phone='••••••'+order.phone.slice(-4)
-  order.coupon=owner?get('orderCoupon',order.id):null;order.items=JSON.parse(order.items)
+  order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
  }
- const result={prices,role,actor,catalog,orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
+ const result={prices,role,actor,catalog,durations:prices.map((_,i)=>durationsOf(i)),orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
  if(owner){
   result.otp=!!get('security','otp')
   result.telegram=!!(process.env.TELEGRAM_BOT_TOKEN&&process.env.TELEGRAM_CHAT_ID)
@@ -316,9 +347,10 @@ async function handle(req,res){
   if(['/','/index.html','/store','/store/','/store/index.html'].includes(path)){
    if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#0C0A18;color:#F8F7FF;text-align:center;padding:18vh 2em;font:22px Arial"><h1><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
    const products=records('product')
-  const displayPrices=prices.map((plan,i)=>products[i]?.state==='hidden'?[]:plan)
+  const displayPrices=prices.map((plan,i)=>gone(products[i])?[]:plan)
   for(const [id,p] of Object.entries(products)){
-   if(p.state==='hidden')products[id]={name:'غير متاح',state:'hidden',color:'#777777'}
+   if(gone(p))products[id]={name:'غير متاح',state:'hidden',color:'#777777'}
+   else products[id]={name:p.name,description:p.description,color:p.color,rank:p.rank,state:p.state,image:p.image}
   }
   const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+JSON.stringify(displayPrices)+'[i]?.[j]??null));'
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
@@ -428,6 +460,8 @@ async function handle(req,res){
    }
    const id=db.prepare('INSERT INTO orders(token,phone,method,items,total) VALUES(?,?,?,?,?)').run(key,phone,method,JSON.stringify(lines),total).lastInsertRowid
    reserve(id,lines);if(code)put('orderCoupon',id,code)
+   const device=typeof body.device==='string'?body.device.trim().slice(0,30):'',mac=typeof body.mac==='string'?body.mac.trim().slice(0,40):''
+   if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))put('orderInfo',id,{device,mac})
    log('المتجر','طلب جديد #'+id+(code?' · '+code:''))
    return {id,fresh:true}
   })
@@ -481,7 +515,7 @@ async function handle(req,res){
    const plans=JSON.parse(settings().prices)
    check(Number.isInteger(i)&&i>=0&&i<=plans.length&&typeof isNew==='boolean')
    check(isNew===(i===plans.length)&&JSON.stringify(get('product',i))===JSON.stringify(original)&&JSON.stringify(plans[i]||[])===JSON.stringify(previous),'تم تعديل القائمة من جلسة أخرى. حدّث الصفحة وأعد المحاولة.')
-   check(Array.isArray(amounts)&&[0,3].includes(amounts.length)&&amounts.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x),'راجع أسعار الاشتراك')
+   check(Array.isArray(amounts)&&[0,durationsOf(i).length].includes(amounts.length)&&amounts.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x),'راجع أسعار الاشتراك')
    check(values.name.trim().length<=60&&Number.isInteger(+values.rank)&&+values.rank>=0)
    const duplicate=plans.some((_,index)=>index!==i&&(get('product',index)?.name||shopNames[index]||'').trim().toLowerCase()===values.name.trim().toLowerCase())
    check(!duplicate,'يوجد منتج بنفس الاسم.')
@@ -517,7 +551,7 @@ async function handle(req,res){
   for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
   log(actor,'إغلاق الجلسات الأخرى')
  }else if(path==='/api/units'){
-  check(typeof body.sku==='string'&&/^\d{1,3}-[012]$/.test(body.sku))
+  check(typeof body.sku==='string'&&/^\d{1,3}-\d$/.test(body.sku))
   const rows=db.prepare('SELECT hash,secret FROM codes WHERE sku=? AND assigned IS NULL ORDER BY rowid').all(body.sku)
   return send(200,rows.map(row=>{
    const info=get('structured',row.hash)?JSON.parse(unseal(row.secret)):null
@@ -558,7 +592,7 @@ async function handle(req,res){
    log(actor,(body.status===0?'تسليم':'تحصيل')+' #'+body.id)
   })
  }else if(path==='/api/prices'){
-  check(Number.isInteger(body.i)&&prices[body.i]&&Array.isArray(body.values)&&body.values.length===3&&body.values.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x))
+  check(Number.isInteger(body.i)&&prices[body.i]&&Array.isArray(body.values)&&body.values.length===durationsOf(body.i).length&&body.values.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x))
   const latest=JSON.parse(settings().prices)
   latest[body.i]=body.values
   db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(latest))
