@@ -63,7 +63,7 @@ async function run(path,req,body){
   if((code<400||path==='/api/login')&&!next.equals(original||Buffer.alloc(0))){
    if(current&&!current.blob.etag)throw Error("Missing storage revision")
    await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
-   cloud.after?.()
+   await cloud.after?.()
   }
   if(code===200)for(const name of readdirSync(folder)){
    if(!cloud.backups.includes(name))await put('fushar/backups/'+name,pack(readFileSync(folder+'/'+name)),options)
@@ -103,7 +103,7 @@ export default async function handler(req,res){
     value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
     // The static checkout srcdoc inherits the parent page's script policy.
     if(route==='/')value=value.replace(/\\u003cscript(?=[ >])/g,tag=>tag+" nonce='"+nonce+"'")
-    headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; upgrade-insecure-requests"
+    headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"' https://www.googletagmanager.com https://analytics.tiktok.com https://sc-static.net https://connect.facebook.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://analytics.tiktok.com https://analytics-ipv6.tiktokw.us https://tr.snapchat.com https://tr-shadow.snapchat.com https://www.facebook.com https://connect.facebook.net; upgrade-insecure-requests"
    }
    res.statusCode=code
    for(const [k,v] of Object.entries(headers))res.setHeader(k,v)

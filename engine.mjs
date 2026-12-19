@@ -119,8 +119,9 @@ function deliver(id){
 const planInfo=(()=>{const from=store.indexOf('plans:{'),body=store.slice(from,store.indexOf('\n  }',from))
  return [...body.matchAll(/^\s*([a-z0-9]+):\[(.*)\],?\s*$/gm)].map(m=>{const items=[...m[2].matchAll(/\{d:"([^"]+)"(?:,m:(\d+))?/g)]
   return {key:m[1],labels:items.map(x=>x[1]),months:items.map((x,k)=>+x[2]||[1,3,12][k])}})})()
-const durationsOf=i=>planInfo[i]?.labels.length?planInfo[i].labels:['شهر','٣ أشهر','سنة']
-const monthsOf=(i,d)=>planInfo[i]?.months[d]??[1,3,12][d]
+const basePlan=planInfo.find(p=>p.key==='fushartv')
+const durationsOf=i=>planInfo[i]?.labels.length?planInfo[i].labels:basePlan?.labels.length?basePlan.labels:['شهر','٣ أشهر','سنة']
+const monthsOf=(i,d)=>planInfo[i]?.labels.length?planInfo[i].months[d]:basePlan?.months[d]??[1,3,12][d]
 const gone=p=>p?.state==='hidden'||p?.state==='deleted'
 const catalog=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[2])
 const slugs=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[1])
@@ -259,7 +260,7 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle']
+const managers=['benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
  if(kind==='policy')check(/^\d+$/.test(v.minutes)&&+v.minutes>=5&&+v.minutes<=1440)
@@ -275,7 +276,22 @@ function extraRecord(kind,key,v){
    db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
   }
  }
- if(kind==='appearance')check(/^#[a-f0-9]{6}$/i.test(v.color))
+ if(kind==='appearance'){
+  check(/^#[a-f0-9]{6}$/i.test(v.color),'اكتب اللون الأساسي بصيغة #RRGGBB')
+  for(const f of ['second','bg','surface','text'])if(v[f])check(/^#[a-f0-9]{6}$/i.test(v[f]),'اكتب الألوان بصيغة #RRGGBB')
+  if(v.font)check(['thmanyah','alexandria'].includes(v.font))
+  if(v.logo)check(/^\/image\/[a-f0-9]{64}$/.test(v.logo)||/^https:\/\/[a-z0-9./_%-]+$/i.test(v.logo),'رابط الشعار غير صالح')
+ }
+ if(kind==='tracking'){
+  check(key==='main')
+  const rules={ga4:/^G-[A-Z0-9]{4,15}$/,gtm:/^GTM-[A-Z0-9]{4,12}$/,tiktok:/^[A-Z0-9]{10,30}$/,snap:/^[a-f0-9-]{36}$/i,meta:/^\d{6,20}$/,gsc:/^[\w-]{10,100}$/,webhook:/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w./%~-]*)?(\?[\w=.%~-]*)?$/i}
+  const names={ga4:'Google Analytics 4',gtm:'Google Tag Manager',tiktok:'TikTok Pixel',snap:'Snapchat Pixel',meta:'Meta Pixel',gsc:'Search Console',webhook:'Webhook'}
+  for(const [f,re] of Object.entries(rules)){
+   if(v[f])check(re.test(v[f].trim()),'صيغة '+names[f]+' غير صحيحة')
+   if(v[f+'On'])check(['on','off'].includes(v[f+'On']))
+   if(v[f+'On']==='on')check(v[f],'اكتب معرّف '+names[f]+' قبل التفعيل')
+  }
+ }
  if(kind==='expense')check(+v.amount>0&&Number.isFinite(+v.amount))
  if(kind==='bundle')check(/^\d+$/.test(v.first)&&/^\d+$/.test(v.second)&&v.first!==v.second&&+v.percent>0&&+v.percent<=100)
  if(kind==='reward')check(/^05\d{8}$/.test(key)&&Number.isInteger(+v.points))
@@ -326,13 +342,20 @@ function validOtp(key,otp){
  return false
 }
 function masterKey(){return Buffer.from(unseal(Buffer.from(get('security','otp'),'base64')),'hex')}
+function hook(event,data){
+ const t=get('tracking','main')
+ if(!t||t.webhookOn!=='on'||!/^https:\/\//.test(t.webhook||''))return Promise.resolve()
+ return fetch(t.webhook,{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'fushar-webhook'},redirect:'error',signal:AbortSignal.timeout(4000),body:JSON.stringify({event,at:new Date().toISOString(),...data})}).then(r=>{if(!r.ok)log('Webhook','رد غير ناجح '+r.status)}).catch(()=>log('Webhook','تعذّر الاتصال'))
+}
 function notifyOrder(id){
+ const order=db.prepare('SELECT id,phone,items,total FROM orders WHERE id=?').get(id)
+ const sent=hook('order.created',order?{id:order.id,phone:order.phone,total:order.total/100,items:JSON.parse(order.items).map(({id,d,q,price})=>({product:id,duration:d,qty:q,price}))}:{id})
  const {TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID}=process.env
- if(!TELEGRAM_BOT_TOKEN||!TELEGRAM_CHAT_ID)return
- fetch('https://api.telegram.org/bot'+TELEGRAM_BOT_TOKEN+'/sendMessage',{
+ if(!TELEGRAM_BOT_TOKEN||!TELEGRAM_CHAT_ID)return sent
+ return Promise.all([sent,fetch('https://api.telegram.org/bot'+TELEGRAM_BOT_TOKEN+'/sendMessage',{
   method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
   body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:'فشار · طلب جديد #'+id+' بانتظار الدفع'})
- }).then(r=>{if(!r.ok)log('Telegram','تعذّر إرسال التنبيه')}).catch(()=>log('Telegram','تعذّر الاتصال'))
+ }).then(r=>{if(!r.ok)log('Telegram','تعذّر إرسال التنبيه')}).catch(()=>log('Telegram','تعذّر الاتصال'))])
 }
 
 let attempts=runtime.attempts||[]
@@ -353,7 +376,9 @@ async function handle(req,res){
  if(req.method==='GET'){
   if(/^\/image\/[a-f0-9]{64}$/.test(path)){
    const image=get('image',path.slice(7))
-   return image?send(200,Buffer.from(image,'base64'),'image/jpeg'):send(404,{})
+   if(!image)return send(404,{})
+   const bytes=Buffer.from(image,'base64')
+   return send(200,bytes,bytes[0]===0x89?'image/png':'image/jpeg')
   }
   if(['/','/index.html','/store','/store/','/store/index.html'].includes(path)){
    if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#0C0A18;color:#F8F7FF;text-align:center;padding:18vh 2em;font:22px Arial"><h1><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
@@ -367,7 +392,10 @@ async function handle(req,res){
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
    const publicData={benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
-   const markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
+   const track=get('tracking','main')||{}
+   publicData.tracking=Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]]))
+   let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
+   if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
    return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
   }
   if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.jpg$/.test(path))return file('assets/'+path.split('/').pop(),'image/jpeg')
@@ -447,10 +475,13 @@ async function handle(req,res){
  if(path==='/api/cart'){
   check(typeof body.key==='string'&&Array.isArray(body.items))
   check(/^[a-f0-9-]{36}$/.test(body.key))
+  const phone=typeof body.phone==='string'&&/^(05[0-9]{8}|\+9715[0-9]{8}|\+96[58][0-9]{8}|\+97[34][0-9]{8})$/.test(body.phone)?body.phone:''
   if(!body.items.length)drop('cart',body.key)
   else{
    const {lines,total}=calculate(body.items,'',prices)
-   put('cart',body.key,{time:Date.now(),total,lines:lines.map(({id,d,q})=>({id,d,q}))})
+   const before=get('cart',body.key)
+   put('cart',body.key,{time:Date.now(),total,lines:lines.map(({id,d,q})=>({id,d,q})),...(phone||before?.phone?{phone:phone||before.phone}:{})})
+   if(phone&&before?.phone!==phone){const data={key:body.key,phone,total:total/100,items:lines.map(({id,d,q})=>({product:id,duration:d,qty:q}))};if(cloud)cloud.after=()=>hook('cart.updated',data);else hook('cart.updated',data)}
    db.prepare("DELETE FROM records WHERE kind='cart' AND json_extract(v,'$.time')<?").run(Date.now()-30*86400000)
   }
   return send(200,{})
@@ -475,6 +506,7 @@ async function handle(req,res){
    reserve(id,lines);if(code)put('orderCoupon',id,code)
    const device=typeof body.device==='string'?body.device.trim().slice(0,30):'',mac=typeof body.mac==='string'?body.mac.trim().slice(0,40):''
    if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))put('orderInfo',id,{device,mac})
+   drop('cart',key)
    log('المتجر','طلب جديد #'+id+(code?' · '+code:''))
    return {id,fresh:true}
   })
@@ -487,9 +519,10 @@ async function handle(req,res){
  expire()
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
-  check(jpg[0]===255&&jpg[1]===216&&jpg[2]===255&&jpg.length<1300000)
+  const png=jpg[0]===0x89&&jpg[1]===0x50&&jpg[2]===0x4e&&jpg[3]===0x47
+  check((png||jpg[0]===255&&jpg[1]===216&&jpg[2]===255)&&jpg.length<1300000)
   const key=createHash('sha256').update(jpg).digest('hex')
-  const remote=await cloud?.uploadImage?.(key,jpg)
+  const remote=png?null:await cloud?.uploadImage?.(key,jpg)
   if(remote)return send(200,{url:remote})
   put('image',key,jpg.toString('base64'))
   return send(200,{url:'/image/'+key})
@@ -540,7 +573,7 @@ async function handle(req,res){
  }else if(path==='/api/record'){
   transaction(()=>{
    saveRecord(body,actor)
-   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم'}[body.kind]||body.kind)+' · '+body.key)
+   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
  }else if(path==='/api/enroll'){
   check(!get('security','otp'))
