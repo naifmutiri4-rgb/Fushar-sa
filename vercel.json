@@ -59,6 +59,9 @@
   "functions": {
     "api/panel.mjs": {
       "includeFiles": "{admin/**,store/index.html,index.html,offline.html,storefront.zip}"
+    },
+    "api/payhook.mjs": {
+      "includeFiles": "{store/index.html}"
     }
   },
   "headers": [
