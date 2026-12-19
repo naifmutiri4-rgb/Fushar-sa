@@ -307,7 +307,7 @@ footer.ftr .wrap{display:block}
 .ap-c{border:0;background:none;color:#007AFF;font:inherit;font-size:16px;cursor:pointer;min-height:44px;padding:0 6px}
 .ap-r{display:flex;justify-content:space-between;gap:12px;padding:13px 2px;border-top:1px solid #0000001a;font-size:15px}.ap-r span{color:#6b6b70}.ap-r b{font-weight:600;text-align:end}
 .ap-t b{font-size:18px}
-.ap-go{position:relative;margin-top:16px;min-height:52px;border:0;border-radius:12px;background:#000;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.ap-go{position:relative;margin-top:16px;min-height:52px;border:0;border-radius:12px;background:#000;color:#fff;font:600 17px "THs",system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
 .ap-go>*{grid-area:1/1}.ap-ok{opacity:0;font-size:24px;transform:scale(.5);transition:.3s}
 .ap-s.ld .ap-tx{opacity:.4}.ap-s.ld .ap-go::after{content:"";position:absolute;inset-inline-start:18px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid #fff6;border-top-color:#fff;animation:apSp .7s linear infinite}
 @keyframes apSp{to{transform:rotate(360deg)}}
@@ -435,7 +435,7 @@ html.pp-on .cbar{display:none}
 .ms.on .mfl b{animation:mtype 1s steps(10) .4s forwards}
 @keyframes mtype{to{width:10ch}}
 .mpg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mpg span{display:grid;grid-auto-flow:column;place-items:center;height:34px;border-radius:9px;font:700 11px system-ui,sans-serif}
+.mpg span{display:grid;grid-auto-flow:column;place-items:center;height:34px;border-radius:9px;font:700 11px "THs",system-ui,sans-serif}
 .mpg span:first-child{box-shadow:0 0 0 2px #AB94FF}
 .mdone{flex:1;display:grid;place-items:center;align-content:center;gap:10px;text-align:center}
 .mdone svg{width:64px;height:64px;color:#19c37d}
@@ -859,6 +859,48 @@ body:has(#co.co) .fly2{display:none}
 
 <style>/* touch targets */.nl a,.nl2 a{display:inline-flex;align-items:center;justify-content:center;min-inline-size:44px;min-block-size:44px}.aum button{min-block-size:44px}.aux.x2,.x2{inline-size:44px;block-size:44px;min-inline-size:44px}
 /* pause decorative loops while off screen */.offv,.offv *{animation-play-state:paused!important}</style>
+
+<style id="fushar-order">
+/* section rhythm */
+:root{--sec:clamp(56px,8vw,104px)}
+.hlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-inline:6px;color:#F8F7FF;font-weight:600;text-decoration:none;opacity:.85;border-bottom:1px solid transparent}
+.hlink:hover{opacity:1;border-bottom-color:#F8F7FF59}
+.hbtn{align-items:center}
+.ohero .btn{background:#DAFF55;color:#131124}
+.trust{border-block:1px solid #F8F7FF14;background:#131124}
+.trust ul{list-style:none;margin:0 auto;padding:14px 0;display:flex;justify-content:center;flex-wrap:wrap;gap:10px clamp(18px,3vw,44px)}
+.trust li{display:inline-flex;align-items:center;gap:8px;font:600 15px/1.4 "THs",system-ui,sans-serif;color:#F8F7FF;white-space:nowrap}
+.trust svg{width:20px;height:20px;color:#DAFF55;flex:none}
+@media (max-width:700px){.trust ul{display:grid;grid-template-columns:1fr 1fr;justify-items:start;padding:14px 4px;gap:12px 14px}.trust li{font-size:14px}}
+/* compact verse */
+.poem{padding:var(--sec) 0 0!important}
+.poem::before{display:none}
+.poem blockquote{width:min(860px,100% - 32px)!important;margin:0 auto;padding:clamp(26px,4vw,44px) clamp(20px,4.5vw,56px)!important;border-radius:28px;background:#131124;box-shadow:inset 0 0 0 1px #AB94FF33;position:relative;overflow:hidden}
+.poem blockquote::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:#AB94FF}
+.poem .ln{font-size:clamp(26px,4.2vw,50px)!important;line-height:1.35!important}
+.poem cite{margin-top:16px!important;font-size:14px!important;color:#AB94FF!important}
+.poem cite::before{background:#DAFF55!important}
+@media (max-width:700px){.poem .ln{font-size:min(40px,calc((100vw - 84px)/7.6))!important}}
+/* sections spacing */
+.shop{padding-top:var(--sec)!important}
+/* devices */
+.dev{width:min(1180px,100% - 48px);margin:0 auto;padding-block:var(--sec) 0}
+.dev .lead{max-width:34em}
+.dev-l{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dev-l li{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:20px;border-radius:18px;background:#131124;box-shadow:inset 0 0 0 1px #F8F7FF1a}
+.dev-l svg{width:30px;height:30px;color:#DAFF55}
+.dev-l b{font:700 17px/1.3 "THs",system-ui,sans-serif;color:#F8F7FF}
+.hf>#devices .dev-l{grid-template-columns:1fr 1fr}
+@media (max-width:700px){.dev{width:calc(100% - 36px)}.dev-l{grid-template-columns:1fr 1fr}.dev-l li{flex-direction:row;align-items:center;padding:16px;gap:12px}.dev-l li:last-child{grid-column:1/-1}}
+#faq{padding-block:var(--sec) 0}
+#reviews{padding-top:var(--sec)}
+.finale{margin-top:var(--sec)}
+#ftTrack,#ftWa{color:#DAFF55}
+@media (min-width:701px){.poem .ln.a,.poem .ln.b{text-align:center!important}.poem cite{text-align:center!important}}
+.dev-l li:last-child:nth-child(odd){grid-column:1/-1}
+.dev-l b{white-space:nowrap}
+@media (max-width:700px){.dev-l li{flex-direction:column!important;align-items:flex-start!important}.dev-l b{font-size:16px}.poem .ln.b{margin-top:.3em!important}}
+</style>
 </head>
 <body>
 <style>#spl{position:fixed;inset:0;z-index:2147483646;background:#0A0912;display:grid;place-items:center;overflow:hidden;}#spl.exit{animation:splOut .6s cubic-bezier(.7,0,.3,1) 0s forwards}
@@ -904,9 +946,9 @@ body:has(#co.co) .fly2{display:none}
 
 <nav><div class="pill">
   <a class="logo" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><span id="storeName">فشار</span></a>
-  <div class="nl"><a href="#shop">الباقات</a><a href="#wall">المكتبة</a><a href="#show">المميزات</a><a href="#faq">الأسئلة</a></div>
+  <div class="nl"><a href="#shop">الباقات</a><a href="#how">طريقة التسليم</a><a href="#devices">طريقة التشغيل</a><a href="#faq">الأسئلة</a></div>
   <button class="acc2" id="accBtn" type="button" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="accI"></span></button><button class="btn sm cart2" id="cartBtn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="cartN">٠</b></button>
-</div><div class="nl2"><a href="#shop">الباقات</a><a href="#wall">المكتبة</a><a href="#show">المميزات</a><a href="#faq">الأسئلة</a></div></nav>
+</div><div class="nl2"><a href="#shop">الباقات</a><a href="#how">التسليم</a><a href="#devices">التشغيل</a><a href="#faq">الأسئلة</a></div></nav>
 
 <a class="skip" href="#main">تخطَّ للمحتوى</a>
 <main id="main" tabindex="-1">
@@ -914,10 +956,12 @@ body:has(#co.co) .fly2{display:none}
   <div class="pwall" id="pwall" aria-hidden="true"></div><div class="pshade" aria-hidden="true"></div>
   <div class="hc">
     <h1><span class="ln"><span class="ap" style="--a:in-mask;--d:.2s">كل اللي تبي تشوفه،</span></span><span class="ln"><span class="ap" style="--a:in-mask;--d:.34s">في <em>فشار TV.</em></span></span></h1>
-    <p class="sub ap" style="--d:.5s">قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. على جوالك وتلفزيونك، بباقة وحدة تختار مدتها.</p>
-    <div class="hbtn ap" style="--a:in-btn;--d:.65s"><a class="btn" href="#shop">شوف الباقات</a><a class="btn ghost" href="#show">ليش فشار TV</a></div>
+    <p class="sub ap" style="--d:.5s">قنوات مباشرة، ومباريات، وأفلام، ومسلسلات، بباقة وحدة تختار مدتها.</p>
+    <div class="hbtn ap" style="--a:in-btn;--d:.65s"><a class="btn" href="#shop">اختر باقتك</a><a class="hlink" href="#how">طريقة التسليم<span aria-hidden="true">←</span></a></div>
   </div>
 </header>
+
+<section class="trust" aria-label="ليش تطمّن"><ul class="wrap"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>تسليم فوري</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10h6M9 13.5h4"/></svg>دعم واتساب</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.6"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="12" rx="1.2"/></svg>يعمل على جميع الأجهزة</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>دفع آمن</li></ul></section>
 
 <section class="poem" id="poem" aria-label="بيت شعر">
   <blockquote>
@@ -946,7 +990,7 @@ body:has(#co.co) .fly2{display:none}
 .barq .lead{max-width:34em}
 </style>
 
-<section class="wall" id="wall"><div class="wrap whead"><div class="sv"><h2>أعلى المسلسلات تقييمًا<br><em class="wem">في مكتبة فشار TV.</em></h2></div><div class="wside sv"><p class="lead">عيّنة من المكتبة، حسب تقييمات IMDb. كلها موجودة في فشار TV.</p><a class="wall-all" href="/assets/library/posters.html">كل الأفلام والمسلسلات<span aria-hidden="true">←</span></a></div></div><div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
+<section class="wall" id="wall"><div class="wrap whead"><div class="sv"><h2>وش نشوف <em class="wem">الليلة؟</em></h2></div><div class="wside sv"><p class="lead">عيّنة من أعلى المسلسلات تقييمًا في المكتبة، حسب IMDb. كلها موجودة في فشار TV.</p><a class="wall-all" href="/assets/library/posters.html">كل الأفلام والمسلسلات<span aria-hidden="true">←</span></a></div></div><div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 </section>
 
 
@@ -963,7 +1007,7 @@ body:has(#co.co) .fly2{display:none}
 .why-t b{display:block;font:700 clamp(20px,2vw,27px)/1.35 "THd","THs",system-ui;color:#fff;margin-bottom:6px}
 .why-t p{margin:0;color:#CFCAFC;font-size:clamp(15px,1.2vw,17px);line-height:1.75;max-width:34em}
 .why-x{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:240px;direction:ltr}
-.why-x span{padding:5px 11px;border-radius:99px;font:700 13px system-ui,sans-serif;color:#E6E3FE;box-shadow:inset 0 0 0 1px #F8F7FF26;transition:background .4s,color .4s,box-shadow .4s;transition-delay:calc(var(--n)*90ms)}
+.why-x span{padding:5px 11px;border-radius:99px;font:700 13px "THs",system-ui,sans-serif;color:#E6E3FE;box-shadow:inset 0 0 0 1px #F8F7FF26;transition:background .4s,color .4s,box-shadow .4s;transition-delay:calc(var(--n)*90ms)}
 .why-r.on::before{transform:scaleX(1)}
 .why-r.on .why-k{color:#DAFF55;-webkit-text-stroke-color:#DAFF55;transform:translateX(-6px)}
 .why-r.on .why-x span:last-child{background:#DAFF55;color:#131124;box-shadow:none}
@@ -994,8 +1038,8 @@ body:has(#co.co) .fly2{display:none}
 .app-p img{width:100%;height:100%;object-fit:cover;display:block}
 .app-p>.f{box-shadow:0 0 0 .5cqw #DAFF55;transform:scale(1.04);z-index:1}
 .app-ch{flex-basis:19cqw!important;display:grid;place-items:center;align-content:center;gap:.8cqw;background:linear-gradient(150deg,var(--a),var(--b))!important;color:#fff}
-.app-ch b{font:800 4.6cqw/1 system-ui,sans-serif;letter-spacing:.02em;direction:ltr}
-.app-ch small{display:flex;align-items:center;gap:.8cqw;font:700 1.7cqw system-ui,sans-serif;color:#ffffffcc;direction:ltr}
+.app-ch b{font:800 4.6cqw/1 "THs",system-ui,sans-serif;letter-spacing:.02em;direction:ltr}
+.app-ch small{display:flex;align-items:center;gap:.8cqw;font:700 1.7cqw "THs",system-ui,sans-serif;color:#ffffffcc;direction:ltr}
 .app-ch small::before{content:"";width:1.2cqw;height:1.2cqw;border-radius:50%;background:#ff3b5c}
 .app-cats{display:grid;grid-template-columns:30cqw 1fr;gap:2cqw}
 .app-side{display:grid;align-content:start;gap:1.1cqw}
@@ -1073,7 +1117,7 @@ addEventListener('DOMContentLoaded',()=>{
 .fx-c:hover::before,.fx-c:hover::after{opacity:1}
 .fx-c b{font:700 clamp(20px,1.8vw,24px)/1.3 "THd","THs",system-ui}
 .fx-c p{margin:0;color:#CFCAFC;font-size:15px;line-height:1.7}
-.fx-tag{position:absolute;top:18px;inset-inline-start:18px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:#0C0A18cc;box-shadow:inset 0 0 0 1px var(--fx-line);font:700 12px system-ui,sans-serif;color:#F8F7FF;direction:ltr}
+.fx-tag{position:absolute;top:18px;inset-inline-start:18px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:#0C0A18cc;box-shadow:inset 0 0 0 1px var(--fx-line);font:700 12px "THs",system-ui,sans-serif;color:#F8F7FF;direction:ltr}
 .fx-tag i{width:7px;height:7px;border-radius:50%;background:#DAFF55}
 .fx-tag.live i{background:#ff3b5c;box-shadow:0 0 0 0 #ff3b5c99;animation:fxp 1.6s infinite}
 @keyframes fxp{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
@@ -1094,7 +1138,7 @@ addEventListener('DOMContentLoaded',()=>{
 .fx-lib div:nth-child(even){animation-direction:reverse;animation-duration:36s}
 .fx-lib img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:9px}
 @keyframes fxu{to{transform:translateY(-50%)}}
-.fx-nums{display:flex;gap:18px;direction:ltr;justify-content:flex-end;font:700 15px system-ui,sans-serif;color:#DAFF55}
+.fx-nums{display:flex;gap:18px;direction:ltr;justify-content:flex-end;font:700 15px "THs",system-ui,sans-serif;color:#DAFF55}
 .fx-lib{inset:0 0 46%!important}
 .fx-c.lib{min-height:300px}
 
@@ -1134,8 +1178,8 @@ addEventListener('DOMContentLoaded',()=>{
 .fx-rw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;background:#F8F7FF0a;font-size:13px;color:#F8F7FF}
 .fx-rw .tm{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
 .fx-rw .tm:last-child{justify-content:flex-end}
-.fx-rw i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--c);color:#131124;font:700 10px/18px system-ui;text-align:center;font-style:normal}
-.fx-rw em{font-style:normal;font:700 11.5px system-ui,sans-serif;color:#AB94FF;direction:ltr}
+.fx-rw i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--c);color:#131124;font:700 10px/18px "THs",system-ui;text-align:center;font-style:normal}
+.fx-rw em{font-style:normal;font:700 11.5px "THs",system-ui,sans-serif;color:#AB94FF;direction:ltr}
 .fx-rw.lv{background:#ff3b5c14;box-shadow:inset 0 0 0 1px #ff3b5c40}.fx-rw.lv em{color:#ff6b84;font-family:inherit}
 .fx-c>.fx-dv,.fx-c>.fx-mt{width:100%}
 .fx-c .fx-dv~b,.fx-c .fx-mt~b{margin-top:18px}
@@ -1149,7 +1193,7 @@ addEventListener('DOMContentLoaded',()=>{
 .cd-n{display:flex;align-items:center;gap:6px}.cd-n i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .cd-c{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .cd-c span{display:grid;justify-items:center;min-width:52px;padding:6px 4px;border-radius:10px;background:#0C0A18cc}
-.cd-c b{font:700 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#F8F7FF}
+.cd-c b{font:700 22px/1 "THs",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#F8F7FF}
 .cd-c span:first-child b{color:#7fa8ff}.cd-c span:last-child b{color:#f2c200}
 .cd-c small{font-size:10px;color:#9C97C8;margin-top:3px}
 /* v3: channel wall */
@@ -1253,7 +1297,7 @@ addEventListener('DOMContentLoaded',()=>{
 .s-quantity-input-container{display:flex;align-items:center;gap:6px;padding:4px;border-radius:99px;background:#F2F1F7}
 .s-quantity-input-button{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;line-height:1;cursor:pointer}
 .s-quantity-input-decrease-button{background:#E3E1EC;color:#131124}.s-quantity-input-increase-button{background:#131124;color:#fff}
-.s-quantity-input-input{width:30px;border:0;background:none;text-align:center;font:700 17px system-ui,sans-serif;color:#131124}
+.s-quantity-input-input{width:30px;border:0;background:none;text-align:center;font:700 17px "THs",system-ui,sans-serif;color:#131124}
 .sh-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sh-btns button{min-height:50px;border-radius:14px;border:0;font:inherit;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:transform .15s}
 .sh-btns button:active{transform:scale(.96)}
@@ -1292,7 +1336,7 @@ addEventListener('DOMContentLoaded',()=>{
 .mf-k{height:56px;display:flex;align-items:center;font:700 44px/1 "THd","THs",system-ui;color:#DAFF55;direction:ltr;justify-content:flex-end}
 .mf-k em{font-style:normal;color:#AB94FF}
 .mf-k svg{height:44px;width:auto;color:#DAFF55}
-.mf-k .lv{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:#ff3b5c1f;box-shadow:inset 0 0 0 1px #ff3b5c59;color:#ff8096;font:700 17px system-ui,sans-serif;letter-spacing:.06em}
+.mf-k .lv{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:#ff3b5c1f;box-shadow:inset 0 0 0 1px #ff3b5c59;color:#ff8096;font:700 17px "THs",system-ui,sans-serif;letter-spacing:.06em}
 .mf-k .lv::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff3b5c;animation:fxp 1.6s infinite}
 .mf-i b{font:700 clamp(20px,1.8vw,24px)/1.3 "THd","THs",system-ui;color:#fff}
 .mf-i p{margin:0;color:#CFCAFC;font-size:15px;line-height:1.75}
@@ -1361,6 +1405,31 @@ addEventListener('DOMContentLoaded',()=>{
   </div>
 </section>
 
+<section class="dev" id="devices" aria-labelledby="devT">
+  <div class="sv"><h2 id="devT">كيف تشغّل الاشتراك <em>على جهازك.</em></h2><p class="lead">مع بيانات اشتراكك توصلك طريقة التشغيل على جهازك، ونتابع معك لين يشتغل.</p></div>
+  <ul class="dev-l sv"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.6"/><path d="M10.5 18.5h3"/></svg><b>آيفون</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1.8"/><path d="M8 21h8M12 17v4"/></svg><b>سامسونج / LG</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1.8"/><path d="M8 21h8M9.5 8.5l5 2-5 2z"/></svg><b>Android TV</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="9" rx="2.4"/><path d="M8 20h8"/></svg><b>Apple TV</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.8"/><path d="M1.5 20h21"/></svg><b>الكمبيوتر</b></li></ul>
+</section>
+</div>
+
+<section id="reviews" class="wrap">
+ <div class="reviewHeading"><div><h2>تقييماتكم</h2><p id="reviewScore"></p></div></div>
+ <div id="reviewWall"></div><button class="btn ghost" id="moreReviews" hidden>عرض المزيد</button>
+ <div id="reviewBox" class="rvbox">
+ <form id="shareReview"><h3 class="rvh">كيف كانت تجربتك مع فشار TV؟</h3>
+ <fieldset class="rvs"><legend>تقييمك <output id="ratingLabel"></output></legend><div class="starPick"><label><input type="radio" name="rating" value="1" required aria-label="1 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="2" required aria-label="2 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="3" required aria-label="3 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="4" required aria-label="4 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="5" required aria-label="5 من ٥"><span>★</span></label></div><small class="fe" id="feRate"></small></fieldset>
+ <fieldset class="rvq"><legend>جودة الصورة</legend><div class="rvc"><label><input type="radio" name="q1" value="ممتازة"><span>ممتازة</span></label><label><input type="radio" name="q1" value="كويسة"><span>كويسة</span></label><label><input type="radio" name="q1" value="تحتاج تحسين"><span>تحتاج تحسين</span></label></div></fieldset>
+ <fieldset class="rvq"><legend>ثبات البث</legend><div class="rvc"><label><input type="radio" name="q2" value="ثابت دايم"><span>ثابت دايم</span></label><label><input type="radio" name="q2" value="أحيانًا يقطع"><span>أحيانًا يقطع</span></label><label><input type="radio" name="q2" value="يقطع كثير"><span>يقطع كثير</span></label></div></fieldset>
+ <fieldset class="rvq"><legend>سرعة التسليم</legend><div class="rvc"><label><input type="radio" name="q3" value="فوري"><span>فوري</span></label><label><input type="radio" name="q3" value="خلال ساعة"><span>خلال ساعة</span></label><label><input type="radio" name="q3" value="تأخّر"><span>تأخّر</span></label></div></fieldset>
+ <label>اكتب تقييمك<textarea name="text" rows="3" required minlength="3" maxlength="240" placeholder="وش عجبك؟ ووش نقدر نحسّن؟ لا تكتب بيانات اشتراكك." aria-describedby="feText"></textarea><small class="fe" id="feText"></small></label>
+ <label>الاسم الظاهر<input name="name" required minlength="2" maxlength="40" autocomplete="given-name" placeholder="اسمك الأول" aria-describedby="feName"><small class="fe" id="feName"></small></label>
+ <button type="submit" class="btn">إرسال التقييم</button><small>يظهر تقييمك بعد مراجعة المتجر.</small><p role="status" id="reviewResult"></p></form>
+ </div>
+ <button type="button" class="rvadm" id="rvAdm" hidden>معاينة صفحة الآدمن: التقييمات</button>
+ <dialog class="rvdlg" id="rvDlg" aria-labelledby="rvDT"><div class="rvdw"><div class="rvdh"><h3 id="rvDT">التقييمات بانتظار المراجعة</h3><button type="button" class="x2" data-rvx aria-label="إغلاق">×</button></div><p class="rvdn">معاينة المسودة: التقييمات محفوظة في هذا المتصفح فقط.</p><div id="rvList"></div></div></dialog>
+</section>
+
+
+
 <section class="faq wrap" id="faq" aria-labelledby="faqT">
 <style>
 .faq{padding-block:clamp(64px,9vw,110px) clamp(48px,7vw,90px)}.faq h2{margin:0 0 22px;text-align:center}
@@ -1398,13 +1467,12 @@ addEventListener('DOMContentLoaded',()=>{
 .nums b{color:#DAFF55;font-weight:800;font-size:18px}
 @media (min-width:1100px){
  .hf{display:grid;grid-template-columns:1fr 1fr;gap:28px;width:min(1240px,100% - 48px);margin:0 auto;align-items:start}
- .hf>#how .wrap,.hf>#faq{width:100%}
+ .hf>#how .wrap,.hf>#devices{width:100%}
  .hf>#how .stack{grid-template-columns:1fr;width:100%;margin:28px 0 0;padding-bottom:0;gap:12px}
  .hf>#how .scard{grid-template-columns:auto 1fr;align-items:start;gap:16px;padding:22px}
  .hf>#how .scard .n{font-size:56px}
  .hf>#how .viz{display:none}
- .hf>#faq{padding-block:clamp(64px,9vw,110px) 0}
- .hf>#faq h2{text-align:start}
+ .hf>#devices{padding-block:clamp(64px,9vw,110px) 0}
 }
 
 /* round 3 */
@@ -1424,25 +1492,6 @@ img.logoImg{width:34px;height:34px;object-fit:contain}
     <details><summary>وش الجودة اللي أحصلها؟</summary><p>SD وHD وFHD و4K و8K، على حسب جهازك وسرعة النت عندك.</p></details>
   </div>
 </section>
-</div>
-
-<section id="reviews" class="wrap">
- <div class="reviewHeading"><div><h2>تقييماتكم</h2><p id="reviewScore"></p></div></div>
- <div id="reviewWall"></div><button class="btn ghost" id="moreReviews" hidden>عرض المزيد</button>
- <div id="reviewBox" class="rvbox">
- <form id="shareReview"><h3 class="rvh">كيف كانت تجربتك مع فشار TV؟</h3>
- <fieldset class="rvs"><legend>تقييمك <output id="ratingLabel"></output></legend><div class="starPick"><label><input type="radio" name="rating" value="1" required aria-label="1 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="2" required aria-label="2 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="3" required aria-label="3 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="4" required aria-label="4 من ٥"><span>★</span></label><label><input type="radio" name="rating" value="5" required aria-label="5 من ٥"><span>★</span></label></div><small class="fe" id="feRate"></small></fieldset>
- <fieldset class="rvq"><legend>جودة الصورة</legend><div class="rvc"><label><input type="radio" name="q1" value="ممتازة"><span>ممتازة</span></label><label><input type="radio" name="q1" value="كويسة"><span>كويسة</span></label><label><input type="radio" name="q1" value="تحتاج تحسين"><span>تحتاج تحسين</span></label></div></fieldset>
- <fieldset class="rvq"><legend>ثبات البث</legend><div class="rvc"><label><input type="radio" name="q2" value="ثابت دايم"><span>ثابت دايم</span></label><label><input type="radio" name="q2" value="أحيانًا يقطع"><span>أحيانًا يقطع</span></label><label><input type="radio" name="q2" value="يقطع كثير"><span>يقطع كثير</span></label></div></fieldset>
- <fieldset class="rvq"><legend>سرعة التسليم</legend><div class="rvc"><label><input type="radio" name="q3" value="فوري"><span>فوري</span></label><label><input type="radio" name="q3" value="خلال ساعة"><span>خلال ساعة</span></label><label><input type="radio" name="q3" value="تأخّر"><span>تأخّر</span></label></div></fieldset>
- <label>اكتب تقييمك<textarea name="text" rows="3" required minlength="3" maxlength="240" placeholder="وش عجبك؟ ووش نقدر نحسّن؟ لا تكتب بيانات اشتراكك." aria-describedby="feText"></textarea><small class="fe" id="feText"></small></label>
- <label>الاسم الظاهر<input name="name" required minlength="2" maxlength="40" autocomplete="given-name" placeholder="اسمك الأول" aria-describedby="feName"><small class="fe" id="feName"></small></label>
- <button type="submit" class="btn">إرسال التقييم</button><small>يظهر تقييمك بعد مراجعة المتجر.</small><p role="status" id="reviewResult"></p></form>
- </div>
- <button type="button" class="rvadm" id="rvAdm" hidden>معاينة صفحة الآدمن: التقييمات</button>
- <dialog class="rvdlg" id="rvDlg" aria-labelledby="rvDT"><div class="rvdw"><div class="rvdh"><h3 id="rvDT">التقييمات بانتظار المراجعة</h3><button type="button" class="x2" data-rvx aria-label="إغلاق">×</button></div><p class="rvdn">معاينة المسودة: التقييمات محفوظة في هذا المتصفح فقط.</p><div id="rvList"></div></div></dialog>
-</section>
-
 
 <section class="finale">
   <img class="pop" id="pop" alt="" aria-hidden="true" hidden>
@@ -1497,9 +1546,9 @@ img.logoImg{width:34px;height:34px;object-fit:contain}
  <div class="ft-top">
   <div class="ft-ab"><a class="ft-lg" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><b>فشار</b></a>
    <h3>من نحن</h3><p>فشار متجر سعودي للاشتراكات الرقمية. نوصلك اشتراكك على طول بعد الدفع، ونتابع معك لين يشتغل عندك على كل أجهزتك.</p></div>
-  <div class="ft-col" role="navigation" aria-label="أقسام المتجر"><h3>المتجر</h3><a href="#shop">الباقات</a><a href="#wall">المكتبة</a><a href="#show">المميزات</a><a href="#how">طريقة التسليم</a><a href="#faq">الأسئلة</a><a href="#reviews">التقييمات</a></div>
+  <div class="ft-col" role="navigation" aria-label="أقسام المتجر"><h3>المتجر</h3><a href="#shop">الباقات</a><a href="#wall">المكتبة</a><a href="#show">المميزات</a><a href="#how">طريقة التسليم</a><a href="#devices">طريقة التشغيل</a><a href="#reviews">التقييمات</a><a href="#faq">الأسئلة</a><a href="#deviceOrders" id="ftTrack">متابعة اشتراكي</a></div>
   <div class="ft-col" role="navigation" aria-label="السياسات"><h3>السياسات</h3><a href="/terms">سياسة الاستخدام</a><a href="/privacy">سياسة الخصوصية</a><a href="/refund">سياسة الاسترجاع والضمان</a></div>
-  <div class="ft-col" id="ftCt"><h3>تواصل معنا</h3><span class="ft-o">واتساب: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">الإيميل: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">أوقات الدعم: <span class="ft-ph">يعبّيه نايف</span></span></div>
+  <div class="ft-col" id="ftCt"><h3>تواصل معنا</h3><a id="ftWa" href="#footer" hidden>واتساب الدعم</a><span class="ft-o">واتساب: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">الإيميل: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">أوقات الدعم: <span class="ft-ph">يعبّيه نايف</span></span></div>
  </div>
  <div class="ft-pay"><h3>طرق الدفع</h3><div class="ft-pm"><span>مدى</span><span>فيزا</span><span>ماستركارد</span><span>Apple Pay</span><span>STC Pay</span></div></div>
  <div class="ft-leg ft-o"><span>السجل التجاري: <span class="ft-ph">يعبّيه نايف</span></span><span>الرقم الضريبي: <span class="ft-ph">يعبّيه نايف</span></span></div>
@@ -1582,7 +1631,7 @@ const io=new IntersectionObserver(es=>{let i=0;es.forEach(e=>{if(!e.isIntersecti
 t.style.setProperty('--sd',(Math.min(i++,5)*.08)+'s');t.classList.add('sr-in');
 setTimeout(()=>{t.classList.remove('sr','sr-in');t.style.removeProperty('--sd')},1400)})},{rootMargin:'0px 0px -4% 0px',threshold:0});
 const cards=[...document.querySelectorAll('#shop .ftv-card')];
-document.querySelectorAll('#poem,#wall,#show,#barq,#shop,#reviews,#how,#faq,.finale,footer.ftr').forEach(sec=>(sec.id==='shop'&&cards.length?[...blocks(sec,0).filter(b=>!b.querySelector('.ftv-card')),...cards]:blocks(sec,0)).forEach(b=>{
+document.querySelectorAll('#poem,#wall,#show,#barq,#shop,#reviews,#how,#devices,#faq,.finale,footer.ftr').forEach(sec=>(sec.id==='shop'&&cards.length?[...blocks(sec,0).filter(b=>!b.querySelector('.ftv-card')),...cards]:blocks(sec,0)).forEach(b=>{
 if(b.getBoundingClientRect().top<H*.92)return;b.classList.add('sr');io.observe(b)}));
 addEventListener('scroll',function f(){if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){document.querySelectorAll('.sr:not(.sr-in)').forEach(t=>{io.unobserve(t);t.classList.add('sr-in');setTimeout(()=>t.classList.remove('sr','sr-in'),1400)});removeEventListener('scroll',f)}},{passive:true})};
 if(document.readyState==='complete')requestAnimationFrame(go);else addEventListener('load',()=>requestAnimationFrame(go))})();
@@ -1616,11 +1665,9 @@ if(publicData.theme){
  const lines=document.querySelectorAll('h1 .ln .ap')
  if(lines.length>=2){lines[0].textContent=publicData.theme.first;{const v=publicData.theme.second,k=v.indexOf('فشار TV');lines[1].textContent=k<0?v:v.slice(0,k);if(k>=0){const em=document.createElement('em');em.textContent='فشار TV';lines[1].append(em,v.slice(k+7))}}}
 }
-if(publicData.contact){
- const support=document.createElement('a')
- support.href='https://wa.me/'+publicData.contact.whatsapp
- support.textContent='تواصل مع الدعم';
- (document.getElementById('ftCt')||document.querySelector('footer'))?.append(support)
+if(publicData.contact&&/^\d{8,15}$/.test(String(publicData.contact.whatsapp||''))){
+ const support=document.getElementById('ftWa')
+ if(support){support.href='https://wa.me/'+publicData.contact.whatsapp;support.target='_blank';support.rel='noopener';support.hidden=false}
 }
 {
  const style=publicData.appearance
@@ -1682,6 +1729,7 @@ if(publicData.contact){
  const receipts=document.createElement('details')
  receipts.innerHTML='<summary style="padding:14px;cursor:pointer">طلباتي على هذا الجهاز</summary>'
  receipts.id='deviceOrders'
+ document.addEventListener('click',e=>{if(e.target.closest('a[href="#deviceOrders"]'))receipts.open=true})
  ;(document.querySelector('.ft-pay')||document.querySelector('footer .wrap')).after(receipts)
  // Delivery: the server reads the order through a random link token (or the HttpOnly cookie it set
  // on this device). Account values are fetched only when the customer taps «إظهار» or «نسخ».
@@ -1924,7 +1972,7 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
  const OFF=(()=>{const o=publicData.offers?.[5];return o&&o.start<=publicData.today&&o.end>=publicData.today&&+o.percent>0?+o.percent:0})();
  const sale=i=>{const x=FTV.plans[i];return x.price==null?null:OFF?Math.round(x.price*(100-OFF))/100:x.price};
  const pmo=i=>{const x=FTV.plans[i];return x.price!=null&&x.m?Math.round(x.price/x.m*10)/10:null};
- const BEST=(()=>{let b=-1;FTV.plans.forEach((x,i)=>{if(x.price!=null&&(b<0||x.price/x.m<FTV.plans[b].price/FTV.plans[b].m))b=i});return b<0?FTV.plans.findIndex(x=>x.m===12):b})();const GIFT=FTV.plans.findIndex(x=>x.m===15);const TT=i=>'<bdi>فشار TV</bdi> – '+D[i].t;
+ const BEST=(()=>{const g=FTV.plans.findIndex(x=>x.m===15&&x.price!=null);if(g>=0)return g;let b=-1;FTV.plans.forEach((x,i)=>{if(x.price!=null&&(b<0||x.price/x.m<FTV.plans[b].price/FTV.plans[b].m))b=i});return b<0?FTV.plans.findIndex(x=>x.m===12):b})();const GIFT=FTV.plans.findIndex(x=>x.m===15);const TT=i=>'<bdi>فشار TV</bdi> – '+D[i].t;
  $('#ftvPk').innerHTML=FTV.plans.map((x,i)=>`<div class="s-product-card-entry s-product-card-vertical ftv-card${OFF&&x.price!=null?' s-product-card-promotion':''}" data-ftv="${i}">${OFF&&x.price!=null?`<span class="s-product-card-promotion-title">خصم ${fa(OFF)}٪</span>`:''}${i===BEST?'<span class="ftv-badge">الأوفر</span>':i===GIFT?'<span class="ftv-badge gift">+٣ أشهر هدية</span>':''}
   <button type="button" class="s-product-card-image" data-ftvo="${i}" aria-label="تفاصيل فشار TV ${D[i].t}">${art(i)}</button>
   <div class="s-product-card-content"><div class="s-product-card-content-main"><h3 class="s-product-card-content-title"><button type="button" data-ftvo="${i}">${TT(i)}</button></h3><p class="s-product-card-content-subtitle">${D[i].sh}</p></div>
@@ -2325,7 +2373,7 @@ h1,h2,h3,.sv h2{font-family:"THd","THs","Alexandria",system-ui,sans-serif;font-w
 h1 em,h2 em,.sv em{color:#DAFF55;font-style:normal}
 .logo svg.bkt{width:30px!important;height:30px!important}
 #storeName{font-family:"Alexandria",sans-serif!important;font-weight:800!important;font-size:22px!important;transform:none!important}
-#word{font-family:"Alexandria",sans-serif!important;font-weight:900!important;color:#DAFF55}
+#word{font-family:"THd","THs",sans-serif!important;font-weight:700!important;color:#DAFF55}
 .poem blockquote{color:#F8F7FF}.poem .hl,.poem .pc{color:#DAFF55!important}.poem .pc{font-family:"THd","THs",sans-serif!important;font-weight:700;text-shadow:0 0 .5em #DAFF5540}
 .btn.ghost{border-color:#F8F7FF40}
 ::selection{background:#DAFF55;color:#131124}.finale .pop{z-index:0;opacity:.95!important;-webkit-mask:radial-gradient(closest-side,#000 66%,transparent)!important;mask:radial-gradient(closest-side,#000 66%,transparent)!important}.finale .copy,.finale .word{position:relative;z-index:1}
