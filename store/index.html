@@ -1684,7 +1684,7 @@ if(publicData.contact){
  // on this device). Account values are fetched only when the customer taps «إظهار» or «نسخ».
  try{Object.keys(localStorage).filter(k=>/^receipt-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}
  const claimPost=body=>fetch('/api/claim',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})
- const FIELDS=[['username','اسم المستخدم'],['email','البريد الإلكتروني'],['password','كلمة المرور'],['profile','رقم الملف'],['pin','رمز الملف'],['code','رمز التفعيل']]
+ const FIELDS=[['server','السيرفر'],['username','اسم المستخدم'],['email','البريد الإلكتروني'],['password','كلمة المرور'],['profile','رقم الملف'],['pin','رمز الملف'],['code','رمز التفعيل']]
  function renderDelivery(host,order,token){
   const doc=host.ownerDocument
   function add(parent,tag,label){

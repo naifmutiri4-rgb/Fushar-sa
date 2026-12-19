@@ -777,27 +777,30 @@ function importDialog(sku=''){
  editor.innerHTML=`<h2>إضافة مخزون</h2>
  <label>المنتج والمدة<select name="sku">${list}</select></label>
  <label>بيانات الوحدة<select name="format"><option value="login">اسم مستخدم وكلمة مرور</option><option value="profile">بريد وكلمة مرور ورقم الملف ورمزه</option><option value="code">رمز تفعيل فقط</option><option value="pair">بريد مخصص للعميل وكلمة مرور</option><option value="triple">بريد وكلمة مرور ورمز تفعيل</option></select></label>
+ <label id="serverBox">السيرفر (اختياري) · يُرسل مع كل حساب في الدفعة<input name="server" dir="ltr" maxlength="300" autocomplete="off" spellcheck="false" placeholder="http://server.example:8080 أو أي نص"></label>
  <small id="formatHelp"></small>
  <textarea name="text" dir="ltr" required rows="6" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="بيانات الدفعة"></textarea>
  <div id="batchPreview" role="status"></div>
  <label>تحميل ملف نصي اختياري<input type="file" accept=".txt,.tsv,text/plain"></label>
  <small>عند الحفظ يصبح الرصيد عدد الوحدات المشفّرة المتاحة، ويبدأ التسليم بعد تأكيد التحصيل.</small>
  <button class="active" disabled>تشفير وحفظ الدفعة</button>`
- const {format,text,sku:plan}=editor.elements
+ const {format,text,sku:plan,server}=editor.elements
  const submit=editor.querySelector('button')
  function preview(){
   const fields={login:['اسم المستخدم','كلمة المرور'],profile:['الإيميل','كلمة المرور','رقم الملف','رمز الملف'],code:['رمز التفعيل'],pair:['البريد','كلمة المرور'],triple:['البريد','كلمة المرور','رمز التفعيل']}[format.value]
+  document.getElementById('serverBox').hidden=format.value!=='login'
   const rows=text.value.split(/\r?\n/).filter(x=>x.trim())
   const keys=new Set()
   let bad=0
   rows.forEach((row,i)=>{
    const parts=fields.length===1?[row.trim()]:row.split(row.includes('\t')?'\t':'|')
+   if(format.value==='login'&&parts.length===3)parts.pop()
    const key=fields.length===1?parts[0]:parts[0].trim().toLowerCase()
    if(!bad&&(parts.length!==fields.length||parts.some(x=>!x.trim()||x.length>200)||keys.has(key+(fields.length===4?':'+parts[2] : ''))||(format.value==='login'?!/^\S{2,80}$/.test(parts[0].trim()):fields.length>1&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(key))))bad=i+1
    keys.add(key+(fields.length===4?':'+parts[2] : ''))
   })
-  document.querySelector('#formatHelp').textContent='كل سطر وحدة واحدة · '+fields.join(' | ')
-  text.placeholder={login:'username|password',profile:'client@example.com|Password|2|0123',code:'ABCD-1234',pair:'client@example.com|Password',triple:'client@example.com|Password|CODE'}[format.value]
+  document.querySelector('#formatHelp').textContent='كل سطر وحدة واحدة · '+fields.join(' | ')+(format.value==='login'?' | السيرفر (اختياري لكل سطر، ويغلب على الخانة)':'')
+  text.placeholder={login:'username|password\nusername|password|http://server:8080',profile:'client@example.com|Password|2|0123',code:'ABCD-1234',pair:'client@example.com|Password',triple:'client@example.com|Password|CODE'}[format.value]
   const valid=rows.length>0&&rows.length<=500&&!bad
   submit.disabled=!valid
   const count=data.codes[plan.value]||0
@@ -816,7 +819,7 @@ function importDialog(sku=''){
   e.preventDefault()
   if(submit.disabled)return
   submit.disabled=true
-  try{await post('import',{sku:plan.value,format:format.value,text:text.value})}
+  try{await post('import',{sku:plan.value,format:format.value,text:text.value,...(format.value==='login'&&server.value.trim()?{server:server.value.trim()}:{})})}
   finally{if(modal.open)preview()}
  }
  modal.addEventListener('close',()=>{editor.oninput=null;text.value='';editor.replaceChildren()},{once:true})
@@ -1005,7 +1008,7 @@ async function secretCall(path,body){
  if(!r.ok)throw Error(j.message||(r.status===403?'الصلاحية غير متاحة لهذا الحساب':'تعذّر التنفيذ'))
  return j
 }
-const UNIT_FIELDS=[['username','اسم المستخدم'],['email','البريد'],['password','كلمة المرور'],['profile','رقم الملف'],['pin','رمز الملف'],['code','الرمز']]
+const UNIT_FIELDS=[['server','السيرفر'],['username','اسم المستخدم'],['email','البريد'],['password','كلمة المرور'],['profile','رقم الملف'],['pin','رمز الملف'],['code','الرمز']]
 const unitText=v=>UNIT_FIELDS.filter(([k])=>v[k]).map(([k,l])=>l+': '+v[k]).join('\n')
 async function revealUnit(id,i,b){
  const box=b.closest('.unitRow').querySelector('.unitVal')

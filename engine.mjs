@@ -29,7 +29,7 @@ for(const [id,user] of runtime.users||[])if(user.expires>Date.now()){
  if(user.seed)user.seed=Buffer.from(user.seed.data)
  sessions.set(id,user)
 }
-const store=readFileSync('store/index.html','utf8')
+const store=readFileSync(new URL('./store/index.html',import.meta.url),'utf8')
 db.exec(`CREATE TABLE IF NOT EXISTS records(kind TEXT, k TEXT, v TEXT, PRIMARY KEY(kind,k));
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor TEXT, action TEXT, time TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS staff(name TEXT PRIMARY KEY, salt TEXT, hash BLOB, role TEXT)`)
@@ -195,17 +195,21 @@ if(stockKey){
 }
 const free=sku=>db.prepare('SELECT COUNT(*) AS n FROM codes WHERE sku=? AND assigned IS NULL').get(sku).n
 const auto=sku=>!!get('auto',sku)
-function importCodes({sku,text='',format='code',profile}){
+function importCodes({sku,text='',format='code',profile,server=''}){
  if(profile)format='profile'
  check(typeof sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(sku)&&JSON.parse(settings().prices)[+sku.split('-')[0]]&&typeof text==='string')
  const login=format==='login'
  const count={profile:4,code:1,pair:2,triple:3,login:2}[format]
  check(Number.isInteger(count))
  const batch=profile?[profile]:text.split(/\r?\n/).filter(row=>row.trim())
+ check(typeof server==='string','راجع السيرفر')
  check(batch.length&&batch.length<=500,'أدخل من ١ إلى ٥٠٠ وحدة')
  for(const [index,row] of batch.entries()){
   const parts=profile?[profile.email,profile.password,profile.profile,profile.pin]:count===1?[row.trim()]:row.split(row.includes('\t')?'\t':'|')
   const error='راجع بيانات السطر '+(index+1)
+  // login rows may carry a third column: the server (a URL or any text) delivered with the account
+  const host=login?String(parts.length===3?parts.pop():server||'').trim():''
+  if(login)check(host.length<=300&&!/[\u0000-\u001f<>]/.test(host),'راجع السيرفر في السطر '+(index+1))
   check(parts.length===count&&parts.every(x=>x.trim()&&x.length<=200),error)
   const email=count>1&&!login?parts[0].trim():''
   const username=login?parts[0].trim():''
@@ -216,7 +220,7 @@ function importCodes({sku,text='',format='code',profile}){
   const pin=count===4?digits(parts[3]):''
   if(count===4)check(/^\d{1,5}$/.test(number)&&Number(number)>0&&/^\d{1,12}$/.test(pin),'راجع رقم الملف ورمز الملف في السطر '+(index+1))
   const code=count===1||count===3?parts.at(-1).trim():''
-  const value=count===1?code:JSON.stringify(login?{username,password:parts[1].trim()}:{email,password:parts[1],code,profile:number,pin})
+  const value=count===1?code:JSON.stringify(login?{username,password:parts[1].trim(),...(host?{server:host}:{})}:{email,password:parts[1],code,profile:number,pin})
   const account=email.toLowerCase()
   const accountHash=createHmac('sha256',vaultKey).update('account:'+account).digest('hex')
   if(count===4){
