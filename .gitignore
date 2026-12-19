@@ -2,6 +2,7 @@
 *.key
 *.backups/
 .env*
+!.env.example
 node_modules/
 
 .cf-static/

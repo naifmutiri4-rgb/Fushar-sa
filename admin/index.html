@@ -423,6 +423,9 @@ a.waMini{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;b
 .trk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid #ffffff14}
 .trk label{margin:0!important}.trk .sw{min-width:110px}
 .state.on{color:#7BE495}.state.off{color:#FFC76A}
+.sendlog{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}.sendlog th,.sendlog td{padding:10px 8px;border-bottom:1px solid #ffffff14;text-align:start;vertical-align:middle}.sendlog th{color:#CAC3FC;font-weight:600;font-size:14px}.sendlog .bad{color:#FF9B8A}.sendlog .good{color:#7BE495}.sendlog button{min-height:38px;padding:0 12px;margin:0}
+.logWrap{overflow-x:auto;grid-column:1/-1;width:100%}.sendlog td{white-space:nowrap}#list h3.logHead,#list p.logEmpty{grid-column:1/-1}.testTag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:#FFC76A26;color:#FFC76A;font-size:13px}
+.autoHelp{color:#CAC3FC;font-size:14px;line-height:1.8;margin:4px 0 12px}
 #modal::backdrop{background:#090811BF;backdrop-filter:blur(5px)}
 #modal[open]{animation:risePanel .2s ease-out}
 #modal label{display:grid;gap:6px;margin:14px 0}
@@ -862,6 +865,7 @@ function moderate(key){
 function editRecord(kind,key=''){
  if(kind==='appearance')return editAppearance()
  if(kind==='tracking')return editTracking()
+ if(kind==='automation')return editAutomation()
  const [title,...fields]=forms[kind]
  const existing=data.records[kind]?.[key]||{}
  const product=kind==='product'?{name:names[key]||'',rank:key,color:colors[key]||'#8C69FF',state:'visible'}:{}
@@ -980,7 +984,7 @@ async function uploadLogo(input){
   logoPrev.src=editor.elements.logo.value;logoPrev.style.display=''
  }catch{alert('تعذّر رفع الشعار. جرّب صورة PNG أصغر.')}
 }
-const TRACKERS=[['ga4','Google Analytics 4','G-XXXXXXXXXX','أحداث: view_item · add_to_cart · begin_checkout · purchase'],['tiktok','TikTok Pixel','CXXXXXXXXXXXXXXXXXXX','أحداث: ViewContent · AddToCart · InitiateCheckout · CompletePayment'],['gtm','Google Tag Manager','GTM-XXXXXXX','يرسل الأحداث نفسها إلى dataLayer'],['snap','Snapchat Pixel','xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx','أحداث: VIEW_CONTENT · ADD_CART · START_CHECKOUT · PURCHASE'],['meta','Meta Pixel','123456789012345','أحداث: ViewContent · AddToCart · InitiateCheckout · Purchase'],['gsc','Google Search Console','رمز content من وسم التحقق','يضيف وسم google-site-verification لصفحة المتجر'],['webhook','Webhook (اختياري)','https://example.com/hook','يرسل الطلبات الجديدة والسلات اللي فيها رقم جوال بصيغة JSON']]
+const TRACKERS=[['ga4','Google Analytics 4','G-XXXXXXXXXX','أحداث: view_item · add_to_cart · begin_checkout · purchase'],['tiktok','TikTok Pixel','CXXXXXXXXXXXXXXXXXXX','أحداث: ViewContent · AddToCart · InitiateCheckout · CompletePayment'],['gtm','Google Tag Manager','GTM-XXXXXXX','يرسل الأحداث نفسها إلى dataLayer'],['snap','Snapchat Pixel','xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx','أحداث: VIEW_CONTENT · ADD_CART · START_CHECKOUT · PURCHASE'],['meta','Meta Pixel','123456789012345','أحداث: ViewContent · AddToCart · InitiateCheckout · Purchase'],['gsc','Google Search Console','رمز content من وسم التحقق','يضيف وسم google-site-verification لصفحة المتجر'],['webhook','Webhook (اختياري)','https://example.com/hook','n8n أو Make أو Zapier · أحداث order.paid و cart.abandoned و stock.low بتوقيع WEBHOOK_SECRET']]
 function editTracking(){
  const v=data.records.tracking?.main||{}
  editor.innerHTML='<h2>ربط التسويق والتحليلات</h2><p class="itNote">اكتب المعرّف ثم فعّله. المعرّفات عامة وتظهر في صفحة المتجر، لا تكتب هنا أي مفتاح سري.</p>'+TRACKERS.map(([k,label,ph,hint])=>`<div class="trk"><label>${label}<input name="${k}" dir="ltr" maxlength="${k==='webhook'?240:100}" placeholder="${ph}" value="${escapeText(v[k]||'')}"><small>${hint}</small></label><label class="sw">الحالة<select name="${k}On"><option value="off">موقوف</option><option value="on" ${v[k+'On']==='on'?'selected':''}>مفعّل</option></select></label></div>`).join('')+'<button class="active">حفظ</button>'
@@ -991,6 +995,54 @@ function editTracking(){
   post('record',{kind:'tracking',key:'main',values})
  }
  modal.showModal()
+}
+const AUTO={delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30'}
+function editAutomation(){
+ const v={...AUTO,...(data.records.automation?.main||{})},sv=data.server||{}
+ const sel=(name,opts)=>'<select name="'+name+'">'+opts.map(([val,label,off])=>'<option value="'+val+'"'+(v[name]===val?' selected':'')+(off?' disabled':'')+'>'+label+'</option>').join('')+'</select>'
+ editor.innerHTML='<h2>إعدادات الأتمتة</h2>'+
+  '<label>طريقة التسليم بعد تأكيد الدفع'+sel('delivery',[['manual','يدوي: أنت تسلّم كل طلب'],['local','مخزون محلي: من الرموز المضافة في «المخزون»'],['api','API خارجي: من المزوّد مباشرة'+(sv.provider?'':' (يحتاج إعداد الخادم)'),!sv.provider]])+'</label>'+
+  '<div class="autoHelp">لو فشل المزوّد يبقى الطلب «بانتظار التسليم اليدوي» ويوصلك تنبيه فورًا. الدفع والطلب ما يتأثرون.</div>'+
+  '<label>تنبيهات تيليجرام'+sel('telegramOn',[['on','مفعّلة'],['off','موقوفة']])+'</label>'+
+  '<label>اعتبار السلة متروكة بعد (دقيقة)<input name="cartMinutes" type="number" min="10" max="1440" inputmode="numeric" value="'+escapeText(v.cartMinutes)+'"></label>'+
+  '<label>وضع التجربة'+sel('testMode',[['off','موقوف'],['on','مفعّل']])+'</label>'+
+  '<div class="autoHelp">في وضع التجربة: كل الأحداث تُرسل بعلامة test:true وتنبيهات تيليجرام تبدأ بـ «[تجربة]»، ولا يُطلب شيء من المزوّد. افتح المتجر بالرابط <bdi dir="ltr">fushar-sa.com/?test=1</bdi> لتسجيل طلبات تجربة: ما تُرسل للبكسلات وتقدر تحذفها من التقارير بضغطة.</div>'+
+  '<button class="active">حفظ</button>'
+ editor.onsubmit=e=>{
+  e.preventDefault()
+  const values={};for(const k of Object.keys(AUTO))values[k]=String(editor.elements[k].value).trim()
+  post('record',{kind:'automation',key:'main',values})
+ }
+ modal.showModal()
+}
+async function act(path,body,done){
+ const b=event?.target?.closest?.('button');if(b){if(b.disabled)return;b.disabled=true}
+ try{
+  const r=await fetch('/api/'+path,{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})
+  if(r.status===401)return location.reload()
+  const msg=r.ok?'':((await r.json().catch(()=>({}))).message||'تعذّر التنفيذ')
+  await load()
+  r.ok?notice(done):alert(msg)
+ }catch{alert('تعذّر الاتصال، تحقق من الشبكة ثم أعد المحاولة')}finally{if(b)b.disabled=false}
+}
+const EVENT_AR={'order.created':'طلب جديد','order.paid':'تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'تسليم يدوي مطلوب','test':'رسالة تجريبية'}
+function integrationsPage(){
+ const rec=data.records,sv=data.server||{},a={...AUTO,...(rec.automation?.main||{})},t=rec.tracking?.main||{}
+ const st=(on,yes,no)=>'<span class="state '+(on?'on':'off')+'">'+(on?yes:no)+'</span>'
+ const owner=data.role==='owner'
+ const hook=t.webhookOn==='on'&&t.webhook
+ const tests=data.orders.filter(o=>o.test).length
+ const modes={manual:'يدوي',local:'مخزون محلي',api:'API خارجي'}
+ const rows=(data.sendlog||[]).map(x=>'<tr><td>'+(EVENT_AR[x.event]||escapeText(x.event))+(x.test?'<span class="testTag">تجربة</span>':'')+'</td><td>'+(x.channel==='telegram'?'تيليجرام':'Webhook')+'</td><td class="'+(x.ok?'good':x.ok===false?'bad':'')+'">'+(x.ok?'نجح':x.ok===false?'فشل · '+escapeText(String(x.status)):'بالانتظار')+'</td><td>'+new Date(x.at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'short',timeStyle:'short'})+'</td><td>'+(owner?'<button type="button" onclick="act(\'resend\',{key:'+escapeText(JSON.stringify(x.key)).replace(/'/g,'&#39;')+'},\'تمت إعادة الإرسال\')">إعادة إرسال</button>':'')+'</td></tr>').join('')
+ return line('وضع التجربة',st(a.testMode!=='on','موقوف · الإرسال حقيقي','مفعّل · كل الأحداث بعلامة تجربة'))+
+  line('طريقة التسليم · '+modes[a.delivery]+(a.delivery==='api'&&!sv.provider?'<br><small>المزوّد غير مهيأ على الخادم، الطلبات تتحول للتسليم اليدوي</small>':''),owner?editButton('automation','main','إعدادات الأتمتة'):'')+
+  line('تنبيهات تيليجرام<br><small>طلب جديد · سلة متروكة · مخزون منخفض · فشل المزوّد</small>',(sv.telegram?st(a.telegramOn!=='off','مفعّلة','موقوفة'):st(false,'','تحتاج TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID في الخادم'))+(owner&&sv.telegram&&a.telegramOn!=='off'?button('اختبار الإرسال',"act('notifytest',{channel:'telegram'},'وصلت الرسالة التجريبية')"):''))+
+  line('Webhook للأتمتة<br><small><bdi dir="ltr">n8n · Make · Zapier</bdi><br><bdi dir="ltr">order.paid · cart.abandoned · stock.low</bdi>'+(hook?'<br>'+(sv.webhookSecret?'موقّع بـ WEBHOOK_SECRET':'غير موقّع: أضف WEBHOOK_SECRET في الخادم'):'')+'</small>',st(hook,'مفعّل','موقوف')+(owner&&hook?button('إرسال حدث تجريبي',"act('notifytest',{channel:'webhook'},'تم إرسال الحدث التجريبي')"):''))+
+  line('واتساب الدعم · '+(rec.integration.main?.whatsapp?'<bdi dir="ltr">'+escapeText(rec.integration.main.whatsapp)+'</bdi>':'غير مربوط'),editButton('integration','main','ربط واتساب'))+
+  line('التسويق والتحليلات · '+num(TRACKERS.filter(([k])=>t[k+'On']==='on').length)+' من '+num(TRACKERS.length)+' مفعّل',owner?editButton('tracking','main','إعداد الربط'):'')+
+  line('بوابات الدفع','بانتظار حساب التاجر')+
+  (tests?line('طلبات التجربة · '+num(tests),owner?'<button type="button" class="danger" onclick="if(confirm(\'حذف طلبات التجربة من الطلبات والتقارير؟\'))act(\'purgetests\',{},\'تم حذف طلبات التجربة\')">حذف طلبات التجربة</button>':''):'')+
+  '<h3 class="logHead">آخر ٢٠ محاولة إرسال</h3>'+(rows?'<div class="logWrap"><table class="sendlog"><thead><tr><th>الحدث</th><th>القناة</th><th>النتيجة</th><th>الوقت</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="logEmpty">لا توجد محاولات بعد. تظهر هنا كل رسالة تيليجرام أو حدث Webhook مع نتيجته.</p>')
 }
 const starterTemplates=[
  ['تفعيل الاشتراك','مرحبًا، معك فشار TV. اشتراكك جاهز:\nاسم المستخدم: \nكلمة المرور: \nلو احتجت مساعدة في التشغيل، راسلنا هنا.'],
@@ -1240,7 +1292,7 @@ function extra(name){
  })).join('')||empty
  case 'التذكيرات':return '<p>تذكيرات داخلية لك وللفريق، مثل موعد متابعة عميل أو تجديد. حالات الطلبات والمخزون تجدها في «نظرة عامة».</p>'+collection('alert',(k,v)=>escapeText(v.date)+' · '+escapeText(v.title))
  case 'السلات المتروكة':return '<p>سلات مجهولة بعد ٣٠ دقيقة من آخر تحديث، محفوظة لمدة ٣٠ يومًا.</p>'+(entries('cart').filter(([,v])=>Date.now()-v.time>=1800000).sort((a,b)=>b[1].time-a[1].time).map(([k,v])=>line(v.lines.map(x=>'<bdi>'+escapeText(names[x.id]||'منتج محذوف')+'</bdi> ('+(dur(x.id)[x.d]||'')+') × '+num(x.q)).join('، ')+' — '+num(v.total/100)+' ريال'+(v.phone?'<br><small>الجوال <bdi dir="ltr">'+escapeText(String(v.phone).replace(/^(.{3}).+(.{4})$/,'$1***$2'))+'</bdi></small>':'<br><small>بدون رقم جوال</small>'),new Date(v.time).toLocaleDateString('ar-SA')+' '+(v.phone&&data.role!=='view'?'<a class="waMini" target="_blank" rel="noopener" href="https://wa.me/'+waNum(v.phone)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. لاحظنا إن طلبك ('+v.lines.map(x=>(names[x.id]||'')+' · '+(dur(x.id)[x.d]||'')).join('، ')+') ما اكتمل. تحتاج مساعدة في إتمام الطلب؟')+'">واتساب</a>':'')+eraseButton('cart',k))).join('')||empty)
- case 'الربط والتكامل':return line('تنبيهات تيليجرام',data.telegram?'مفعّلة':'تحتاج إعداد الخادم')+line('واتساب الدعم · '+(rec.integration.main?.whatsapp||'غير مربوط'),editButton('integration','main','ربط واتساب'))+line('التحصيل والتسليم','يدوي')+line('بوابات الدفع','بانتظار حساب التاجر')+line('التسويق والتحليلات · '+num(TRACKERS.filter(([k])=>rec.tracking?.main?.[k+'On']==='on').length)+' من '+num(TRACKERS.length)+' مفعّل',data.role==='owner'?editButton('tracking','main','إعداد الربط'):'')
+ case 'الربط والتكامل':return integrationsPage()
  case 'الإعدادات':return line('حجز الطلب · '+(rec.policy.main?.minutes||30)+' دقيقة',editButton('policy','main'))+ line('العملة والتوقيت','ريال سعودي · توقيت الرياض<br><small>ثابتة في النظام، لأن الأسعار والفواتير والتقارير كلها مبنية عليها</small>')+line('حد انخفاض الرصيد · '+num(limit),editButton('settings','main'))
  case 'مكتبة العرض':return '<p>هذه الأعمال تظهر في صفوف البوسترات بالمتجر، مرتبة حسب التقييم. التقييم ٠ يخفي العمل من الصفوف.</p>'+data.catalog.map((title,i)=>{const r=rec.show[i]?.rating,hidden=r!==undefined&&+r===0
   return line('<img class="showthumb" alt="" '+(i<9?'':'loading="lazy" ')+'src="/assets/'+(data.slugs?.[i]||'popcorn')+'-poster.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'.webp\',\'.jpg\')}else{this.onerror=null;this.src=\'/assets/popcorn.jpg\'}">'+escapeText(rec.show[i]?.title||title)+'<small>'+(hidden?'مخفي من المتجر':r?'التقييم '+escapeText(r):'العنوان الأصلي')+'</small>',editButton('show',i)+(data.role==='owner'||data.role==='catalog'?button(hidden?'إظهار':'إخفاء',"post('record',{kind:'show',key:'"+i+"',values:{title:"+JSON.stringify(rec.show[i]?.title||title).replace(/"/g,'&quot;')+",rating:'"+(hidden?'8':'0')+"'}})"):''))}).join('')
@@ -1414,7 +1466,7 @@ function renderBody(){
  const {id:i,d}=order.items[0]
  const s=order.status,price=order.total/100
  if(filter.value&&filter.value!==states[s]||!(id+order.phone+order.items.map(x=>names[x.id]).join("")).toLowerCase().includes(search))return ''
- return '<button class="row" onclick="detail('+k+')"><bdi>'+id+'</bdi>'+platform(i)+'<span>'+(order.items.length>1?'عدة باقات':dur(i)[d]+' × '+order.items[0].q)+'</span><span>'+num(price)+' ريال</span>'+statusText(s)+'<span>‹</span></button>'
+ return '<button class="row" onclick="detail('+k+')"><bdi>'+id+(order.test?'<span class="testTag">تجربة</span>':'')+'</bdi>'+platform(i)+'<span>'+(order.items.length>1?'عدة باقات':dur(i)[d]+' × '+order.items[0].q)+'</span><span>'+num(price)+' ريال</span>'+statusText(s)+'<span>‹</span></button>'
  }).join('')
  list.innerHTML=head+(rows||(search||filter.value?'<p>لا توجد طلبات مطابقة.</p>':'<p>تظهر هنا الطلبات عند وصولها من المتجر.</p>'))
 }
@@ -1424,7 +1476,8 @@ function detail(k){
  modal.onclose=()=>modal.classList.remove('orderPage')
  const s=o.status
  editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+num(x.q)+' — '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p>'+(o.info.mac?'<p><span>MAC (طلب سابق)</span><bdi dir="ltr">'+escapeText(o.info.mac)+'</bdi></p>':''):'')+
- '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+'</p>'+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
+ '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+(o.test?'<span class="testTag">تجربة</span>':'')+'</p>'+(o.manual?'<p><span>بانتظار التسليم اليدوي</span><small>'+escapeText(o.manual)+'</small></p>':'')+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
+ if(data.role==='owner'&&o.manual&&data.server?.provider)editor.innerHTML+=button('إعادة الطلب من المزوّد',`act('providerretry',{id:${o.id}},'تم التسليم عبر المزوّد').then(()=>modal.close())`)
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
  if(data.role!=='view'){
   const intro='مرحبًا، معك فشار TV. بخصوص طلبك #'+o.id+' ('+o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d]).join('، ')+')'+(o.info?.device?' على جهاز '+o.info.device:'')+'.'

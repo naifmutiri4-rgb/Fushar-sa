@@ -5,6 +5,7 @@ import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
 
 import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto'
 import {existsSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
+import {fulfill,providerReady} from './provider.mjs'
 function strong(value){
  return typeof value==='string'&&Array.from(value).length>=8&&value.length<=300&&/\p{Nd}/u.test(value)&&/[\p{P}\p{S}]/u.test(value)
 }
@@ -260,7 +261,7 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking']
+const managers=['benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
  if(kind==='policy')check(/^\d+$/.test(v.minutes)&&+v.minutes>=5&&+v.minutes<=1440)
@@ -292,6 +293,10 @@ function extraRecord(kind,key,v){
    if(v[f+'On']==='on')check(v[f],'اكتب معرّف '+names[f]+' قبل التفعيل')
   }
  }
+ if(kind==='automation'){
+  check(key==='main'&&['manual','local','api'].includes(v.delivery)&&['on','off'].includes(v.testMode)&&['on','off'].includes(v.telegramOn)&&/^\d{2,4}$/.test(v.cartMinutes)&&+v.cartMinutes>=10&&+v.cartMinutes<=1440,'راجع إعدادات الأتمتة')
+  if(v.delivery==='api')check(providerReady(),'أضف PROVIDER_API_URL و PROVIDER_API_KEY في إعدادات الخادم قبل اختيار API خارجي')
+ }
  if(kind==='expense')check(+v.amount>0&&Number.isFinite(+v.amount))
  if(kind==='bundle')check(/^\d+$/.test(v.first)&&/^\d+$/.test(v.second)&&v.first!==v.second&&+v.percent>0&&+v.percent<=100)
  if(kind==='reward')check(/^05\d{8}$/.test(key)&&Number.isInteger(+v.points))
@@ -308,13 +313,16 @@ function adminData(role,actor,prices,sid){
  const orders=role==='catalog'?[]:db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
  for(const order of orders){
   if(role==='view')order.phone='••••••'+order.phone.slice(-4)
+  order.test=!!get('testOrder',order.id);order.manual=order.status===0?get('providerJob',order.id)?.reason||null:null
   order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
  }
  const result={prices,role,actor,catalog,slugs,durations:prices.map((_,i)=>durationsOf(i)),orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
  if(owner){
   result.otp=!!get('security','otp')
-  result.telegram=!!(process.env.TELEGRAM_BOT_TOKEN&&process.env.TELEGRAM_CHAT_ID)
+  result.telegram=telegramReady()
+  result.server={telegram:telegramReady(),webhookSecret:!!process.env.WEBHOOK_SECRET,provider:providerReady()}
+  result.sendlog=db.prepare("SELECT k,v FROM records WHERE kind='sendlog' ORDER BY json_extract(v,'$.at') DESC LIMIT 20").all().map(r=>{const x=JSON.parse(r.v);return {key:r.k,channel:x.channel,event:x.event,ok:x.ok,status:x.status,at:x.at,tries:x.tries,test:x.payload?.test}})
   result.staff=db.prepare('SELECT name,role FROM staff').all()
   result.audit=db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 300').all()
   result.visits=analytics()
@@ -342,20 +350,134 @@ function validOtp(key,otp){
  return false
 }
 function masterKey(){return Buffer.from(unseal(Buffer.from(get('security','otp'),'base64')),'hex')}
-function hook(event,data){
- const t=get('tracking','main')
- if(!t||t.webhookOn!=='on'||!/^https:\/\//.test(t.webhook||''))return Promise.resolve()
- return fetch(t.webhook,{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'fushar-webhook'},redirect:'error',signal:AbortSignal.timeout(4000),body:JSON.stringify({event,at:new Date().toISOString(),...data})}).then(r=>{if(!r.ok)log('Webhook','رد غير ناجح '+r.status)}).catch(()=>log('Webhook','تعذّر الاتصال'))
+// ---- automation: Telegram alerts, signed webhook, send log, test mode ----
+// Everything here is off until the owner fills the value and switches it on.
+// Secrets (bot token, webhook secret, provider key) are read from the server env only.
+const automation=()=>({delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30',...(get('automation','main')||{})})
+const telegramReady=()=>!!(process.env.TELEGRAM_BOT_TOKEN&&/^-?\d{3,20}$|^@\w{4,40}$/.test(process.env.TELEGRAM_CHAT_ID||''))
+const webhookUrl=()=>{const t=get('tracking','main');return t?.webhookOn==='on'&&/^https:\/\//.test(t.webhook||'')?t.webhook:''}
+const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
+const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
+const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
+const itemsOf=lines=>lines.map(({id,d,q,price})=>({product:id,name:productName(id),duration:durationsOf(id)[d]||String(d),qty:q,...(price!=null?{price}:{})}))
+const EVENT_AR={'order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','test':'رسالة تجريبية'}
+let queue=[]
+function telegramText(event,data,test){
+ const head=(test?'[تجربة] ':'')+'فشار · '+(EVENT_AR[event]||event)
+ const items=(data.items||[]).map(x=>'• '+x.name+' ('+x.duration+') × '+x.qty).join('\n')
+ if(event==='order.created'||event==='order.paid')return head+' #'+data.order+'\nالمبلغ: '+data.total+' ريال\nالجوال: '+data.phone+(items?'\n'+items:'')
+ if(event==='cart.abandoned')return head+'\nالمبلغ: '+data.total+' ريال\nالجوال: '+data.phone+(items?'\n'+items:'')+'\nواتساب: '+data.whatsapp
+ if(event==='stock.low')return head+'\n'+data.name+' ('+data.duration+'): المتبقي '+data.remaining+' (الحد '+data.threshold+')'
+ if(event==='delivery.manual')return head+' #'+data.order+'\nالسبب: '+data.reason+'\nسلّم الطلب من لوحة التحكم.'
+ return head+'\nالربط يعمل. وقت الإرسال: '+new Date().toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})
 }
-function notifyOrder(id){
- const order=db.prepare('SELECT id,phone,items,total FROM orders WHERE id=?').get(id)
- const sent=hook('order.created',order?{id:order.id,phone:order.phone,total:order.total/100,items:JSON.parse(order.items).map(({id,d,q,price})=>({product:id,duration:d,qty:q,price}))}:{id})
- const {TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID}=process.env
- if(!TELEGRAM_BOT_TOKEN||!TELEGRAM_CHAT_ID)return sent
- return Promise.all([sent,fetch('https://api.telegram.org/bot'+TELEGRAM_BOT_TOKEN+'/sendMessage',{
-  method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
-  body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:'فشار · طلب جديد #'+id+' بانتظار الدفع'})
- }).then(r=>{if(!r.ok)log('Telegram','تعذّر إرسال التنبيه')}).catch(()=>log('Telegram','تعذّر الاتصال'))])
+// Queue one event for every channel that is switched on. The event id is stable
+// (order.paid:12), so the same event is never logged or sent twice.
+function emit(event,data,id,{channels=['webhook','telegram'],force=false}={}){
+ const test=automation().testMode==='on'||!!data.test
+ delete data.test
+ for(const channel of channels){
+  if(channel==='webhook'&&!webhookUrl())continue
+  if(channel==='telegram'&&(!telegramReady()||automation().telegramOn==='off'))continue
+  const key=channel+':'+id
+  if(!force&&get('sendlog',key))continue
+  const payload={id,event,at:new Date().toISOString(),test,store:'fushar-sa.com',data}
+  put('sendlog',key,{channel,event,id,ok:null,status:'بالانتظار',at:Date.now(),tries:0,payload})
+  queue.push(key)
+ }
+}
+async function sendOne(key){
+ const entry=get('sendlog',key)
+ if(!entry)return
+ let ok=false,status=''
+ try{
+  if(entry.channel==='webhook'){
+   const url=webhookUrl()
+   if(!url)throw Error('الـ Webhook موقوف')
+   const body=JSON.stringify(entry.payload),stamp=String(Math.floor(Date.now()/1000))
+   const headers={'Content-Type':'application/json','User-Agent':'fushar-webhook','X-Fushar-Event':entry.event,'X-Fushar-Delivery':entry.id,'X-Fushar-Timestamp':stamp}
+   if(process.env.WEBHOOK_SECRET)headers['X-Fushar-Signature']='sha256='+createHmac('sha256',process.env.WEBHOOK_SECRET).update(stamp+'.'+body).digest('hex')
+   const r=await fetch(url,{method:'POST',headers,body,redirect:'error',signal:AbortSignal.timeout(3000)})
+   ok=r.ok;status=String(r.status)
+  }else{
+   if(!telegramReady())throw Error('تيليجرام غير مهيأ على الخادم')
+   const r=await fetch('https://api.telegram.org/bot'+process.env.TELEGRAM_BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(3000),
+    body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,text:telegramText(entry.event,entry.payload.data,entry.payload.test),disable_web_page_preview:true})})
+   ok=r.ok;status=String(r.status)
+  }
+ }catch(error){status=error?.name==='TimeoutError'?'انتهت المهلة':error instanceof Error&&/[\u0600-\u06FF]/.test(error.message)?error.message:'تعذّر الاتصال'}
+ put('sendlog',key,{...entry,ok,status,at:Date.now(),tries:entry.tries+1})
+}
+// Sends what this request queued. A short timeout per send; errors are only logged,
+// so a slow or broken endpoint never blocks an order.
+async function flush(){
+ const keys=queue.splice(0)
+ if(keys.length)await Promise.allSettled(keys.map(sendOne))
+ const old=db.prepare("SELECT k FROM records WHERE kind='sendlog' ORDER BY json_extract(v,'$.at') DESC LIMIT -1 OFFSET 60").all()
+ for(const row of old)drop('sendlog',row.k)
+}
+function orderData(id){
+ const o=db.prepare('SELECT id,phone,method,items,total FROM orders WHERE id=?').get(id)
+ return {order:o.id,phone:o.phone,whatsapp:waLink(o.phone),total:o.total/100,method:['Apple Pay','mada','Visa','Mastercard','STC Pay'][o.method]||String(o.method),items:itemsOf(JSON.parse(o.items)),...(get('testOrder',id)?{test:true}:{})}
+}
+// stock.low fires once when a duration drops to the alert threshold, and again
+// only after it was refilled above it.
+function watchStock(skus){
+ const limit=Number(get('settings','main')?.threshold??5)
+ for(const sku of new Set(skus)){
+  const stock=get('stock',sku)
+  const level=auto(sku)?free(sku):stock?+stock.qty:null
+  if(level==null||!Number.isFinite(level))continue
+  const [i,d]=sku.split('-').map(Number)
+  if(level<=limit&&!get('lowSent',sku)){
+   put('lowSent',sku,true)
+   emit('stock.low',{sku,product:i,name:productName(i),duration:durationsOf(i)[d]||String(d),remaining:level,threshold:limit},'stock.low:'+sku+':'+Date.now())
+  }else if(level>limit&&get('lowSent',sku))drop('lowSent',sku)
+ }
+}
+// cart.abandoned: carts with a phone number, untouched for the set minutes, once per cart.
+function sweepCarts(){
+ const minutes=Math.max(10,Number(automation().cartMinutes)||30),now=Date.now()
+ const due=db.prepare("SELECT k,v FROM records WHERE kind='cart' AND json_extract(v,'$.phone') IS NOT NULL AND json_extract(v,'$.notified') IS NULL AND json_extract(v,'$.time')<? AND json_extract(v,'$.time')>? LIMIT 10").all(now-minutes*60000,now-86400000)
+ for(const row of due){
+  const cart=JSON.parse(row.v)
+  put('cart',row.k,{...cart,notified:now})
+  const items=itemsOf(cart.lines)
+  emit('cart.abandoned',{cart:row.k,phone:cart.phone,total:cart.total/100,items,minutes,whatsapp:waLink(cart.phone,'مرحبًا، معك فشار TV. لاحظنا إن طلبك ('+items.map(x=>x.name+' · '+x.duration).join('، ')+') ما اكتمل. تحتاج مساعدة في إتمام الطلب؟')},'cart.abandoned:'+row.k+':'+cart.time)
+ }
+}
+// Delivery by the provider API. Runs once per order: a providerJob record guards it,
+// so a page refresh or a repeated request never buys the same order twice.
+async function providerDeliver(id,actor){
+ const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
+ const job=get('providerJob',id)
+ if(!order||order.status!==0||job)return
+ const lines=JSON.parse(order.items).filter(x=>!x.auto)
+ const wanted=lines.map(x=>({sku:x.id+'-'+x.d,product:x.id,duration:x.d,months:monthsOf(x.id,x.d),qty:x.q}))
+ put('providerJob',id,{state:'running',at:Date.now()})
+ let reason=''
+ if(automation().testMode==='on')reason='وضع التجربة مفعّل، لم يُطلب من المزود'
+ else if(!providerReady())reason='المزود غير مهيأ على الخادم'
+ else try{
+  const codes=await fulfill(id,wanted)
+  transaction(()=>{
+   check(db.prepare('SELECT status FROM orders WHERE id=?').get(id)?.status===0)
+   codes.forEach((c,n)=>{
+    const value=c.login?JSON.stringify(c.login):c.code
+    const hash=createHmac('sha256',vaultKey).update('provider:'+id+':'+n+':'+value).digest('hex')
+    db.prepare('INSERT INTO codes VALUES(?,?,?,?)').run(hash,c.sku,seal(value),id)
+    if(c.login)put('structured',hash,true)
+   })
+   db.prepare('UPDATE orders SET status=1 WHERE id=?').run(id)
+   deliver(id)
+   put('providerJob',id,{state:'done',at:Date.now()})
+   log(actor,'تسليم عبر المزود #'+id)
+  })
+  return
+ }catch(error){reason=/[\u0600-\u06FF]/.test(error?.message||'')?error.message:error?.name==='TimeoutError'?'انتهت مهلة المزود':'تعذّر الاتصال بالمزود'}
+ put('providerJob',id,{state:'failed',at:Date.now(),reason})
+ log('المزود','بانتظار التسليم اليدوي #'+id)
+ emit('delivery.manual',{...orderData(id),reason},'delivery.manual:'+id)
 }
 
 let attempts=runtime.attempts||[]
@@ -393,6 +515,7 @@ async function handle(req,res){
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
    const publicData={benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
    const track=get('tracking','main')||{}
+   publicData.testMode=automation().testMode==='on'
    publicData.tracking=Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]]))
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
@@ -412,7 +535,7 @@ async function handle(req,res){
   if(!cloud&&path==='/admin'){res.writeHead(302,{Location:'/admin/'});return res.end()}
   if(path==='/admin/'||path==='/admin')return file(authorized?'admin/index.html':'admin/login.html','text/html;charset=utf-8')
   if(path==='/api/data'&&!authorized)return send(401,{})
-  if(path==='/api/data'&&authorized){expire();return send(200,adminData(role,actor,prices,sid))}
+  if(path==='/api/data'&&authorized){expire();sweepCarts();await flush();return send(200,adminData(role,actor,prices,sid))}
   if(path.startsWith('/backup/')&&authorized&&role==='owner'){
    const filename=path.split('/').pop()
    check(/^\d+\.sqlite$/.test(filename))
@@ -480,10 +603,11 @@ async function handle(req,res){
   else{
    const {lines,total}=calculate(body.items,'',prices)
    const before=get('cart',body.key)
-   put('cart',body.key,{time:Date.now(),total,lines:lines.map(({id,d,q})=>({id,d,q})),...(phone||before?.phone?{phone:phone||before.phone}:{})})
-   if(phone&&before?.phone!==phone){const data={key:body.key,phone,total:total/100,items:lines.map(({id,d,q})=>({product:id,duration:d,qty:q}))};if(cloud)cloud.after=()=>hook('cart.updated',data);else hook('cart.updated',data)}
+   put('cart',body.key,{time:Date.now(),total,lines:lines.map(({id,d,q})=>({id,d,q})),...(phone||before?.phone?{phone:phone||before.phone}:{}),...(before?.notified?{notified:before.notified}:{})})
    db.prepare("DELETE FROM records WHERE kind='cart' AND json_extract(v,'$.time')<?").run(Date.now()-30*86400000)
   }
+  sweepCarts()
+  await flush()
   return send(200,{})
  }
  if(path==='/api/quote'||path==='/api/order'){
@@ -507,10 +631,13 @@ async function handle(req,res){
    const device=typeof body.device==='string'?body.device.trim().slice(0,30):'',mac=typeof body.mac==='string'?body.mac.trim().slice(0,40):''
    if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))put('orderInfo',id,{device,mac})
    drop('cart',key)
+   if(body.test===true&&automation().testMode==='on')put('testOrder',id,true)
    log('المتجر','طلب جديد #'+id+(code?' · '+code:''))
+   emit('order.created',orderData(id),'order.created:'+id)
+   watchStock(lines.map(x=>x.id+'-'+x.d))
    return {id,fresh:true}
   })
-  if(result.fresh){if(cloud)cloud.after=()=>notifyOrder(result.id);else notifyOrder(result.id)}
+  if(result.fresh){sweepCarts();await flush()}
   return send(200,{id:result.id})
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
@@ -573,6 +700,7 @@ async function handle(req,res){
  }else if(path==='/api/record'){
   transaction(()=>{
    saveRecord(body,actor)
+   if(body.kind==='stock')watchStock([body.key])
    log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
  }else if(path==='/api/enroll'){
@@ -621,24 +749,72 @@ async function handle(req,res){
    log(actor,'تعديل ملف متاح '+unit.sku)
   })
  }else if(path==='/api/import'){
-  transaction(()=>importCodes(body))
+  transaction(()=>{importCodes(body);watchStock([body.sku])})
  }else if(path==='/api/refund'){
   transaction(()=>{
    check(db.prepare('UPDATE orders SET status=4 WHERE id=? AND status IN(0,1)').run(body.id).changes,'تحقق من حالة الطلب')
    log(actor,'تسجيل استرداد يدوي #'+body.id)
   })
  }else if(path==='/api/cancel'){
-  transaction(()=>cancel(body.id,actor))
+  transaction(()=>{cancel(body.id,actor);watchStock(JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items).map(x=>x.id+'-'+x.d))})
+  await flush()
  }else if(path==='/api/status'){
   transaction(()=>{
    check([0,2].includes(body.status)&&db.prepare('UPDATE orders SET status=? WHERE id=? AND status=?').run(body.status===2?0:1,body.id,body.status).changes,'تم تعديل الطلب. حدّث الصفحة')
    db.prepare('DELETE FROM holds WHERE id=?').run(body.id)
    const items=JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items)
-   if(body.status===0||items.every(x=>x.auto)){
+   const mode=automation().delivery
+   if(body.status===0||(mode!=='manual'&&items.every(x=>x.auto))){
     db.prepare('UPDATE orders SET status=1 WHERE id=?').run(body.id)
     deliver(body.id)
    }
    log(actor,(body.status===0?'تسليم':'تحصيل')+' #'+body.id)
+   if(body.status===2)emit('order.paid',orderData(body.id),'order.paid:'+body.id)
+   watchStock(items.map(x=>x.id+'-'+x.d))
+  })
+  if(body.status===2&&automation().delivery==='api')await providerDeliver(body.id,actor)
+  await flush()
+ }else if(path==='/api/providerretry'){
+  const job=get('providerJob',body.id)
+  check(Number.isInteger(body.id)&&job?.state==='failed','لا توجد محاولة فاشلة لهذا الطلب')
+  drop('providerJob',body.id)
+  await providerDeliver(body.id,actor)
+  await flush()
+  const after=get('providerJob',body.id)
+  if(after?.state!=='done')return send(400,{message:'لم يكتمل التسليم: '+(after?.reason||'تحقق من المزود')})
+ }else if(path==='/api/notifytest'){
+  check(['telegram','webhook'].includes(body.channel))
+  if(body.channel==='telegram')check(telegramReady(),'أضف TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID في إعدادات الخادم أولًا')
+  else check(webhookUrl(),'اكتب رابط الـ Webhook وفعّله أولًا')
+  const id='test:'+Date.now()
+  emit('test',{message:'حدث تجريبي من لوحة فشار',test:true},id,{channels:[body.channel],force:true})
+  if(body.channel==='telegram'&&automation().telegramOn==='off')return send(400,{message:'فعّل تنبيهات تيليجرام أولًا'})
+  await flush()
+  const entry=get('sendlog',body.channel+':'+id)
+  log(actor,'اختبار الإرسال · '+(body.channel==='telegram'?'تيليجرام':'Webhook'))
+  if(!entry?.ok)return send(400,{message:'فشل الإرسال: '+(entry?.status||'تحقق من الإعداد')})
+ }else if(path==='/api/resend'){
+  check(typeof body.key==='string'&&get('sendlog',body.key),'المحاولة غير موجودة')
+  queue.push(body.key)
+  await flush()
+  const entry=get('sendlog',body.key)
+  log(actor,'إعادة إرسال · '+entry.event)
+  if(!entry.ok)return send(400,{message:'فشل الإرسال مرة أخرى: '+entry.status})
+ }else if(path==='/api/purgetests'){
+  transaction(()=>{
+   const ids=Object.keys(records('testOrder')).map(Number)
+   for(const id of ids){
+    const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
+    if(order&&[0,1,2,4].includes(order.status))for(const x of JSON.parse(order.items)){
+     const sku=x.id+'-'+x.d,stock=get('stock',sku)
+     if(stock&&x.cost!=null&&!x.auto)put('stock',sku,{...stock,qty:String(+stock.qty+x.q)})
+    }
+    if(order&&order.status!==1)db.prepare('UPDATE codes SET assigned=NULL WHERE assigned=?').run(id)
+    db.prepare('DELETE FROM orders WHERE id=?').run(id)
+    db.prepare('DELETE FROM holds WHERE id=?').run(id)
+    db.prepare("DELETE FROM records WHERE (kind IN ('delivery','orderInfo','orderCoupon','testOrder','providerJob') AND k=?) OR (kind='expiry' AND k LIKE ?)").run(String(id),id+'-%')
+   }
+   log(actor,'حذف طلبات التجربة · '+ids.length)
   })
  }else if(path==='/api/prices'){
   check(Number.isInteger(body.i)&&prices[body.i]&&Array.isArray(body.values)&&body.values.length===durationsOf(body.i).length&&body.values.every(x=>Number.isFinite(x)&&x>=.01&&x<=100000&&Number(x.toFixed(2))===x))
@@ -647,6 +823,7 @@ async function handle(req,res){
   db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(latest))
   log(actor,'تحديث الأسعار · '+body.i)
  }else return send(404,{})
+ await flush()
  send(200,{})
  }catch(error){send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
 }
