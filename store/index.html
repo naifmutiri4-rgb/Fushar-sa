@@ -53,10 +53,7 @@ nav .pill{pointer-events:auto;width:min(1000px,100% - 24px);margin-inline:auto;d
   box-shadow:inset 0 0 0 1px var(--line),0 18px 40px -24px #000}
 .logo{min-height:44px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;text-decoration:none}
 .logo svg{width:30px;height:30px;overflow:visible}
-.logo .puff,.logo .ply{transform-box:fill-box;transform-origin:50% 100%}
 .logo .pf{transform-box:fill-box;transform-origin:center;animation:lpop .7s cubic-bezier(.34,1.3,.64,1) both;animation-delay:calc(.25s + var(--i)*70ms)}
-.logo .puff{animation:lsq 7s ease-in-out 2s infinite}
-.logo .pk{fill:#DAFF55;opacity:0;animation:lk 7s ease-out 2s infinite}
 @keyframes lpop{0%{transform:scale(0)}100%{transform:scale(1)}}
 @keyframes lsq{0%,88%,100%{transform:scale(1)}91%{transform:scale(1.14,.86)}95%{transform:scale(.92,1.1)}98%{transform:scale(1.03,.98)}}
 @keyframes lk{0%,89%{opacity:0;transform:translate(0,6px)}92%{opacity:1}100%{opacity:0;transform:translate(3px,-9px)}}
@@ -187,91 +184,28 @@ h2{font-family:"THd","THs",serif;font-size:clamp(34px,4.6vw,62px);line-height:1.
 /* youtube premium: looping motion clip */
 .ytm{display:none;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center;justify-content:center}
 .pick.is-yt .ytm{display:grid}.pick.is-yt .dcwrap{display:none}
-.ph2{position:relative;width:250px;aspect-ratio:9/18.5;border-radius:38px;padding:10px;background:#07060E;box-shadow:inset 0 0 0 1.5px #F8F7FF33,0 40px 80px -40px #000}
-.sbar{position:absolute;z-index:3;top:22px;left:24px;right:24px;display:flex;gap:4px;direction:rtl}
-.sbar i{flex:1;height:3px;border-radius:3px;background:#ffffff33;overflow:hidden}
-.sbar b{display:block;height:100%;width:0;background:#fff}
-.sbar i.done b{width:100%}
-.sbar i.cur b{animation:fillb var(--dur) linear both}
 @keyframes fillb{to{width:100%}}
-.scr{position:relative;height:100%;border-radius:29px;overflow:hidden;background:#0F0D1C}
-.sc{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .5s var(--e)}
-.sc.on{opacity:1}
 .pill{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700}
 .pill svg{width:16px;height:16px}
 .pill.ok{background:var(--sc,#FF2A2A);color:#fff}
 .pill.off{background:#DAFF55;color:var(--brand-ink)}
-.sc.on .pill{animation:popin .6s cubic-bezier(.34,1.3,.64,1) var(--pd,2.1s) both}
 @keyframes popin{from{opacity:0;transform:translateX(-50%) scale(.6)}}
 /* 1 no ads */
 .art{position:absolute;inset:0;background:linear-gradient(#2a1a3a,#8E6CFF 70%,#AB94FF);overflow:hidden}
-.sun{position:absolute;left:50%;top:36%;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:#D3CDFC;box-shadow:0 0 50px #B19AFF}
-.hill{position:absolute;left:-20%;right:-20%;bottom:-8%;height:42%;border-radius:50% 50% 0 0;background:#3a1f2a}
-.hill.b{bottom:-18%;left:-40%;height:40%;background:#21121a}
-.sc.on .sun{animation:sunr 3.4s ease-out both}
 @keyframes sunr{from{transform:translateY(30px)}}
-.ad{position:absolute;top:44px;inset-inline-start:14px;font-size:12px;padding:6px 10px;border-radius:8px;background:#000c;color:#F2F0FE;opacity:0}
-.ad::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;background:var(--sc,#FF2A2A);transform:scaleX(0);transform-origin:right}
-.sc.on .ad{animation:adlife 2.2s var(--e) .3s both}
-.sc.on .ad::after{animation:strike .4s var(--e) 1.2s both}
 @keyframes adlife{0%{opacity:0;transform:translateY(-8px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @keyframes strike{to{transform:scaleX(1)}}
-.prog{position:absolute;left:14px;right:14px;bottom:16px;height:3px;border-radius:3px;background:#ffffff40;direction:ltr}
-.prog i{display:block;height:100%;width:8%;background:var(--sc,#FF2A2A);border-radius:3px}
-.sc.on .prog i{animation:pg 3.4s linear both}
 @keyframes pg{to{width:85%}}
-/* 2 download */
-.s2{background:radial-gradient(60% 50% at 50% 42%,#1B1833,#0F0D1C)}
-.ringv{position:absolute;top:30%;left:50%;width:130px;margin-left:-65px;transform:rotate(-90deg)}
-.ringv circle{fill:none;stroke-width:7}
-.ringv .trk{stroke:#ffffff1a}
-.ringv .fil{stroke:var(--sc,#FF2A2A);stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314}
-.sc.on .ringv .fil{animation:ringf 1.8s cubic-bezier(.65,0,.35,1) .2s both}
 @keyframes ringf{to{stroke-dashoffset:0}}
-.dl,.ck{position:absolute;top:calc(30% + 41px);left:50%;width:48px;height:48px;margin-left:-24px;color:#fff}
-.sc.on .dl{animation:dlb 2s var(--e) both}
+.dl{position:absolute;top:calc(30% + 41px);left:50%;width:48px;height:48px;margin-left:-24px;color:#fff}
 @keyframes dlb{0%{transform:translateY(-14px);opacity:0}20%{transform:none;opacity:1}45%{transform:translateY(5px)}70%{transform:none;opacity:1}100%{opacity:0;transform:scale(.6)}}
-.ck{opacity:0;color:var(--sc,#FF2A2A)}
-.sc.on .ck{animation:ckin .5s cubic-bezier(.34,1.3,.64,1) 2s both}
 @keyframes ckin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-.s2 .pill{--pd:2.3s}
-/* 3 background play */
-.s3{place-items:start center;padding-top:70px;background:linear-gradient(#262248,#0C0A18);transition:opacity .5s}
-.clk{font-size:56px;font-weight:300;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
-.date{margin-top:6px;font-size:13px;color:#ffffffb0;text-align:center}
-.mini{position:absolute;left:14px;right:14px;top:56%;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:#ffffff1c;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.sc.on .mini{animation:in-btn .7s var(--e) .5s both}
 .th{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--sc,#FF2A2A),#AB94FF);flex:none}
 .mt{display:grid;flex:1;min-width:0}.mt b{font-size:13px;color:#fff}.mt small{font-size:11px;color:#ffffffa0}
-.eq{display:flex;align-items:end;gap:3px;height:22px}
-.eq i{width:3px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;animation:eqb .9s ease-in-out infinite alternate}
-.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}
 @keyframes eqb{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-.sc.on.s3 .clk,.sc.on.s3 .date{animation:in-soft .7s var(--e) both}
-/* 4 music */
-.s4{background:radial-gradient(70% 50% at 50% 40%,color-mix(in srgb,var(--sc,#FF2A2A) 28%,#0F0D1C),#0F0D1C)}
-.disc{position:absolute;top:24%;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;
-  background:radial-gradient(circle,#0F0D1C 0 9%,var(--sc,#FF2A2A) 10% 30%,#0C0A18 31%),repeating-radial-gradient(circle,#ffffff10 0 1px,transparent 2px 5px);background-blend-mode:screen;box-shadow:0 20px 40px -10px #000}
-.disc span{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40deg,#ffffff22 60deg,transparent 80deg 220deg,#ffffff18 240deg,transparent 260deg)}
-.sc.on .disc{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.nt{position:absolute;width:22px;height:22px;color:#DAFF55;opacity:0;top:45%}
-.nt.n1{left:28%}.nt.n2{left:62%;width:18px}.nt.n3{left:46%;width:26px}
-.sc.on .nt{animation:note 2.4s ease-out infinite}
-.sc.on .nt.n2{animation-delay:.7s}.sc.on .nt.n3{animation-delay:1.3s}
 @keyframes note{0%{opacity:0;transform:translateY(10px) rotate(-10deg)}20%{opacity:1}100%{opacity:0;transform:translateY(-110px) rotate(14deg)}}
-.s4 .pill{--pd:.6s}
-.ytcap h3{margin:16px 0 6px;font-size:clamp(24px,3vw,32px);min-height:1.3em}
-.ytcap p{margin:0;color:var(--mute);font-size:16px;line-height:1.7;min-height:3.4em}
-.ytchips{display:flex;flex-wrap:wrap;gap:8px}
-.ytchips button{min-height:40px;padding:0 14px;border-radius:99px;border:0;cursor:pointer;font-size:14px;color:var(--mute);background:#F8F7FF0A;box-shadow:inset 0 0 0 1px var(--line);transition:color .3s,background .3s,box-shadow .3s}
-.ytchips button[aria-pressed=true]{color:#fff;background:color-mix(in srgb,var(--sc,#FF2A2A) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc,#FF2A2A) 70%,transparent)}
-.ytcap .swp{transition:opacity .3s,transform .4s var(--e)}
-@media (max-width:640px){.ytm{grid-template-columns:1fr;justify-items:center;text-align:center}.ytchips{justify-content:center}.ph2{width:230px}}
-.feat{padding:24px 20px;border-radius:20px;background:#F8F7FF0A;box-shadow:inset 0 0 0 1px var(--line)}
-.feat svg{width:30px;height:30px;color:var(--brand);margin-bottom:26px}
-.feat h3{margin:0 0 6px;font-size:19px}
-.feat p{margin:0;color:var(--mute);font-size:14px;line-height:1.7}
+@media (max-width:640px){.ytm{grid-template-columns:1fr;justify-items:center;text-align:center}}
 @media (max-width:980px){.pgrid{grid-template-columns:1fr}.pgrid .card{margin-inline:auto}}
 @media (max-width:640px){
   .dc{height:380px}
@@ -376,17 +310,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .poem .ln.a{text-align:right}.poem .ln.b{text-align:left}
 .poem .w{display:inline-block;white-space:nowrap}
 .poem .hl{position:relative;color:var(--butter)}
-.poem .hl::after{display:none;content:"";position:absolute;inset-inline:-.04em;bottom:.02em;height:.09em;border-radius:99px;background:var(--butter);transform:scaleX(var(--ul,1));transform-origin:right}
 .poem cite{display:block;margin-top:clamp(26px,4vw,48px);font:500 clamp(15px,1.6vw,19px)/1.6 "THs",system-ui,sans-serif;font-style:normal;color:var(--mute);text-align:center}
 .poem cite::before{content:"";display:inline-block;width:.45em;height:.45em;border-radius:50%;background:var(--butter);margin-inline-end:.55em;vertical-align:.12em}
 .pm .poem .w{opacity:.08;filter:blur(10px);transform:translateY(.5em) rotate(var(--r,0deg));transition:opacity .6s ease,filter .6s ease,transform .7s ease}
 .pm .poem .ln.a{transform:translateX(12%)}.pm .poem .ln.b{transform:translateX(-12%)}
 .pm .poem .ln{transition:transform .8s ease}
-.pm .poem .hl{--ul:0}.pm .poem .hl::after{transition:transform .4s ease}
+.pm .poem .hl{--ul:0}
 .pm .poem cite{opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease}
 .pm .poem.on .w{opacity:1;filter:none;transform:none;transition:opacity .9s var(--e),filter .9s var(--e),transform 1.1s var(--e);transition-delay:calc(var(--k)*110ms + 150ms)}
 .pm .poem.on .ln{transform:none;transition:transform 1.4s var(--e)}
-.pm .poem.on .hl{--ul:1}.pm .poem.on .hl::after{transition:transform 1s var(--io) 1.5s}
+.pm .poem.on .hl{--ul:1}
 .pm .poem.on cite{opacity:1;transform:none;transition:opacity .8s var(--e) 1.9s,transform .8s var(--e) 1.9s}
 @media (max-width:700px){
   .poem blockquote{padding-inline:18px}
@@ -423,47 +356,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .shop{position:relative;padding:clamp(70px,10vw,130px) 0 clamp(60px,8vw,110px);overflow:hidden}
 .shop::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 40% at 80% 0%,#AB94FF22,transparent 70%),radial-gradient(40% 35% at 10% 30%,#e509141a,transparent 70%)}
 .shop .sv{position:relative}
-.pgrid2{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
-@media (max-width:980px){.pgrid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.pgrid2{grid-template-columns:1fr}}
-.pc2{position:relative;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#131124) 0%,#110F1F 52%);box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -40px #000;
-  opacity:0;transform:translateY(40px) scale(.97);transition:opacity .8s var(--e),transform .9s var(--e);transition-delay:calc(var(--k)*90ms)}
-.pc2.on{opacity:1;transform:none}
-.pc2:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 40px 70px -40px color-mix(in srgb,var(--c) 60%,#000)}
-.pc2 .stg{position:relative;height:250px;perspective:900px;display:grid;place-items:center;overflow:hidden}
-.pc2 .stg::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,transparent),transparent);opacity:.55;filter:blur(10px);transform:translateY(30px)}
-.pc2 .pst{position:absolute;width:118px;aspect-ratio:2/3;border-radius:14px;overflow:hidden;box-shadow:0 22px 40px -14px #000,inset 0 0 0 1px #ffffff22;background:#1B1834;
-  transform:translateX(0) rotate(0) translateY(20px);transition:transform 1s var(--e);transition-delay:calc(var(--k)*90ms + 200ms)}
-.pc2 .pst img{width:100%;height:100%;object-fit:cover;display:block}
-.pc2.on .pst.l{transform:translateX(70px) rotate(9deg) translateY(14px)}
-.pc2.on .pst.r{transform:translateX(-70px) rotate(-9deg) translateY(14px)}
-.pc2.on .pst.m{transform:translateY(-4px) scale(1.06);z-index:2}
-.pc2:hover .pst.l{transform:translateX(88px) rotate(13deg) translateY(10px)}
-.pc2:hover .pst.r{transform:translateX(-88px) rotate(-13deg) translateY(10px)}
-.pc2:hover .pst.m{transform:translateY(-10px) scale(1.1)}
-.pc2 .yt{position:relative;width:170px;aspect-ratio:16/10;border-radius:18px;background:linear-gradient(160deg,#ff4d4d,#3B3661);display:grid;place-items:center;box-shadow:0 24px 40px -16px #000,inset 0 0 0 1px #ffffff30}
-.pc2 .yt svg{width:46px;height:46px;color:#fff}
-.pc2 .yt i{position:absolute;font-style:normal;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#0C0A18E0;color:#F8F7FF;white-space:nowrap;transition:transform 1s var(--e)}
-.pc2 .yt i:nth-of-type(1){top:-14px;inset-inline-start:-34px;transform:rotate(-6deg)}
-.pc2 .yt i:nth-of-type(2){bottom:-12px;inset-inline-end:-30px;transform:rotate(5deg)}
-.pc2 .bdg{position:absolute;top:14px;inset-inline-start:14px;z-index:3;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:#0C0A18CC;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px #ffffff1f}
-.pc2 .bdg i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.pc2 .bd2{display:flex;flex-direction:column;gap:14px;padding:6px 20px 20px;flex:1}
-.pc2 h3{font-family:"THd","THs",serif;font-size:30px;line-height:1.1;margin:0;font-weight:700}
-.pc2 .sh2{font-size:13.5px;color:var(--mute);margin:-6px 0 0;line-height:1.6;min-height:2.6em}
+
+
 .seg2{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:99px;background:#0C0A18;box-shadow:inset 0 0 0 1px var(--line)}
 .seg2::before{content:"";position:absolute;top:4px;bottom:4px;inset-inline-start:calc(4px + var(--d,0) * (100% - 8px) / 3);width:calc((100% - 8px)/3);border-radius:99px;background:color-mix(in srgb,var(--c) 30%,#1B1834);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,transparent);transition:inset-inline-start .5s cubic-bezier(.34,1.4,.64,1)}
 .seg2 button{position:relative;min-height:42px;border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;border-radius:99px;transition:color .3s}
 .seg2 button[aria-pressed=true]{color:#fff;font-weight:700}
-.pf2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}
 .pr2{display:flex;align-items:baseline;gap:6px;height:44px;overflow:hidden;color:var(--mute);font-size:14px}
 .pr2 b{font-size:36px;line-height:1.2;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .pr2.ask b{font-size:16px;line-height:44px;color:var(--brand)}
 .pr2.roll b{animation:roll2 .5s var(--e)}
 @keyframes roll2{from{transform:translateY(90%);opacity:0}}
 .add2.done{background:#AB94FF}
-.pc2.soon{filter:saturate(.6)}
-.pc2.soon .stg{opacity:.6}
 
 /* cart button in nav */
 .cart2{position:relative}
@@ -478,42 +382,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .cbar.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .5s var(--e),opacity .3s,visibility 0s}
 .cbar span{font-size:14px;color:var(--mute)}.cbar span b{color:var(--ink)}
 @media (min-width:761px){.cbar{display:none}}
-
-/* drawer */
-.scrim2{position:fixed;inset:0;z-index:60;background:#000b;opacity:0;pointer-events:none;transition:opacity .35s}
-.dr2{position:fixed;z-index:61;top:0;bottom:0;left:0;width:min(440px,100%);background:#131124;box-shadow:30px 0 60px #000a;transform:translateX(-105%);transition:transform .55s var(--e);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.co .scrim2{opacity:1;pointer-events:auto}.co .dr2{transform:none}
-.dh2{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
-.dh2 h2{font-size:32px;margin:0}
 .x2{width:44px;height:44px;border-radius:14px;border:0;background:#F8F7FF0D;box-shadow:inset 0 0 0 1px var(--line);font-size:22px;cursor:pointer}
-.db2{flex:1;overflow-y:auto;padding:18px 20px;display:grid;gap:18px;align-content:start}
-.it2{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;animation:in-soft .5s var(--e)}
-.it2 .th2{width:52px;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:var(--c);box-shadow:inset 0 0 0 1px #ffffff22}
-.it2 .th2 img{width:100%;height:100%;object-fit:cover;display:block}
-.it2 b{display:block;font-size:16px}.it2 small{color:var(--mute);font-size:13px}
-.it2 button{border:0;background:none;color:var(--mute);min-height:44px;padding:0 6px;font-size:13px;text-decoration:underline;cursor:pointer}
-.lb2{font-size:13px;color:var(--mute);margin:0 0 -8px}
 .fld{display:grid;gap:6px}.fld label{font-size:13px;color:var(--mute)}
 .fld input{min-height:52px;border-radius:16px;border:0;background:#0C0A18;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:16px "THs",system-ui;padding:0 16px;direction:ltr;text-align:right}
 .fld input:focus{outline:2px solid var(--brand);outline-offset:1px}
-.pay2{display:grid;gap:8px}
-.pay2 label{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:18px;background:#0C0A18;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .25s,background .25s}
-.pay2 input{accent-color:#AB94FF;width:18px;height:18px;flex:none;margin:0}
-.pay2 label:has(input:checked){box-shadow:inset 0 0 0 1.5px #AB94FF;background:#AB94FF12}
-.pay2 label:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
-.pm2{flex:none;display:grid;place-items:center;min-width:74px;height:32px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:700;font-family:system-ui,sans-serif}
-.pay2 .t2{flex:1;font-size:15px}.pay2 .t2 small{display:block;color:var(--mute);font-size:12.5px}
-.tot2{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:1px solid var(--line)}
-.tot2 b{font-size:30px;font-weight:700}
-.df2{padding:16px 20px;border-top:1px solid var(--line)}
-.df2 .btn{width:100%}
-.df2 .btn[disabled]{opacity:.4;pointer-events:none}
-.msg2{margin:10px 0 0;font-size:13px;color:#AB94FF;text-align:center;min-height:1.3em}
 .none2{text-align:center;color:var(--mute);padding:22px 0}.none2 b{display:block;color:var(--ink);font-size:17px}
-@media (prefers-reduced-motion:reduce){.pc2,.pc2 .pst,.dr2,.cbar{transition:none}.pc2{opacity:1;transform:none}}
-.pc2 .stg,.pc2 h3{cursor:pointer}
-.more2{align-self:flex-start;border:0;background:none;color:var(--brand);font-size:14px;font-weight:700;min-height:36px;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.more2 svg{width:16px;height:16px;transition:transform .3s var(--e)}.more2:hover svg{transform:translateX(-4px)}
+@media (prefers-reduced-motion:reduce){.cbar{transition:none}}
 
 /* ===== product page ===== */
 .ppage{position:fixed;inset:0;z-index:55;background:#0C0A18;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;clip-path:inset(100% 0 0 0);transition:clip-path .7s var(--e),visibility 0s .7s}
@@ -521,12 +395,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pptop{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:linear-gradient(#0C0A18 0,#0C0A18F2 55%,#0C0A1800)}
 .pptop .btn{min-height:44px}
 .mood{position:relative;min-height:min(86svh,820px);display:flex;align-items:flex-end;overflow:hidden;margin-top:-64px;isolation:isolate}
-.mood .mw{position:absolute;inset:-20% -30%;z-index:-2;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;transform:rotate(-8deg);opacity:.55}
-.mood .mw img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;display:block;animation:mdrift 40s linear infinite alternate}
-.mood .mw img:nth-child(even){animation-direction:alternate-reverse}
 @keyframes mdrift{to{transform:translateY(-18%)}}
 .mood::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 70% 20%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%),linear-gradient(180deg,#0C0A1866 0%,#0C0A18B3 45%,#0C0A18 92%)}
-.mood .pop2{position:absolute;z-index:-1;inset-inline-end:-4%;bottom:18%;width:min(40vw,420px);aspect-ratio:1;border-radius:50%;object-fit:cover;opacity:.9;filter:saturate(1.1);mask-image:radial-gradient(closest-side,#000 55%,transparent);-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);animation:pfloat 7s ease-in-out infinite}
 @keyframes pfloat{50%{transform:translateY(-14px) rotate(4deg)}}
 .mood .mc{width:min(1200px,100% - 32px);margin-inline:auto;padding:120px 0 clamp(36px,6vw,70px)}
 .mood .kick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:7px 14px;border-radius:99px;background:#0C0A18B3;box-shadow:inset 0 0 0 1px #ffffff22;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -547,24 +417,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .shows img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:16px;display:block;box-shadow:0 20px 40px -20px #000,inset 0 0 0 1px #fff2;transition:transform .5s var(--e)}
 .shows figure:hover img{transform:translateY(-6px) rotate(-1deg)}
 .shows figcaption{margin-top:10px;font-size:15px;font-weight:700}.shows figcaption small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
-.feats div{padding:20px;border-radius:22px;background:#F8F7FF0A;box-shadow:inset 0 0 0 1px var(--line)}
-.feats svg{width:28px;height:28px;color:var(--c)}.feats b{display:block;font-size:18px;margin:10px 0 4px}.feats p{margin:0;color:var(--mute);font-size:14.5px}
-.dsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;counter-reset:q;padding:0}
-.dsteps li{list-style:none;padding:20px;border-radius:22px;background:#F8F7FF0A;box-shadow:inset 0 0 0 1px var(--line)}
-.dsteps li::before{counter-increment:q;content:counter(q,arabic-indic);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--c);color:#fff;font-weight:700;margin-bottom:12px}
-.dsteps b{display:block;font-size:17px}.dsteps p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
-@media (max-width:760px){.dsteps{grid-template-columns:1fr}}
-.others{display:flex;gap:12px;overflow-x:auto;margin-top:20px;padding-bottom:8px;scrollbar-width:none}
-.others button{flex:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 18px 0 10px;border-radius:99px;border:0;background:#F8F7FF0A;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
-.others button i{width:34px;height:34px;border-radius:50%;background:var(--c)}
+
 .ppend{height:clamp(80px,10vw,120px)}
 .pbar{position:sticky;bottom:0;z-index:4;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#131124F0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line)}
 .pbar .pr2 b{font-size:28px}
 @media (max-width:760px){.pbar{display:flex}}
 html.pp-on .cbar{display:none}
-@media (max-width:760px){.mood .pop2{bottom:auto;top:12%;inset-inline-end:-10%;width:52vw;opacity:.75}}
-@media (prefers-reduced-motion:reduce){.ppage{transition:none}.mood .mw img,.mood .pop2{animation:none}}
+
+@media (prefers-reduced-motion:reduce){.ppage{transition:none}}
 
 /* ===== product page v2: options, description, motion, similar ===== */
 .buy{grid-template-columns:1fr!important;gap:14px}
@@ -581,7 +441,6 @@ html.pp-on .cbar{display:none}
 .opts button[aria-checked=true] i{background:var(--c);box-shadow:none;color:#fff}
 .opts button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .pd{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(24px,4vw,56px);margin-top:24px;align-items:start}
-.pd .lead2{font-size:clamp(17px,1.5vw,19px);line-height:1.95;color:#DFDBFD;margin:0 0 28px;max-width:62ch}
 .pd h3{font-size:21px;margin:0 0 14px}
 .inc{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .inc li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:16px;line-height:1.6}
@@ -801,63 +660,13 @@ nav .acc2{flex:none}
  .mcap{width:100%}.mcap li{display:none;opacity:1}.mcap li.on{display:grid}
  .sim{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 6px;scrollbar-width:none}.sm2{flex:0 0 62%;scroll-snap-align:start}
  .vib{grid-template-columns:repeat(3,1fr);gap:10px}}
-/* ===== cart v2: steps, payment, confirmation ===== */
-.dr2{width:min(520px,100%)}
-.dh2{gap:12px}.dh2 h2{flex:1}
-.bk2{width:44px;height:44px;border-radius:14px;border:0;background:#F8F7FF0D;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.bk2 svg{width:20px}
-.stp2{display:flex;gap:8px;list-style:none;margin:0;padding:14px 20px 0}
-.stp2 li{flex:1;display:grid;gap:8px;font-size:13px;color:var(--mute)}
-.stp2 li::before{content:"";height:4px;border-radius:9px;background:#F8F7FF1A;transition:background .4s}
-.stp2 li.on{color:var(--ink)}.stp2 li.on::before{background:#AB94FF}
-.vw2{flex:1;min-height:0;display:flex;flex-direction:column}
-.pane2{display:none!important}.pane2.on{display:grid!important;animation:in-soft .45s var(--e)}
-.it2{grid-template-columns:64px 1fr auto;padding:10px;border-radius:18px;background:#0C0A18;box-shadow:inset 0 0 0 1px var(--line)}
-.it2 .th2{width:64px}
-#items2{display:grid;gap:10px}
-.sum2{display:grid;gap:8px;padding:16px;border-radius:18px;background:#F8F7FF08}
-.sum2 div{display:flex;justify-content:space-between;font-size:15px}
-.sum2 span{color:var(--mute)}
-.mini2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#0C0A18;box-shadow:inset 0 0 0 1px var(--line)}
-.mini2 .stk{display:flex}
-.mini2 .stk span{width:30px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--c);box-shadow:0 0 0 2px #0C0A18;margin-inline-start:-10px}
-.mini2 .stk span:first-child{margin:0}
-.mini2 .stk img{width:100%;height:100%;object-fit:cover;display:block}
-.mini2 div{flex:1;font-size:14px}.mini2 small{display:block;color:var(--mute)}
-.mini2 button{border:0;background:none;color:#AB94FF;text-decoration:underline;font:inherit;font-size:14px;min-height:44px;cursor:pointer}
-.pay2{grid-template-columns:1fr 1fr;gap:10px}
-.pay2 label{position:relative;flex-direction:column;align-items:stretch;gap:10px;min-height:0;padding:10px}
-.pay2 label:last-child:nth-child(odd){grid-column:1/-1}
-.pay2 input{position:absolute;opacity:0;pointer-events:none}
-.pay2 .pm2{width:100%;height:50px;font-size:17px;border-radius:12px}
-.pay2 .t2{font-size:14px;padding:0 4px}
-.pay2 label:has(input:checked)::after{content:"";position:absolute;top:16px;left:16px;width:18px;height:18px;border-radius:50%;background:#AB94FF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a120c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
-.pm-apple{background:#000!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffffff2a;font-weight:600!important;letter-spacing:-.01em}
-.pay2 .pm2,.mpg span{direction:ltr}
+/* ===== cart v2: steps, payment{width:min(520px,100%)}
+.pm-apple{background:#000!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffffff2a;font-weight:600!important;letter-spacing:-.01em}.mpg span{direction:ltr}
 .pm-mada{grid-auto-flow:column;background:#fff!important;font-weight:800!important;letter-spacing:.02em}
 .pm-mada em{font-style:normal;color:#84b740}.pm-mada b{color:#1b4f9c}
 .pm-card{background:linear-gradient(135deg,#1a1f71,#2e3fa6)!important;color:#fff!important;font-style:italic;font-weight:900!important;letter-spacing:.06em;gap:8px;grid-auto-flow:column}
 .pm-card small{font-style:normal;font-weight:600;letter-spacing:0;font-size:11px;opacity:.8}
-.pm-tabby{background:#3eedbf!important;color:#0b0b0b!important;font-weight:900!important;font-size:19px!important;letter-spacing:-.02em}
-.pm-tamara{background:linear-gradient(100deg,#D9D4FD,#f3b6d6 55%,#cfb5f7)!important;color:#141414!important;font-weight:900!important;font-size:18px!important}
-.cardm{position:relative;aspect-ratio:1.62;max-width:330px;width:100%;margin:0 auto;border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(140deg,#1B1834,#0C0A18);box-shadow:inset 0 0 0 1px #F8F7FF26,0 24px 40px -24px #000;overflow:hidden}
-.cardm::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;left:-20%;top:-40%;background:radial-gradient(#AB94FF33,transparent 70%)}
-.cardm .chp{width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#B59FFF,#7E57FF)}
-.cardm .num{direction:ltr;text-align:left;font:600 19px/1 ui-monospace,monospace;letter-spacing:.12em;color:#F8F7FFCC}
-.cardm .ft{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-.note2{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#F8F7FF08;font-size:13.5px;color:var(--mute);line-height:1.6}
-.note2 svg{flex:none;width:18px;height:18px;margin-top:2px;color:#AB94FF}
-.df2 .tot2{border:0;padding:0 0 12px}
-.done2{display:grid;justify-items:center;text-align:center;gap:12px;padding-top:10px}
-.done2 svg.ok{width:84px;height:84px;color:#19c37d}
-.done2 circle,.done2 path.ckp{stroke-dasharray:240;stroke-dashoffset:240;animation:mdraw .8s var(--e) .15s forwards}
-.done2 path.ckp{animation-delay:.6s}
-.done2 h3{font-size:28px;margin:0}
-.done2 p{margin:0;color:var(--mute);line-height:1.7}
-.slip2{display:grid;gap:8px;width:100%;text-align:start}
-.slip2 div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#0C0A18;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;opacity:0;transform:translateY(10px);animation:rise2 .5s var(--e) forwards;animation-delay:calc(.9s + var(--k)*.15s)}
-.slip2 span{color:var(--mute)}
-@media (prefers-reduced-motion:reduce){.ms,.tapd{transition:none}.ms.on .mfl b{animation:none;width:10ch}.mdone circle,.mdone path,.done2 circle,.done2 path.ckp{animation:none!important;stroke-dashoffset:0}.ms.on .mslip div,.slip2 div{animation:none;opacity:1;transform:none}.pane2.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.ms,.tapd{transition:none}.ms.on .mfl b{animation:none;width:10ch}.mdone circle,.mdone path{animation:none!important;stroke-dashoffset:0}.ms.on .mslip div{animation:none;opacity:1;transform:none}}
 
 /* ===== auth v3: split card (Keylight layout), no sideways scroll ===== */
 .auw{display:grid;padding:0!important;overflow:hidden!important;overflow:clip!important;max-height:calc(100dvh - 24px)}
@@ -888,69 +697,29 @@ nav .acc2{flex:none}
 @media (prefers-reduced-motion:reduce){.aubw .cl,.aub::before{animation:none}}
 
 /* ===== mobile: products in two columns ===== */
-@media (max-width:620px){
- .pgrid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
- .pc2{border-radius:20px}
- .pc2:last-child:nth-child(odd){grid-column:1/-1}
- .pc2 .stg{height:150px}
- .pc2 .pst{width:72px;border-radius:9px}
- .pc2.on .pst.l,.pc2:hover .pst.l{transform:translateX(40px) rotate(9deg) translateY(10px)}
- .pc2.on .pst.r,.pc2:hover .pst.r{transform:translateX(-40px) rotate(-9deg) translateY(10px)}
- .pc2.on .pst.m,.pc2:hover .pst.m{transform:translateY(-2px) scale(1.05)}
- .pc2 .yt{width:108px;border-radius:14px}.pc2 .yt svg{width:32px;height:32px}
- .pc2 .yt i{font-size:10px;padding:3px 7px}.pc2 .yt i:nth-of-type(1){inset-inline-start:-18px;top:-10px}.pc2 .yt i:nth-of-type(2){inset-inline-end:-16px;bottom:-9px}
- .pc2 .bdg{top:9px;inset-inline-start:9px;font-size:11px;padding:4px 9px;gap:5px}.pc2 .bdg i{width:6px;height:6px}
- .pc2 .bd2{padding:2px 12px 12px;gap:9px}
- .pc2 h3{font-size:21px}
- .pc2 .sh2{display:none}
- .pc2 .more2{font-size:12.5px;min-height:28px;margin-top:-4px}
- .pc2 .seg2{padding:3px}.pc2 .seg2::before{top:3px;bottom:3px;inset-inline-start:calc(3px + var(--d,0) * (100% - 6px) / 3);width:calc((100% - 6px)/3)}
- .pc2 .seg2 button{min-height:34px;font-size:11.5px;padding:0}
- .pc2 .pf2{flex-direction:column;align-items:stretch;gap:8px}
- .pc2 .pr2{height:34px;justify-content:center}.pc2 .pr2 b{font-size:25px}.pc2 .pr2.ask b{font-size:13px;line-height:34px}
- .pc2 .pf2 .btn{width:100%;min-height:42px;font-size:13.5px;padding:0 8px}
- .pc2:last-child:nth-child(odd) .stg{height:170px}
-}
+
 
 
 [hidden]{display:none!important}.hwgrid.solo{grid-template-columns:1fr;justify-items:center;text-align:center}.hwgrid.solo .lead{margin-inline:auto}
 </style>
 <style>
 html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
-.hgrid>*,.machine>*,.pgrid2>*,.pgrid>*{min-width:0}
+.hgrid>*,.machine>*,.pgrid>*{min-width:0}
 #word{font-size:clamp(76px,15vw,190px);margin-top:32px}
 html{scroll-padding-top:90px}
 </style><style>
 #shopGrid{gap:22px}
-#shopGrid .pc2{border-radius:24px;background:#16142A;min-width:0}
-#shopGrid .stg{height:clamp(180px,17vw,234px);margin:9px 9px 0;border-radius:17px;background:linear-gradient(130deg,color-mix(in srgb,var(--c) 32%,#131124),#0D0C19)}
-#shopGrid .pst{width:32%;height:100%;top:0;border-radius:0;box-shadow:none;transform:none;opacity:1}
-#shopGrid .pst.l{right:0}
-#shopGrid .pst.r{left:0}
-#shopGrid .pst.m{width:35%;left:32.5%}
-#shopGrid .pst img{transition:scale .55s;object-position:center 30%}
-@media(hover:hover){#shopGrid .stg:hover img{scale:1.06}}
-#shopGrid .bdg{display:none}
-#shopGrid .bd2{padding:18px;gap:14px}
-.platformLine{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.platformLine h3{display:flex;align-items:center;gap:9px;font:800 25px/1.4 THs,sans-serif}
-.platformLine h3:before{content:"";width:5px;height:23px;background:var(--c);border-radius:4px}
-#shopGrid .more2{margin:0;align-self:center;font-size:13px}
-#shopGrid .sh2{display:block;min-height:3.2em;font-size:14px;color:#CBC4FC}
+
 #shopGrid .seg2{margin-top:auto;border-radius:14px}
 #shopGrid .seg2:before{border-radius:10px;background:#E7E4FE;box-shadow:none}
 #shopGrid [aria-pressed=true]{color:#141226}
 #shopGrid .seg2 button{min-height:42px;font-size:14px}
-#shopGrid .pf2{margin:0;flex-direction:row;align-items:center;padding-top:14px;border-top:1px dashed #E7E4FE36}
-#shopGrid .pf2 .btn{width:auto;min-height:46px;padding:0 18px;font-size:15px;border-radius:14px}
 #shopGrid .pr2{height:auto}
 #shopGrid .pr2 b{font-size:32px}
 #shopGrid .pr2.ask b{font-size:15px}
-#shopGrid .pc2:last-child:nth-child(odd){grid-column:auto}
-@media(max-width:680px){#shopGrid{grid-template-columns:1fr;max-width:460px;margin-inline:auto}#shopGrid .stg{height:clamp(152px,48vw,216px)}#shopGrid .sh2{min-height:0}#shopGrid .bd2{padding:14px}#shopGrid .yt{width:138px}}
+@media(max-width:680px){#shopGrid{grid-template-columns:1fr;max-width:460px;margin-inline:auto}#shopGrid .yt{width:138px}}
 .productIntro{width:min(1200px,100% - 32px);margin:20px auto 0;display:grid;grid-template-columns:1.24fr 1fr;gap:18px}
 #ppage .mood{margin:0;min-height:380px;border-radius:26px;background:#151327}
-#ppage .mw{inset:-22% -10%;opacity:.8;grid-template-columns:repeat(5,1fr);gap:7px}
 #ppage .mood:before{background:linear-gradient(0deg,#0D0B18 1%,#0D0B18E8 33%,#0D0B1818 90%),linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 30%,transparent))}
 #ppage .mc{width:100%;padding:105px 26px 26px}
 #ppage .mood h1{font-size:clamp(36px,4vw,62px);margin:10px 0;line-height:1.18}
@@ -969,80 +738,26 @@ html{scroll-padding-top:90px}
 #ppage .psec h2{font-size:clamp(30px,4vw,48px)}
 #ppage .pbar{display:none}
 @media(max-width:880px){.productIntro{grid-template-columns:100%;gap:12px;margin-top:4px}#ppage .mood{min-height:260px}#ppage .mc{padding:78px 17px 18px}#ppage .buy{padding:16px;gap:12px}#ppage .facts span{font-size:12px;padding:6px 9px}#ppage .opts button b{font-size:16px}#ppage .bx .btn{padding-inline:10px}#ppage .ds{font-size:14px}#ppage .pbar.show{display:flex}}
-#co .dr2{background:#100E1E;border-radius:0 26px 26px 0;border-inline-start:1px solid var(--line)}
-#co .dh2{padding:22px 20px 14px}
-#co .stp2{padding:4px 20px 2px}
-#co .stp2 li{font-size:14px;text-align:center}
-#co .it2{grid-template-columns:66px minmax(0,1fr) auto;gap:12px;background:#1A1731;padding:14px;align-items:center}
-#co .th2{display:grid;place-items:center;border-radius:11px;color:white;font-size:24px}
-#co .it2 small{display:block;margin-top:4px;color:#CCC6FC}
 #co .qty{background:#0D0B18;margin-top:10px}
 #co .qty button{width:39px;min-height:38px}
-.lineTotal{align-self:stretch;display:flex;flex-direction:column;align-items:end;justify-content:space-between}
-#co .lineTotal button{color:#D4CFFC;text-decoration:none;padding:0}
-#co .lineTotal b{color:var(--brand);white-space:nowrap}
-#co .sum2{background:none;border-top:1px dashed #ffffff35;border-radius:0;padding:16px 2px}
-#co .df2{background:#18152D;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-#co .df2 .btn{border-radius:15px}
 #co .none2{padding:50px 8px;text-align:center}
 #co .none2 svg{display:block;margin:0 auto 20px;color:#B8A2FF;width:56px}
-@media(max-width:520px){#co .dr2{border-radius:0}#co .db2{padding:14px 12px}#co .it2{padding:10px;gap:8px;grid-template-columns:48px minmax(0,1fr) auto}#co .th2{width:48px}#co .it2 b{font-size:14px}#co .qty button{width:33px}}
+@media(max-width:520px){#co .qty button{width:33px}}
 @media(min-width:981px){
  #shopGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
- #shopGrid>.pc2{grid-column:span 2}
- #shopGrid>.pc2:nth-child(4):nth-last-child(2){grid-column:2/span 2}
- #shopGrid>.pc2:last-child:nth-child(5){grid-column:4/span 2}
 }
-@media(min-width:681px) and (max-width:980px){
- #shopGrid>.pc2:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 11px);justify-self:center}
-}
+
 body:has(#co.co) #toast2{visibility:hidden}
-</style><style>#co .dr2{width:100%;border:0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,34%);grid-template-rows:auto auto 1fr;gap:24px 42px;padding:32px max(5%,(100% - 1120px)/2);background:#100E1E;overflow:auto;transition:none;visibility:hidden}
-#co.co .dr2{visibility:visible}
-#co .dh2,#co .stp2{grid-column:1/-1;padding:0;border:0}
-#co .dh2 h2{font-size:44px}
+</style><style>
 #co #x2{width:auto;padding:0 18px;font-size:15px;border-radius:30px}
-#co .stp2{margin-bottom:12px}
-#co .stp2 li{text-align:start;font-size:16px}
-#co .db2{padding:0;overflow:visible;display:block}
-#co .vw2{min-height:auto}
-#co .it2{padding:20px 0;grid-template-columns:100px 1fr auto;gap:20px;background:none;border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);animation:none}
-#co .it2:first-child{padding-top:0}
-#co .th2{width:100%}
-#co .it2 b{font-size:21px}
-#co .it2 small{font-size:15px}
-#co .it2 select{display:block;padding:6px 10px;min-height:44px;border-radius:10px;font:inherit;margin-top:8px;background:#1D1A37;color:var(--brand);border:1px solid var(--line)}
 #co .qty button{width:44px;height:44px}
-#co .lineTotal button{font-size:15px;min-height:44px}
-#co .df2{padding:24px;border-radius:20px;align-self:start;position:sticky;top:0;border:1px solid var(--line)}
-#co .df2 h3{font:700 23px THs;margin:0 0 18px}
-#co .df2 .receiptLine{display:flex;justify-content:space-between;gap:8px;color:#D9D5FD;margin:12px 0}
-#co .df2 .tot2{border-top:1px dashed #F8F7FF42;padding:16px 0;margin-top:18px}
-#co .df2 .tot2 b{font-size:27px}
 #co .note{font-size:14px;color:#D1CBFC;margin:15px 0 0}
-#co .msg2:empty{display:none}
-#co .sum2{border:none}
-#co .dr2:has(.none2) .vw2{grid-column:1/-1}
-#co .dr2:has(.none2) .df2{display:none}
 #co .none2 .btn{display:flex;margin:22px auto}
 @media(max-width:800px){
-#co .dr2{display:flex;gap:16px;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
-#co .vw2{flex:none}
-#co .dh2 h2{font-size:32px}
-#co .it2{grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding-bottom:14px}
-#co .it2 b{font-size:16px}
-#co .it2 small{font-size:13px}
-#co .it2 select{font-size:14px;max-width:100%}
-#co .df2{position:static;width:100%;padding:18px}
 #co .qty button{width:38px}
-#co .stp2{margin-bottom:4px}
 }
 body:has(#co.co) .fly2{display:none}
-#co .it2:has([data-qd]:disabled) small{display:none}
-#co .it2 small{font-size:14px}
-#co .df2 .receiptLine{width:100%;align-items:center}
-</style><style>#labHead,.titlebar,.actionRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#pickers button,#focusRow button,.read{cursor:pointer;background:none;border:0;color:#D6D1FD;min-height:44px;font-size:15px;font-weight:600;padding:0 16px;border-radius:13px}
+</style><style>.titlebar,.actionRow{display:flex;justify-content:space-between;align-items:center;gap:12px}.read{cursor:pointer;background:none;border:0;color:#D6D1FD;min-height:44px;font-size:15px;font-weight:600;padding:0 16px;border-radius:13px}
 #shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:20px;max-width:none}
 #shopGrid .option .seg2{height:68px;flex-shrink:0;align-items:stretch}
 #shopGrid .option .actionRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -1100,7 +815,7 @@ body:has(#co.co) .fly2{display:none}
 }
 
 #shopGrid .option .visual{height:auto!important;aspect-ratio:1.83;isolation:isolate;border-radius:15px}
-.filmArt,.soundArt,.pArt,.ownArt{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;object-fit:cover}
+.filmArt,.pArt,.ownArt{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;object-fit:cover}
 .filmArt{display:flex;direction:ltr;background:#0C0A16}
 #shopGrid .visual .filmArt img,.pArt .filmArt img{width:36%;height:165%!important;object-fit:cover;object-position:center top;margin-top:0;flex:none;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);margin-left:-3.8%}
 .filmArt img:first-child{margin-left:-1%!important}
@@ -1132,8 +847,6 @@ body:has(#co.co) .fly2{display:none}
 #pick.is-yt .ytm{display:block}
 #yt .clipBox{margin:0;padding:10px;border:1px solid #ffffff17;background:#100E1E}
 #yt video,#yt iframe{display:block;width:100%;aspect-ratio:16/9;border-radius:13px;background:#0A0914;margin:0}
-#yt .clipList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
-#yt .clipList button{margin:0;padding:10px 2px;min-height:44px;font-size:14px}
 #yt .clipBox p{margin:12px 5px 4px;font-size:13px}
 #ppage .smi img,.mpo img,.mit img{object-position:center top!important;height:160%!important}
 #yt .premPanel{background:#100f10;border:1px solid #ffffff21;border-radius:24px;overflow:hidden;text-align:right}
@@ -1187,8 +900,7 @@ body:has(#co.co) .fly2{display:none}
 
 <script>(()=>{
  const e=document.getElementById('spl'),start=performance.now();
- let seen=false;
- if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)e.remove();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)e.remove();
  const close=()=>{if(e.isConnected){e.classList.add('exit');setTimeout(()=>e.remove(),650)}};
  e.onclick=close;setTimeout(close,5200);
  const ready=new Set();
@@ -2004,17 +1716,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
 .logo svg.bkt{width:25px!important;height:31px!important}
 .poem .pc{font-family:"THd","THs",serif!important;font-weight:700;animation:none!important;transform:none!important}
 .poem .pc::before,.poem .pc::after{display:none!important;animation:none!important}
-.poem .hl::after{display:none!important}
 #word{font-family:"THd","THs",serif!important;font-weight:700!important;letter-spacing:0!important}
 #storeName{font-family:"THd","THs",serif;font-weight:700;font-size:27px;line-height:1;letter-spacing:0;transform:translateY(-2px)}
 .tab2{display:none}
 @media (max-width:760px){
  nav{top:0!important}
  nav .pill{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px!important;background:linear-gradient(#0A0912F5,#0A0912C0 70%,#0A091200)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;gap:2px!important}
- nav .acc2,nav .snd2,nav .cart2{width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;display:grid!important;place-items:center;font-size:0!important}
- nav .acc2 svg,nav .snd2 svg,nav .cart2 svg{width:22px!important;height:22px!important;margin:0!important;display:block!important;grid-area:1/1}
+ nav .acc2,nav .cart2{width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;display:grid!important;place-items:center;font-size:0!important}
+ nav .acc2 svg,nav .cart2 svg{width:22px!important;height:22px!important;margin:0!important;display:block!important;grid-area:1/1}
  nav .cart2{line-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
- nav .snd2[aria-pressed=false] .on,nav .snd2[aria-pressed=true] .off{display:none!important}
  nav .cart2 b{top:1px!important;inset-inline-start:0!important;min-width:18px!important;height:18px!important;font-size:11px!important;box-shadow:0 0 0 2px #0A0912!important}
  nav .acc2.in{background:#AB94FF!important;width:32px!important;height:32px!important;border-radius:99px!important;color:#131124!important}
  nav .acc2.in span{font-size:14px}
@@ -2030,8 +1740,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
  html.pp-on .tab2{display:none}
 }
-.snd2{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:transparent;border:1px solid rgba(239,237,254,.18);color:inherit;cursor:pointer;flex:none}
-.snd2 svg{width:18px;height:18px}.snd2[aria-pressed=false] .on,.snd2[aria-pressed=true] .off{display:none}
 .toast2{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#F8F7FF;color:#0A0912;padding:11px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:9999;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast2.on{transform:translate(-50%,0);opacity:1}
 @media (prefers-reduced-motion:reduce){.toast2{transition:opacity .2s}}
@@ -2050,31 +1758,12 @@ const L=[...document.querySelectorAll('#tab2 a')],set=k=>L.forEach(a=>a.classLis
 const ids=['spinsec','shop'];addEventListener('scroll',()=>{let k='top';const y=innerHeight*.45;for(const id of ids){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();if(r.top<y&&r.bottom>y)k=id}}set(k)},{passive:true});
 })()</script>
 <div class="toast2" id="toast2" role="status" aria-live="polite"></div>
-<script>(()=>{const RMx=matchMedia('(prefers-reduced-motion: reduce)').matches;let muted=false;try{muted=localStorage.getItem('fsh_mute')==='1'}catch(e){}
-let ac;const A=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==='suspended')ac.resume();return ac};
-function tone(f,t0,d,type='sine',g=.25,f2){const a=A();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-function noise(t0,d,g=.3,hp=1500){const a=A();if(!a)return;const t=a.currentTime+t0,n=Math.ceil(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start(t)}
-const S={tick:()=>tone(1800,0,.05,'sine',.12),pop:()=>{noise(0,.06,.5,1200);tone(700,0,.12,'sine',.35,180);noise(.07,.05,.25,2000)},
-pay:()=>{tone(880,0,.5,'sine',.22);tone(1318.5,.12,.6,'sine',.2);tone(1760,.24,.7,'triangle',.1)},err:()=>{tone(220,0,.16,'square',.12);tone(185,.17,.22,'square',.12)},
-open:()=>{noise(0,.25,.18,600);tone(400,0,.25,'sine',.08,900)},close:()=>tone(900,0,.18,'sine',.07,400)};
-const play=k=>{};const buzz=p=>{};
+<script>(()=>{const RMx=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const press=el=>{if(RMx||!el.animate)return;el.animate([{transform:'scale(1)'},{transform:'scale(.93)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.2)'})};
 let tt;const toast=m=>{const t=document.getElementById('toast2');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
-/* mute button */
-const cb=null;if(cb){const m=document.createElement('button');m.type='button';m.className='snd2';m.id='sndBtn';
-m.innerHTML='<svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-const ui=()=>{m.setAttribute('aria-pressed',String(!muted));m.setAttribute('aria-label',muted?'تشغيل الأصوات':'كتم الأصوات')};ui();
-m.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('fsh_mute',muted?'1':'0')}catch(e){}ui();play('tick')});cb.parentNode.insertBefore(m,cb)}
-/* hooks */
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='sndBtn')return;
- if(b.dataset.buy){press(b);play('pop');buzz(12);toast('انضاف للسلة ✓')}
- else if(b.dataset.p&&b.closest('.seg2')){play('tick');buzz(5)}
- else if(b.id==='cartBtn'||b.id==='cbGo'){play('open')}
- else if(b.id==='x2'){play('close')}
- else if(b.dataset.qi||b.dataset.qd||b.dataset.rm){play('tick');buzz(6)}
- else if(b.id==='go2'||b.classList.contains('btn')){press(b)}},true);
-const msg=document.getElementById('msg2');if(msg)new MutationObserver(()=>{if(msg.textContent.trim()){play('err');buzz([30,40,30])}}).observe(msg,{childList:true,characterData:true,subtree:true});
-const dn=document.getElementById('done2');if(dn)new MutationObserver(()=>{if(dn.classList.contains('on')){play('pay');buzz([15,60,25])}}).observe(dn,{attributes:true,attributeFilter:['class']});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.buy){press(b);toast('انضاف للسلة ✓')}
+ else if(b.id==='go2'||b.classList.contains('btn'))press(b)},true);
 const cn=document.getElementById('cartN');if(cn&&!RMx)new MutationObserver(()=>{cn.animate&&cn.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.3)'})}).observe(cn,{childList:true,characterData:true,subtree:true});
 })()</script>
 <style id="fushar-identity">
@@ -2085,15 +1774,15 @@ h1 em,h2 em,.sv em{color:#DAFF55;font-style:normal}
 .logo svg.bkt{width:30px!important;height:30px!important}
 #storeName{font-family:"Alexandria",sans-serif!important;font-weight:800!important;font-size:22px!important;transform:none!important}
 #word{font-family:"Alexandria",sans-serif!important;font-weight:900!important;color:#DAFF55}
-.poem blockquote{color:#F8F7FF}.poem .hl,.poem .pc{color:#DAFF55!important}.poem .pc{font-family:"THd","THs",sans-serif!important;font-weight:700;text-shadow:0 0 .5em #DAFF5540}.poem .hl::after{display:none!important}
+.poem blockquote{color:#F8F7FF}.poem .hl,.poem .pc{color:#DAFF55!important}.poem .pc{font-family:"THd","THs",sans-serif!important;font-weight:700;text-shadow:0 0 .5em #DAFF5540}
 .btn.ghost{border-color:#F8F7FF40}
 ::selection{background:#DAFF55;color:#131124}
 #heroCard{transition:opacity .35s ease,filter .35s ease}#heroCard.stale{opacity:.25;filter:blur(3px) saturate(.6);pointer-events:none}.finale .pop{z-index:0;opacity:.95!important;-webkit-mask:radial-gradient(closest-side,#000 66%,transparent)!important;mask:radial-gradient(closest-side,#000 66%,transparent)!important}.finale .copy,.finale .word{position:relative;z-index:1}
-.finale{background:radial-gradient(closest-side,transparent 58%,#0C0A18 100%) 50% 38%/min(980px,150vw) min(980px,150vw) no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22%3E%3Cpath d=%22M652 600L651 606L648 611L645 616L640 619L636 622L632 625L628 628L625 632L622 636L619 640L616 645L611 648L606 651L600 652L594 651L589 648L584 645L581 640L578 636L575 632L572 628L568 625L564 622L560 619L555 616L552 611L549 606L548 600L549 594L552 589L555 584L560 581L564 578L568 575L572 572L575 568L578 564L581 560L584 555L589 552L594 549L600 548L606 549L611 552L616 555L619 560L622 564L625 568L628 572L632 575L636 578L640 581L645 584L648 589L651 594Z M672 598L672 605L669 613L665 619L659 624L652 629L646 632L641 635L636 639L632 644L628 649L623 655L617 660L611 664L603 666L595 666L588 664L582 659L576 653L572 647L569 641L565 635L562 631L557 627L552 622L546 618L541 612L537 605L535 598L535 590L537 583L542 576L548 571L554 567L560 563L565 560L570 556L574 552L578 546L583 541L589 535L596 531L603 529L611 529L618 532L625 536L630 542L634 548L638 554L641 560L645 564L649 569L654 573L660 578L665 583L670 590Z M690 595L692 605L690 614L685 623L678 630L670 635L662 640L654 643L648 647L642 651L636 657L630 663L623 670L615 675L606 679L597 680L587 679L579 674L572 667L566 659L562 651L558 643L555 637L550 631L545 625L538 619L532 612L526 604L522 595L521 586L523 576L528 568L534 561L542 555L551 551L558 547L565 543L571 539L577 533L583 527L589 521L597 515L606 511L616 510L625 512L634 516L641 523L647 531L651 539L654 547L658 554L663 560L668 565L674 571L681 578L687 586Z M708 593L710 604L710 616L706 626L699 636L689 643L679 648L669 652L660 656L652 660L644 665L637 671L629 678L620 685L610 691L598 694L587 693L576 689L567 682L560 673L554 662L550 652L547 643L543 635L537 628L531 620L524 612L517 603L512 593L509 581L509 570L513 559L521 550L530 543L540 537L550 533L559 530L567 526L575 521L582 514L590 507L599 500L610 495L621 492L632 493L643 497L652 504L660 513L665 523L669 533L673 543L677 551L682 558L688 565L695 573L702 582Z M723 590L728 603L729 617L726 630L719 642L709 651L697 658L685 662L673 666L662 669L653 674L644 679L635 686L624 694L613 701L600 705L586 706L573 703L562 697L552 687L546 675L541 662L537 651L534 640L530 630L524 622L517 612L509 602L503 590L498 577L497 564L500 551L507 539L517 530L528 523L541 518L553 515L563 512L573 507L582 502L591 494L601 487L613 480L626 476L639 474L652 477L664 484L673 494L680 506L685 518L688 530L692 541L696 550L702 559L709 569L716 579Z M737 588L743 602L746 618L745 633L739 647L729 659L716 668L702 674L687 677L674 680L662 683L651 688L640 694L629 701L616 709L602 715L586 718L571 717L557 711L545 701L536 688L530 674L527 659L524 646L521 634L516 623L510 612L503 601L495 588L489 574L486 558L487 543L493 529L503 517L516 508L530 502L545 499L558 496L570 493L581 488L592 482L603 475L616 467L630 461L646 458L661 459L675 465L687 475L696 488L702 502L705 517L708 530L711 542L716 553L722 564L729 575Z M750 586L757 601L761 618L762 636L758 652L748 667L735 678L719 686L703 690L686 693L672 694L658 697L646 702L633 709L619 716L604 723L587 728L569 728L553 724L538 715L527 701L519 686L515 669L512 653L510 638L507 625L503 612L496 599L489 586L482 570L477 553L477 536L481 519L490 504L503 493L519 486L536 481L552 479L567 477L580 474L593 469L605 463L619 455L635 448L652 444L669 443L686 447L700 456L712 470L719 486L724 502L726 518L728 533L731 546L736 559L742 572Z M762 583L769 600L775 618L777 637L775 657L767 674L754 688L737 698L719 704L700 707L682 708L666 709L652 711L637 716L622 723L606 730L588 736L568 738L549 736L532 728L517 715L507 698L502 680L499 661L498 643L497 627L494 612L490 598L483 583L476 567L470 548L468 529L470 510L478 492L491 478L507 468L526 462L545 460L562 459L578 458L593 455L607 450L622 444L639 437L657 431L677 428L696 431L713 439L727 452L737 468L743 487L746 506L747 523L748 539L750 554L755 568Z M774 581L780 598L786 618L790 638L790 660L784 680L772 698L755 711L735 719L714 722L694 723L675 722L658 722L642 725L626 729L608 736L589 742L568 745L547 745L526 739L509 727L496 711L488 691L484 670L484 649L484 630L484 613L482 597L477 581L471 563L465 544L461 523L461 502L467 481L479 464L496 451L516 443L537 439L557 439L576 439L593 439L609 437L626 432L643 426L662 420L683 416L705 417L725 423L742 434L755 451L763 471L767 492L768 512L767 531L767 548L769 565Z M787 578L792 597L797 617L802 639L803 662L799 685L789 706L773 722L752 733L729 739L706 740L685 738L665 736L646 735L629 737L610 741L590 747L568 751L545 752L522 748L501 738L485 722L474 702L469 679L468 656L469 634L471 614L472 596L470 578L466 560L460 540L456 518L455 495L459 472L469 451L485 435L505 424L528 418L551 417L573 419L593 421L611 422L629 420L647 415L667 410L689 406L713 404L736 409L756 419L773 435L784 455L789 478L790 501L788 523L786 542L785 561Z M803 576L804 595L808 616L812 639L814 664L811 689L803 713L789 733L769 747L745 755L720 758L695 756L672 752L651 748L632 747L613 748L592 752L569 756L544 758L519 755L495 747L475 733L461 713L453 689L450 664L452 639L456 616L460 595L461 576L460 557L456 536L452 513L450 488L453 463L461 439L475 419L495 405L519 397L544 394L569 396L592 400L613 404L632 405L651 404L672 400L695 396L720 394L745 397L769 405L789 419L803 439L811 463L814 488L812 513L808 536L804 557Z M820 574L818 594L819 615L821 639L823 664L822 691L816 718L803 741L784 760L760 772L733 776L706 775L680 770L657 764L635 759L615 756L593 757L570 759L545 761L518 760L491 754L468 741L449 722L437 698L432 671L434 644L439 618L445 595L450 574L453 553L452 532L449 509L447 483L448 456L455 430L468 406L487 387L511 376L538 371L565 372L590 377L614 384L635 389L656 391L677 390L700 388L726 386L753 387L779 393L803 406L821 425L833 449L838 476L837 503L832 529L825 552Z M841 571L834 593L831 615L831 639L832 664L831 692L826 721L815 748L797 770L774 787L746 795L717 795L688 790L662 782L638 773L616 767L594 764L571 764L545 764L517 764L489 759L462 748L439 730L423 707L415 679L414 650L419 621L428 595L436 571L443 549L446 527L446 504L445 478L446 450L451 422L462 395L479 372L503 356L531 348L560 347L588 352L615 360L638 369L660 375L682 378L706 379L731 378L759 379L788 384L815 395L838 412L854 436L862 464L863 493L857 521L849 547Z M864 569L854 593L846 615L842 639L840 664L839 693L834 723L825 752L809 779L786 799L759 812L728 816L697 812L668 803L642 791L618 781L595 773L572 769L546 767L518 766L488 762L458 752L432 736L411 714L399 686L395 655L399 624L408 595L419 569L430 545L437 522L441 499L443 473L445 445L449 415L458 385L474 359L497 338L525 326L555 322L586 326L615 335L642 346L665 357L688 364L712 369L737 370L765 372L795 376L825 385L852 401L872 424L885 452L889 482L885 513L876 542Z M891 566L876 592L864 616L855 640L850 665L846 693L841 723L833 755L819 785L798 810L770 827L739 835L706 834L674 825L645 812L619 798L595 786L571 777L546 771L518 768L488 763L457 755L427 740L402 719L384 692L376 660L377 627L386 596L399 566L413 540L426 516L434 493L440 468L444 440L448 410L457 378L471 348L492 323L519 306L551 298L584 299L616 308L645 321L671 335L695 347L718 356L743 361L771 365L802 370L833 378L863 392L888 414L905 441L913 472L912 505L904 537Z M919 564L902 593L885 618L871 642L861 667L854 694L848 723L840 756L826 788L807 817L780 839L749 852L714 855L680 848L648 835L619 818L594 801L570 787L545 777L518 770L489 764L456 756L424 742L395 723L373 696L360 665L357 630L364 596L377 564L394 535L411 510L425 486L435 461L442 434L448 405L456 372L470 340L489 311L516 289L547 276L582 273L616 280L648 293L677 310L702 327L726 341L751 351L778 358L807 364L840 372L872 386L901 405L923 432L936 463L939 498L932 532Z M949 562L930 593L910 621L891 646L876 670L864 695L855 724L845 756L833 789L814 821L789 848L758 867L723 874L686 871L651 859L620 841L592 820L567 801L543 786L518 774L489 765L457 756L424 743L392 725L365 700L346 668L338 633L341 596L354 562L372 530L392 503L411 478L427 454L439 428L448 399L457 367L470 334L488 302L513 275L545 257L580 249L616 252L651 264L683 282L710 303L735 322L759 337L785 349L813 358L845 367L879 380L911 399L938 424L956 455L964 490L961 527Z M978 559L960 594L938 624L914 650L893 674L876 699L863 725L851 756L838 789L820 823L796 854L766 877L730 891L692 893L654 883L620 865L590 843L563 819L539 798L515 781L488 768L458 756L425 743L391 725L360 701L336 670L323 635L321 597L330 559L348 525L371 495L395 468L416 444L433 420L446 393L458 363L471 329L489 296L513 265L543 241L579 228L617 226L654 235L689 253L719 276L745 299L769 320L794 337L821 351L851 363L884 376L918 394L949 417L972 448L986 484L988 522Z M1007 557L991 594L967 628L941 656L914 680L892 704L873 729L858 757L842 789L825 823L802 856L772 884L737 903L698 911L658 906L620 890L587 867L559 840L534 814L511 791L486 772L458 757L426 742L392 724L358 701L330 671L311 636L303 597L308 557L324 519L348 486L375 458L401 433L424 410L442 385L458 357L473 325L490 291L513 258L543 229L578 210L618 203L658 208L695 223L728 247L757 274L781 300L805 323L829 341L858 357L889 372L924 390L957 413L985 442L1004 478L1012 517Z M1033 554L1021 595L998 631L970 662L939 688L911 711L886 734L866 760L848 789L829 822L806 856L777 888L742 912L703 926L661 926L620 914L584 892L553 863L527 833L504 804L481 780L456 760L426 741L393 722L359 700L328 671L303 636L290 596L289 554L301 514L323 477L352 446L382 420L411 397L435 375L456 349L474 320L493 287L516 253L544 221L579 197L619 183L661 182L701 195L738 217L769 246L795 276L818 305L841 329L866 349L895 367L928 386L962 409L994 438L1019 473L1032 513Z M1055 552L1048 595L1029 635L1000 670L967 698L933 721L903 742L877 765L854 791L833 821L810 855L782 888L747 917L707 936L664 943L621 936L581 917L546 888L518 855L495 821L474 791L451 765L425 742L395 721L361 698L328 670L299 635L280 595L273 552L280 509L299 469L328 434L361 406L395 383L425 362L451 339L474 313L495 283L518 249L546 216L581 187L621 168L664 161L707 168L747 187L782 216L810 249L833 283L854 313L877 339L903 362L933 383L967 406L1000 434L1029 469L1048 509Z M1073 550L1072 595L1057 639L1031 677L996 708L959 733L923 754L891 773L863 795L838 822L813 853L785 886L751 918L711 942L667 955L622 955L578 940L540 913L509 879L484 841L463 805L443 773L421 746L395 721L364 696L330 667L299 634L275 594L262 550L262 504L277 461L304 422L338 391L375 366L411 346L443 326L471 304L496 277L521 246L549 213L583 182L623 157L667 144L713 145L756 159L794 186L826 221L850 258L871 294L891 326L913 354L940 378L971 403L1004 432L1035 466L1060 505Z M1086 547L1092 595L1083 641L1060 684L1026 719L987 746L946 767L908 785L875 804L845 826L818 853L788 884L755 916L715 944L670 963L623 969L576 960L534 937L499 903L472 864L450 823L432 785L414 752L392 722L365 694L334 665L302 631L274 592L255 547L249 500L258 453L281 411L314 376L354 348L395 327L432 309L466 291L495 269L523 242L553 210L586 178L626 151L670 132L718 126L765 135L807 158L842 191L869 231L890 271L908 309L927 343L949 372L976 400L1007 429L1039 463L1067 503Z M1094 545L1107 594L1104 643L1087 689L1056 729L1016 760L972 783L929 800L889 816L855 833L823 855L792 882L758 913L718 942L674 966L625 978L575 976L529 958L489 927L458 887L435 843L418 800L403 761L386 726L363 694L336 663L306 629L276 590L253 545L241 496L243 446L260 400L291 361L331 330L375 307L418 289L458 274L493 257L524 235L556 207L590 177L629 147L674 124L722 112L772 114L818 132L858 162L889 202L912 246L929 289L944 329L962 364L984 395L1011 427L1042 461L1071 500Z M1099 542L1116 592L1121 644L1110 694L1083 738L1045 774L1000 800L952 818L907 831L867 844L830 861L796 883L761 910L721 939L677 965L627 982L575 986L525 975L481 949L445 911L419 865L401 818L388 773L375 732L358 696L336 662L309 626L280 587L254 542L237 493L233 441L244 391L270 347L308 311L354 285L401 267L446 253L487 240L523 224L558 202L593 175L632 146L677 120L726 103L778 98L828 110L873 136L908 174L934 219L952 267L966 312L979 353L995 389L1017 423L1044 459L1073 498Z M1101 540L1122 590L1132 643L1128 697L1107 746L1073 787L1028 817L978 838L928 851L881 860L840 871L801 887L764 909L724 935L680 961L630 982L577 992L523 988L474 967L433 933L403 888L382 838L369 788L360 741L349 700L333 661L311 624L285 584L259 540L238 490L228 437L232 383L253 334L287 293L332 263L382 242L432 229L479 220L520 209L559 193L596 171L636 145L680 119L730 98L783 88L837 92L886 113L927 147L957 192L978 242L991 292L1000 339L1011 380L1027 419L1049 456L1075 496Z M1102 538L1124 587L1139 642L1141 698L1127 751L1097 798L1055 834L1004 858L950 873L899 880L851 887L809 896L768 911L728 932L683 956L634 978L579 993L523 995L470 981L423 952L387 909L363 858L348 805L340 753L334 706L325 663L310 623L289 582L265 538L242 488L228 434L226 378L240 324L269 277L312 241L363 217L416 203L468 195L515 189L558 179L598 164L639 143L683 119L733 97L787 82L843 80L897 94L943 123L979 166L1004 217L1018 271L1026 322L1032 370L1041 412L1057 452L1078 493Z M1103 535L1124 585L1141 639L1149 697L1141 754L1118 806L1079 849L1030 878L974 896L918 904L865 907L818 910L774 918L731 932L686 952L637 973L583 990L525 997L467 990L415 967L373 928L343 878L326 823L318 767L315 714L312 666L304 623L290 580L270 535L249 486L232 431L224 374L231 316L255 264L293 222L343 192L399 174L455 167L507 164L555 160L599 153L642 138L686 119L736 97L790 80L848 73L905 80L958 104L1000 142L1030 192L1047 247L1055 304L1058 356L1061 404L1069 448L1083 490Z M1107 533L1124 582L1141 636L1152 695L1151 755L1134 812L1101 861L1054 897L998 920L939 930L881 931L828 930L780 930L735 937L690 950L641 967L587 984L528 995L468 994L411 977L362 944L325 897L303 841L293 782L291 725L293 672L292 624L286 578L273 533L255 484L238 430L227 371L229 311L246 254L279 205L325 169L381 146L440 136L498 134L551 136L599 135L644 129L690 116L739 98L793 81L851 70L912 72L969 89L1017 122L1054 169L1076 224L1086 283L1088 341L1086 394L1087 442L1093 487Z M1114 530L1126 579L1140 633L1152 691L1155 753L1144 814L1117 869L1075 913L1021 942L960 956L899 959L841 954L788 948L740 947L693 952L644 963L591 978L532 990L470 993L409 982L354 955L311 913L281 858L267 798L264 737L269 679L275 626L276 577L271 530L260 482L245 428L234 370L231 308L241 247L268 192L311 148L365 119L425 105L487 102L545 107L597 112L646 114L693 109L742 97L795 83L854 71L915 68L976 79L1031 106L1075 148L1104 202L1119 263L1121 324L1117 382L1111 435L1109 483Z M1128 528L1131 577L1140 629L1151 687L1156 749L1150 813L1129 873L1092 924L1041 961L981 982L917 988L855 983L797 972L745 963L696 960L647 963L595 972L537 983L475 988L411 982L351 961L300 924L263 873L242 813L236 749L241 687L252 629L261 577L264 528L261 479L252 427L241 369L236 307L242 243L263 183L300 132L351 95L411 74L475 68L537 73L595 84L647 93L696 96L745 93L797 84L855 73L917 68L981 74L1041 95L1092 132L1129 183L1150 243L1156 307L1151 369L1140 427L1131 479Z M1147 526L1142 575L1143 627L1149 683L1154 745L1152 810L1136 874L1105 932L1059 977L1001 1005L936 1017L870 1014L808 1001L751 986L699 973L649 968L598 970L542 976L480 981L415 978L351 963L293 932L248 885L220 827L208 762L211 696L224 634L239 577L251 526L257 476L255 424L249 368L244 306L247 241L262 177L293 120L340 75L398 46L463 35L528 38L591 50L647 66L699 78L749 83L801 81L857 75L918 71L983 73L1048 89L1105 120L1150 166L1179 224L1190 289L1187 355L1175 417L1159 474Z M1173 523L1158 575L1151 626L1150 680L1152 740L1150 805L1139 871L1113 934L1072 987L1017 1024L953 1044L885 1045L819 1033L758 1014L702 994L651 979L600 972L546 971L486 973L421 971L354 960L291 934L239 893L201 838L182 774L181 706L193 640L212 578L232 523L247 472L254 421L255 366L253 307L254 242L266 175L291 112L332 59L387 22L452 3L520 1L586 13L647 33L702 53L754 67L805 75L859 75L919 74L984 75L1051 87L1113 112L1166 153L1204 208L1223 273L1224 341L1212 407L1193 468Z M1205 521L1182 574L1165 626L1155 678L1151 735L1148 799L1138 866L1117 933L1082 992L1031 1038L968 1066L900 1075L830 1066L765 1046L706 1020L652 997L601 980L548 970L491 967L428 963L360 954L294 933L234 897L188 846L160 784L151 715L160 645L180 580L206 521L230 467L247 416L256 363L260 306L263 243L273 176L294 109L330 49L380 3L443 -25L512 -34L581 -25L646 -4L706 21L759 45L810 62L863 71L920 75L983 79L1051 88L1117 109L1177 145L1223 196L1251 258L1260 327L1251 396L1231 462Z%22 fill=%22none%22 stroke=%22%23AB94FF%22 stroke-opacity=%221%22 stroke-width=%222.2%22/%3E%3C/svg%3E") 50% 38%/min(980px,150vw) no-repeat}
+
 .finale .copy::before{background:radial-gradient(closest-side,#0C0A18e6,#0C0A1899 60%,transparent)}
 .how .scard{background-image:none}
-.stack .sslot:nth-child(2) .scard{background:#AB94FF url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22%3E%3Cpath d=%22M652 600L651 606L648 611L645 616L640 619L636 622L632 625L628 628L625 632L622 636L619 640L616 645L611 648L606 651L600 652L594 651L589 648L584 645L581 640L578 636L575 632L572 628L568 625L564 622L560 619L555 616L552 611L549 606L548 600L549 594L552 589L555 584L560 581L564 578L568 575L572 572L575 568L578 564L581 560L584 555L589 552L594 549L600 548L606 549L611 552L616 555L619 560L622 564L625 568L628 572L632 575L636 578L640 581L645 584L648 589L651 594Z M672 598L672 605L669 613L665 619L659 624L652 629L646 632L641 635L636 639L632 644L628 649L623 655L617 660L611 664L603 666L595 666L588 664L582 659L576 653L572 647L569 641L565 635L562 631L557 627L552 622L546 618L541 612L537 605L535 598L535 590L537 583L542 576L548 571L554 567L560 563L565 560L570 556L574 552L578 546L583 541L589 535L596 531L603 529L611 529L618 532L625 536L630 542L634 548L638 554L641 560L645 564L649 569L654 573L660 578L665 583L670 590Z M690 595L692 605L690 614L685 623L678 630L670 635L662 640L654 643L648 647L642 651L636 657L630 663L623 670L615 675L606 679L597 680L587 679L579 674L572 667L566 659L562 651L558 643L555 637L550 631L545 625L538 619L532 612L526 604L522 595L521 586L523 576L528 568L534 561L542 555L551 551L558 547L565 543L571 539L577 533L583 527L589 521L597 515L606 511L616 510L625 512L634 516L641 523L647 531L651 539L654 547L658 554L663 560L668 565L674 571L681 578L687 586Z M708 593L710 604L710 616L706 626L699 636L689 643L679 648L669 652L660 656L652 660L644 665L637 671L629 678L620 685L610 691L598 694L587 693L576 689L567 682L560 673L554 662L550 652L547 643L543 635L537 628L531 620L524 612L517 603L512 593L509 581L509 570L513 559L521 550L530 543L540 537L550 533L559 530L567 526L575 521L582 514L590 507L599 500L610 495L621 492L632 493L643 497L652 504L660 513L665 523L669 533L673 543L677 551L682 558L688 565L695 573L702 582Z M723 590L728 603L729 617L726 630L719 642L709 651L697 658L685 662L673 666L662 669L653 674L644 679L635 686L624 694L613 701L600 705L586 706L573 703L562 697L552 687L546 675L541 662L537 651L534 640L530 630L524 622L517 612L509 602L503 590L498 577L497 564L500 551L507 539L517 530L528 523L541 518L553 515L563 512L573 507L582 502L591 494L601 487L613 480L626 476L639 474L652 477L664 484L673 494L680 506L685 518L688 530L692 541L696 550L702 559L709 569L716 579Z M737 588L743 602L746 618L745 633L739 647L729 659L716 668L702 674L687 677L674 680L662 683L651 688L640 694L629 701L616 709L602 715L586 718L571 717L557 711L545 701L536 688L530 674L527 659L524 646L521 634L516 623L510 612L503 601L495 588L489 574L486 558L487 543L493 529L503 517L516 508L530 502L545 499L558 496L570 493L581 488L592 482L603 475L616 467L630 461L646 458L661 459L675 465L687 475L696 488L702 502L705 517L708 530L711 542L716 553L722 564L729 575Z M750 586L757 601L761 618L762 636L758 652L748 667L735 678L719 686L703 690L686 693L672 694L658 697L646 702L633 709L619 716L604 723L587 728L569 728L553 724L538 715L527 701L519 686L515 669L512 653L510 638L507 625L503 612L496 599L489 586L482 570L477 553L477 536L481 519L490 504L503 493L519 486L536 481L552 479L567 477L580 474L593 469L605 463L619 455L635 448L652 444L669 443L686 447L700 456L712 470L719 486L724 502L726 518L728 533L731 546L736 559L742 572Z M762 583L769 600L775 618L777 637L775 657L767 674L754 688L737 698L719 704L700 707L682 708L666 709L652 711L637 716L622 723L606 730L588 736L568 738L549 736L532 728L517 715L507 698L502 680L499 661L498 643L497 627L494 612L490 598L483 583L476 567L470 548L468 529L470 510L478 492L491 478L507 468L526 462L545 460L562 459L578 458L593 455L607 450L622 444L639 437L657 431L677 428L696 431L713 439L727 452L737 468L743 487L746 506L747 523L748 539L750 554L755 568Z M774 581L780 598L786 618L790 638L790 660L784 680L772 698L755 711L735 719L714 722L694 723L675 722L658 722L642 725L626 729L608 736L589 742L568 745L547 745L526 739L509 727L496 711L488 691L484 670L484 649L484 630L484 613L482 597L477 581L471 563L465 544L461 523L461 502L467 481L479 464L496 451L516 443L537 439L557 439L576 439L593 439L609 437L626 432L643 426L662 420L683 416L705 417L725 423L742 434L755 451L763 471L767 492L768 512L767 531L767 548L769 565Z M787 578L792 597L797 617L802 639L803 662L799 685L789 706L773 722L752 733L729 739L706 740L685 738L665 736L646 735L629 737L610 741L590 747L568 751L545 752L522 748L501 738L485 722L474 702L469 679L468 656L469 634L471 614L472 596L470 578L466 560L460 540L456 518L455 495L459 472L469 451L485 435L505 424L528 418L551 417L573 419L593 421L611 422L629 420L647 415L667 410L689 406L713 404L736 409L756 419L773 435L784 455L789 478L790 501L788 523L786 542L785 561Z M803 576L804 595L808 616L812 639L814 664L811 689L803 713L789 733L769 747L745 755L720 758L695 756L672 752L651 748L632 747L613 748L592 752L569 756L544 758L519 755L495 747L475 733L461 713L453 689L450 664L452 639L456 616L460 595L461 576L460 557L456 536L452 513L450 488L453 463L461 439L475 419L495 405L519 397L544 394L569 396L592 400L613 404L632 405L651 404L672 400L695 396L720 394L745 397L769 405L789 419L803 439L811 463L814 488L812 513L808 536L804 557Z M820 574L818 594L819 615L821 639L823 664L822 691L816 718L803 741L784 760L760 772L733 776L706 775L680 770L657 764L635 759L615 756L593 757L570 759L545 761L518 760L491 754L468 741L449 722L437 698L432 671L434 644L439 618L445 595L450 574L453 553L452 532L449 509L447 483L448 456L455 430L468 406L487 387L511 376L538 371L565 372L590 377L614 384L635 389L656 391L677 390L700 388L726 386L753 387L779 393L803 406L821 425L833 449L838 476L837 503L832 529L825 552Z M841 571L834 593L831 615L831 639L832 664L831 692L826 721L815 748L797 770L774 787L746 795L717 795L688 790L662 782L638 773L616 767L594 764L571 764L545 764L517 764L489 759L462 748L439 730L423 707L415 679L414 650L419 621L428 595L436 571L443 549L446 527L446 504L445 478L446 450L451 422L462 395L479 372L503 356L531 348L560 347L588 352L615 360L638 369L660 375L682 378L706 379L731 378L759 379L788 384L815 395L838 412L854 436L862 464L863 493L857 521L849 547Z M864 569L854 593L846 615L842 639L840 664L839 693L834 723L825 752L809 779L786 799L759 812L728 816L697 812L668 803L642 791L618 781L595 773L572 769L546 767L518 766L488 762L458 752L432 736L411 714L399 686L395 655L399 624L408 595L419 569L430 545L437 522L441 499L443 473L445 445L449 415L458 385L474 359L497 338L525 326L555 322L586 326L615 335L642 346L665 357L688 364L712 369L737 370L765 372L795 376L825 385L852 401L872 424L885 452L889 482L885 513L876 542Z M891 566L876 592L864 616L855 640L850 665L846 693L841 723L833 755L819 785L798 810L770 827L739 835L706 834L674 825L645 812L619 798L595 786L571 777L546 771L518 768L488 763L457 755L427 740L402 719L384 692L376 660L377 627L386 596L399 566L413 540L426 516L434 493L440 468L444 440L448 410L457 378L471 348L492 323L519 306L551 298L584 299L616 308L645 321L671 335L695 347L718 356L743 361L771 365L802 370L833 378L863 392L888 414L905 441L913 472L912 505L904 537Z M919 564L902 593L885 618L871 642L861 667L854 694L848 723L840 756L826 788L807 817L780 839L749 852L714 855L680 848L648 835L619 818L594 801L570 787L545 777L518 770L489 764L456 756L424 742L395 723L373 696L360 665L357 630L364 596L377 564L394 535L411 510L425 486L435 461L442 434L448 405L456 372L470 340L489 311L516 289L547 276L582 273L616 280L648 293L677 310L702 327L726 341L751 351L778 358L807 364L840 372L872 386L901 405L923 432L936 463L939 498L932 532Z M949 562L930 593L910 621L891 646L876 670L864 695L855 724L845 756L833 789L814 821L789 848L758 867L723 874L686 871L651 859L620 841L592 820L567 801L543 786L518 774L489 765L457 756L424 743L392 725L365 700L346 668L338 633L341 596L354 562L372 530L392 503L411 478L427 454L439 428L448 399L457 367L470 334L488 302L513 275L545 257L580 249L616 252L651 264L683 282L710 303L735 322L759 337L785 349L813 358L845 367L879 380L911 399L938 424L956 455L964 490L961 527Z M978 559L960 594L938 624L914 650L893 674L876 699L863 725L851 756L838 789L820 823L796 854L766 877L730 891L692 893L654 883L620 865L590 843L563 819L539 798L515 781L488 768L458 756L425 743L391 725L360 701L336 670L323 635L321 597L330 559L348 525L371 495L395 468L416 444L433 420L446 393L458 363L471 329L489 296L513 265L543 241L579 228L617 226L654 235L689 253L719 276L745 299L769 320L794 337L821 351L851 363L884 376L918 394L949 417L972 448L986 484L988 522Z M1007 557L991 594L967 628L941 656L914 680L892 704L873 729L858 757L842 789L825 823L802 856L772 884L737 903L698 911L658 906L620 890L587 867L559 840L534 814L511 791L486 772L458 757L426 742L392 724L358 701L330 671L311 636L303 597L308 557L324 519L348 486L375 458L401 433L424 410L442 385L458 357L473 325L490 291L513 258L543 229L578 210L618 203L658 208L695 223L728 247L757 274L781 300L805 323L829 341L858 357L889 372L924 390L957 413L985 442L1004 478L1012 517Z M1033 554L1021 595L998 631L970 662L939 688L911 711L886 734L866 760L848 789L829 822L806 856L777 888L742 912L703 926L661 926L620 914L584 892L553 863L527 833L504 804L481 780L456 760L426 741L393 722L359 700L328 671L303 636L290 596L289 554L301 514L323 477L352 446L382 420L411 397L435 375L456 349L474 320L493 287L516 253L544 221L579 197L619 183L661 182L701 195L738 217L769 246L795 276L818 305L841 329L866 349L895 367L928 386L962 409L994 438L1019 473L1032 513Z M1055 552L1048 595L1029 635L1000 670L967 698L933 721L903 742L877 765L854 791L833 821L810 855L782 888L747 917L707 936L664 943L621 936L581 917L546 888L518 855L495 821L474 791L451 765L425 742L395 721L361 698L328 670L299 635L280 595L273 552L280 509L299 469L328 434L361 406L395 383L425 362L451 339L474 313L495 283L518 249L546 216L581 187L621 168L664 161L707 168L747 187L782 216L810 249L833 283L854 313L877 339L903 362L933 383L967 406L1000 434L1029 469L1048 509Z M1073 550L1072 595L1057 639L1031 677L996 708L959 733L923 754L891 773L863 795L838 822L813 853L785 886L751 918L711 942L667 955L622 955L578 940L540 913L509 879L484 841L463 805L443 773L421 746L395 721L364 696L330 667L299 634L275 594L262 550L262 504L277 461L304 422L338 391L375 366L411 346L443 326L471 304L496 277L521 246L549 213L583 182L623 157L667 144L713 145L756 159L794 186L826 221L850 258L871 294L891 326L913 354L940 378L971 403L1004 432L1035 466L1060 505Z M1086 547L1092 595L1083 641L1060 684L1026 719L987 746L946 767L908 785L875 804L845 826L818 853L788 884L755 916L715 944L670 963L623 969L576 960L534 937L499 903L472 864L450 823L432 785L414 752L392 722L365 694L334 665L302 631L274 592L255 547L249 500L258 453L281 411L314 376L354 348L395 327L432 309L466 291L495 269L523 242L553 210L586 178L626 151L670 132L718 126L765 135L807 158L842 191L869 231L890 271L908 309L927 343L949 372L976 400L1007 429L1039 463L1067 503Z M1094 545L1107 594L1104 643L1087 689L1056 729L1016 760L972 783L929 800L889 816L855 833L823 855L792 882L758 913L718 942L674 966L625 978L575 976L529 958L489 927L458 887L435 843L418 800L403 761L386 726L363 694L336 663L306 629L276 590L253 545L241 496L243 446L260 400L291 361L331 330L375 307L418 289L458 274L493 257L524 235L556 207L590 177L629 147L674 124L722 112L772 114L818 132L858 162L889 202L912 246L929 289L944 329L962 364L984 395L1011 427L1042 461L1071 500Z M1099 542L1116 592L1121 644L1110 694L1083 738L1045 774L1000 800L952 818L907 831L867 844L830 861L796 883L761 910L721 939L677 965L627 982L575 986L525 975L481 949L445 911L419 865L401 818L388 773L375 732L358 696L336 662L309 626L280 587L254 542L237 493L233 441L244 391L270 347L308 311L354 285L401 267L446 253L487 240L523 224L558 202L593 175L632 146L677 120L726 103L778 98L828 110L873 136L908 174L934 219L952 267L966 312L979 353L995 389L1017 423L1044 459L1073 498Z M1101 540L1122 590L1132 643L1128 697L1107 746L1073 787L1028 817L978 838L928 851L881 860L840 871L801 887L764 909L724 935L680 961L630 982L577 992L523 988L474 967L433 933L403 888L382 838L369 788L360 741L349 700L333 661L311 624L285 584L259 540L238 490L228 437L232 383L253 334L287 293L332 263L382 242L432 229L479 220L520 209L559 193L596 171L636 145L680 119L730 98L783 88L837 92L886 113L927 147L957 192L978 242L991 292L1000 339L1011 380L1027 419L1049 456L1075 496Z M1102 538L1124 587L1139 642L1141 698L1127 751L1097 798L1055 834L1004 858L950 873L899 880L851 887L809 896L768 911L728 932L683 956L634 978L579 993L523 995L470 981L423 952L387 909L363 858L348 805L340 753L334 706L325 663L310 623L289 582L265 538L242 488L228 434L226 378L240 324L269 277L312 241L363 217L416 203L468 195L515 189L558 179L598 164L639 143L683 119L733 97L787 82L843 80L897 94L943 123L979 166L1004 217L1018 271L1026 322L1032 370L1041 412L1057 452L1078 493Z M1103 535L1124 585L1141 639L1149 697L1141 754L1118 806L1079 849L1030 878L974 896L918 904L865 907L818 910L774 918L731 932L686 952L637 973L583 990L525 997L467 990L415 967L373 928L343 878L326 823L318 767L315 714L312 666L304 623L290 580L270 535L249 486L232 431L224 374L231 316L255 264L293 222L343 192L399 174L455 167L507 164L555 160L599 153L642 138L686 119L736 97L790 80L848 73L905 80L958 104L1000 142L1030 192L1047 247L1055 304L1058 356L1061 404L1069 448L1083 490Z M1107 533L1124 582L1141 636L1152 695L1151 755L1134 812L1101 861L1054 897L998 920L939 930L881 931L828 930L780 930L735 937L690 950L641 967L587 984L528 995L468 994L411 977L362 944L325 897L303 841L293 782L291 725L293 672L292 624L286 578L273 533L255 484L238 430L227 371L229 311L246 254L279 205L325 169L381 146L440 136L498 134L551 136L599 135L644 129L690 116L739 98L793 81L851 70L912 72L969 89L1017 122L1054 169L1076 224L1086 283L1088 341L1086 394L1087 442L1093 487Z M1114 530L1126 579L1140 633L1152 691L1155 753L1144 814L1117 869L1075 913L1021 942L960 956L899 959L841 954L788 948L740 947L693 952L644 963L591 978L532 990L470 993L409 982L354 955L311 913L281 858L267 798L264 737L269 679L275 626L276 577L271 530L260 482L245 428L234 370L231 308L241 247L268 192L311 148L365 119L425 105L487 102L545 107L597 112L646 114L693 109L742 97L795 83L854 71L915 68L976 79L1031 106L1075 148L1104 202L1119 263L1121 324L1117 382L1111 435L1109 483Z M1128 528L1131 577L1140 629L1151 687L1156 749L1150 813L1129 873L1092 924L1041 961L981 982L917 988L855 983L797 972L745 963L696 960L647 963L595 972L537 983L475 988L411 982L351 961L300 924L263 873L242 813L236 749L241 687L252 629L261 577L264 528L261 479L252 427L241 369L236 307L242 243L263 183L300 132L351 95L411 74L475 68L537 73L595 84L647 93L696 96L745 93L797 84L855 73L917 68L981 74L1041 95L1092 132L1129 183L1150 243L1156 307L1151 369L1140 427L1131 479Z M1147 526L1142 575L1143 627L1149 683L1154 745L1152 810L1136 874L1105 932L1059 977L1001 1005L936 1017L870 1014L808 1001L751 986L699 973L649 968L598 970L542 976L480 981L415 978L351 963L293 932L248 885L220 827L208 762L211 696L224 634L239 577L251 526L257 476L255 424L249 368L244 306L247 241L262 177L293 120L340 75L398 46L463 35L528 38L591 50L647 66L699 78L749 83L801 81L857 75L918 71L983 73L1048 89L1105 120L1150 166L1179 224L1190 289L1187 355L1175 417L1159 474Z M1173 523L1158 575L1151 626L1150 680L1152 740L1150 805L1139 871L1113 934L1072 987L1017 1024L953 1044L885 1045L819 1033L758 1014L702 994L651 979L600 972L546 971L486 973L421 971L354 960L291 934L239 893L201 838L182 774L181 706L193 640L212 578L232 523L247 472L254 421L255 366L253 307L254 242L266 175L291 112L332 59L387 22L452 3L520 1L586 13L647 33L702 53L754 67L805 75L859 75L919 74L984 75L1051 87L1113 112L1166 153L1204 208L1223 273L1224 341L1212 407L1193 468Z M1205 521L1182 574L1165 626L1155 678L1151 735L1148 799L1138 866L1117 933L1082 992L1031 1038L968 1066L900 1075L830 1066L765 1046L706 1020L652 997L601 980L548 970L491 967L428 963L360 954L294 933L234 897L188 846L160 784L151 715L160 645L180 580L206 521L230 467L247 416L256 363L260 306L263 243L273 176L294 109L330 49L380 3L443 -25L512 -34L581 -25L646 -4L706 21L759 45L810 62L863 71L920 75L983 79L1051 88L1117 109L1177 145L1223 196L1251 258L1260 327L1251 396L1231 462Z%22 fill=%22none%22 stroke=%22%23131124%22 stroke-opacity=%220.28%22 stroke-width=%222%22/%3E%3C/svg%3E") left -180px center/640px no-repeat;color:#131124}
-.stack .sslot:nth-child(3) .scard{background:#DAFF55 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22%3E%3Cpath d=%22M652 600L651 606L648 611L645 616L640 619L636 622L632 625L628 628L625 632L622 636L619 640L616 645L611 648L606 651L600 652L594 651L589 648L584 645L581 640L578 636L575 632L572 628L568 625L564 622L560 619L555 616L552 611L549 606L548 600L549 594L552 589L555 584L560 581L564 578L568 575L572 572L575 568L578 564L581 560L584 555L589 552L594 549L600 548L606 549L611 552L616 555L619 560L622 564L625 568L628 572L632 575L636 578L640 581L645 584L648 589L651 594Z M672 598L672 605L669 613L665 619L659 624L652 629L646 632L641 635L636 639L632 644L628 649L623 655L617 660L611 664L603 666L595 666L588 664L582 659L576 653L572 647L569 641L565 635L562 631L557 627L552 622L546 618L541 612L537 605L535 598L535 590L537 583L542 576L548 571L554 567L560 563L565 560L570 556L574 552L578 546L583 541L589 535L596 531L603 529L611 529L618 532L625 536L630 542L634 548L638 554L641 560L645 564L649 569L654 573L660 578L665 583L670 590Z M690 595L692 605L690 614L685 623L678 630L670 635L662 640L654 643L648 647L642 651L636 657L630 663L623 670L615 675L606 679L597 680L587 679L579 674L572 667L566 659L562 651L558 643L555 637L550 631L545 625L538 619L532 612L526 604L522 595L521 586L523 576L528 568L534 561L542 555L551 551L558 547L565 543L571 539L577 533L583 527L589 521L597 515L606 511L616 510L625 512L634 516L641 523L647 531L651 539L654 547L658 554L663 560L668 565L674 571L681 578L687 586Z M708 593L710 604L710 616L706 626L699 636L689 643L679 648L669 652L660 656L652 660L644 665L637 671L629 678L620 685L610 691L598 694L587 693L576 689L567 682L560 673L554 662L550 652L547 643L543 635L537 628L531 620L524 612L517 603L512 593L509 581L509 570L513 559L521 550L530 543L540 537L550 533L559 530L567 526L575 521L582 514L590 507L599 500L610 495L621 492L632 493L643 497L652 504L660 513L665 523L669 533L673 543L677 551L682 558L688 565L695 573L702 582Z M723 590L728 603L729 617L726 630L719 642L709 651L697 658L685 662L673 666L662 669L653 674L644 679L635 686L624 694L613 701L600 705L586 706L573 703L562 697L552 687L546 675L541 662L537 651L534 640L530 630L524 622L517 612L509 602L503 590L498 577L497 564L500 551L507 539L517 530L528 523L541 518L553 515L563 512L573 507L582 502L591 494L601 487L613 480L626 476L639 474L652 477L664 484L673 494L680 506L685 518L688 530L692 541L696 550L702 559L709 569L716 579Z M737 588L743 602L746 618L745 633L739 647L729 659L716 668L702 674L687 677L674 680L662 683L651 688L640 694L629 701L616 709L602 715L586 718L571 717L557 711L545 701L536 688L530 674L527 659L524 646L521 634L516 623L510 612L503 601L495 588L489 574L486 558L487 543L493 529L503 517L516 508L530 502L545 499L558 496L570 493L581 488L592 482L603 475L616 467L630 461L646 458L661 459L675 465L687 475L696 488L702 502L705 517L708 530L711 542L716 553L722 564L729 575Z M750 586L757 601L761 618L762 636L758 652L748 667L735 678L719 686L703 690L686 693L672 694L658 697L646 702L633 709L619 716L604 723L587 728L569 728L553 724L538 715L527 701L519 686L515 669L512 653L510 638L507 625L503 612L496 599L489 586L482 570L477 553L477 536L481 519L490 504L503 493L519 486L536 481L552 479L567 477L580 474L593 469L605 463L619 455L635 448L652 444L669 443L686 447L700 456L712 470L719 486L724 502L726 518L728 533L731 546L736 559L742 572Z M762 583L769 600L775 618L777 637L775 657L767 674L754 688L737 698L719 704L700 707L682 708L666 709L652 711L637 716L622 723L606 730L588 736L568 738L549 736L532 728L517 715L507 698L502 680L499 661L498 643L497 627L494 612L490 598L483 583L476 567L470 548L468 529L470 510L478 492L491 478L507 468L526 462L545 460L562 459L578 458L593 455L607 450L622 444L639 437L657 431L677 428L696 431L713 439L727 452L737 468L743 487L746 506L747 523L748 539L750 554L755 568Z M774 581L780 598L786 618L790 638L790 660L784 680L772 698L755 711L735 719L714 722L694 723L675 722L658 722L642 725L626 729L608 736L589 742L568 745L547 745L526 739L509 727L496 711L488 691L484 670L484 649L484 630L484 613L482 597L477 581L471 563L465 544L461 523L461 502L467 481L479 464L496 451L516 443L537 439L557 439L576 439L593 439L609 437L626 432L643 426L662 420L683 416L705 417L725 423L742 434L755 451L763 471L767 492L768 512L767 531L767 548L769 565Z M787 578L792 597L797 617L802 639L803 662L799 685L789 706L773 722L752 733L729 739L706 740L685 738L665 736L646 735L629 737L610 741L590 747L568 751L545 752L522 748L501 738L485 722L474 702L469 679L468 656L469 634L471 614L472 596L470 578L466 560L460 540L456 518L455 495L459 472L469 451L485 435L505 424L528 418L551 417L573 419L593 421L611 422L629 420L647 415L667 410L689 406L713 404L736 409L756 419L773 435L784 455L789 478L790 501L788 523L786 542L785 561Z M803 576L804 595L808 616L812 639L814 664L811 689L803 713L789 733L769 747L745 755L720 758L695 756L672 752L651 748L632 747L613 748L592 752L569 756L544 758L519 755L495 747L475 733L461 713L453 689L450 664L452 639L456 616L460 595L461 576L460 557L456 536L452 513L450 488L453 463L461 439L475 419L495 405L519 397L544 394L569 396L592 400L613 404L632 405L651 404L672 400L695 396L720 394L745 397L769 405L789 419L803 439L811 463L814 488L812 513L808 536L804 557Z M820 574L818 594L819 615L821 639L823 664L822 691L816 718L803 741L784 760L760 772L733 776L706 775L680 770L657 764L635 759L615 756L593 757L570 759L545 761L518 760L491 754L468 741L449 722L437 698L432 671L434 644L439 618L445 595L450 574L453 553L452 532L449 509L447 483L448 456L455 430L468 406L487 387L511 376L538 371L565 372L590 377L614 384L635 389L656 391L677 390L700 388L726 386L753 387L779 393L803 406L821 425L833 449L838 476L837 503L832 529L825 552Z M841 571L834 593L831 615L831 639L832 664L831 692L826 721L815 748L797 770L774 787L746 795L717 795L688 790L662 782L638 773L616 767L594 764L571 764L545 764L517 764L489 759L462 748L439 730L423 707L415 679L414 650L419 621L428 595L436 571L443 549L446 527L446 504L445 478L446 450L451 422L462 395L479 372L503 356L531 348L560 347L588 352L615 360L638 369L660 375L682 378L706 379L731 378L759 379L788 384L815 395L838 412L854 436L862 464L863 493L857 521L849 547Z M864 569L854 593L846 615L842 639L840 664L839 693L834 723L825 752L809 779L786 799L759 812L728 816L697 812L668 803L642 791L618 781L595 773L572 769L546 767L518 766L488 762L458 752L432 736L411 714L399 686L395 655L399 624L408 595L419 569L430 545L437 522L441 499L443 473L445 445L449 415L458 385L474 359L497 338L525 326L555 322L586 326L615 335L642 346L665 357L688 364L712 369L737 370L765 372L795 376L825 385L852 401L872 424L885 452L889 482L885 513L876 542Z M891 566L876 592L864 616L855 640L850 665L846 693L841 723L833 755L819 785L798 810L770 827L739 835L706 834L674 825L645 812L619 798L595 786L571 777L546 771L518 768L488 763L457 755L427 740L402 719L384 692L376 660L377 627L386 596L399 566L413 540L426 516L434 493L440 468L444 440L448 410L457 378L471 348L492 323L519 306L551 298L584 299L616 308L645 321L671 335L695 347L718 356L743 361L771 365L802 370L833 378L863 392L888 414L905 441L913 472L912 505L904 537Z M919 564L902 593L885 618L871 642L861 667L854 694L848 723L840 756L826 788L807 817L780 839L749 852L714 855L680 848L648 835L619 818L594 801L570 787L545 777L518 770L489 764L456 756L424 742L395 723L373 696L360 665L357 630L364 596L377 564L394 535L411 510L425 486L435 461L442 434L448 405L456 372L470 340L489 311L516 289L547 276L582 273L616 280L648 293L677 310L702 327L726 341L751 351L778 358L807 364L840 372L872 386L901 405L923 432L936 463L939 498L932 532Z M949 562L930 593L910 621L891 646L876 670L864 695L855 724L845 756L833 789L814 821L789 848L758 867L723 874L686 871L651 859L620 841L592 820L567 801L543 786L518 774L489 765L457 756L424 743L392 725L365 700L346 668L338 633L341 596L354 562L372 530L392 503L411 478L427 454L439 428L448 399L457 367L470 334L488 302L513 275L545 257L580 249L616 252L651 264L683 282L710 303L735 322L759 337L785 349L813 358L845 367L879 380L911 399L938 424L956 455L964 490L961 527Z M978 559L960 594L938 624L914 650L893 674L876 699L863 725L851 756L838 789L820 823L796 854L766 877L730 891L692 893L654 883L620 865L590 843L563 819L539 798L515 781L488 768L458 756L425 743L391 725L360 701L336 670L323 635L321 597L330 559L348 525L371 495L395 468L416 444L433 420L446 393L458 363L471 329L489 296L513 265L543 241L579 228L617 226L654 235L689 253L719 276L745 299L769 320L794 337L821 351L851 363L884 376L918 394L949 417L972 448L986 484L988 522Z M1007 557L991 594L967 628L941 656L914 680L892 704L873 729L858 757L842 789L825 823L802 856L772 884L737 903L698 911L658 906L620 890L587 867L559 840L534 814L511 791L486 772L458 757L426 742L392 724L358 701L330 671L311 636L303 597L308 557L324 519L348 486L375 458L401 433L424 410L442 385L458 357L473 325L490 291L513 258L543 229L578 210L618 203L658 208L695 223L728 247L757 274L781 300L805 323L829 341L858 357L889 372L924 390L957 413L985 442L1004 478L1012 517Z M1033 554L1021 595L998 631L970 662L939 688L911 711L886 734L866 760L848 789L829 822L806 856L777 888L742 912L703 926L661 926L620 914L584 892L553 863L527 833L504 804L481 780L456 760L426 741L393 722L359 700L328 671L303 636L290 596L289 554L301 514L323 477L352 446L382 420L411 397L435 375L456 349L474 320L493 287L516 253L544 221L579 197L619 183L661 182L701 195L738 217L769 246L795 276L818 305L841 329L866 349L895 367L928 386L962 409L994 438L1019 473L1032 513Z M1055 552L1048 595L1029 635L1000 670L967 698L933 721L903 742L877 765L854 791L833 821L810 855L782 888L747 917L707 936L664 943L621 936L581 917L546 888L518 855L495 821L474 791L451 765L425 742L395 721L361 698L328 670L299 635L280 595L273 552L280 509L299 469L328 434L361 406L395 383L425 362L451 339L474 313L495 283L518 249L546 216L581 187L621 168L664 161L707 168L747 187L782 216L810 249L833 283L854 313L877 339L903 362L933 383L967 406L1000 434L1029 469L1048 509Z M1073 550L1072 595L1057 639L1031 677L996 708L959 733L923 754L891 773L863 795L838 822L813 853L785 886L751 918L711 942L667 955L622 955L578 940L540 913L509 879L484 841L463 805L443 773L421 746L395 721L364 696L330 667L299 634L275 594L262 550L262 504L277 461L304 422L338 391L375 366L411 346L443 326L471 304L496 277L521 246L549 213L583 182L623 157L667 144L713 145L756 159L794 186L826 221L850 258L871 294L891 326L913 354L940 378L971 403L1004 432L1035 466L1060 505Z M1086 547L1092 595L1083 641L1060 684L1026 719L987 746L946 767L908 785L875 804L845 826L818 853L788 884L755 916L715 944L670 963L623 969L576 960L534 937L499 903L472 864L450 823L432 785L414 752L392 722L365 694L334 665L302 631L274 592L255 547L249 500L258 453L281 411L314 376L354 348L395 327L432 309L466 291L495 269L523 242L553 210L586 178L626 151L670 132L718 126L765 135L807 158L842 191L869 231L890 271L908 309L927 343L949 372L976 400L1007 429L1039 463L1067 503Z M1094 545L1107 594L1104 643L1087 689L1056 729L1016 760L972 783L929 800L889 816L855 833L823 855L792 882L758 913L718 942L674 966L625 978L575 976L529 958L489 927L458 887L435 843L418 800L403 761L386 726L363 694L336 663L306 629L276 590L253 545L241 496L243 446L260 400L291 361L331 330L375 307L418 289L458 274L493 257L524 235L556 207L590 177L629 147L674 124L722 112L772 114L818 132L858 162L889 202L912 246L929 289L944 329L962 364L984 395L1011 427L1042 461L1071 500Z M1099 542L1116 592L1121 644L1110 694L1083 738L1045 774L1000 800L952 818L907 831L867 844L830 861L796 883L761 910L721 939L677 965L627 982L575 986L525 975L481 949L445 911L419 865L401 818L388 773L375 732L358 696L336 662L309 626L280 587L254 542L237 493L233 441L244 391L270 347L308 311L354 285L401 267L446 253L487 240L523 224L558 202L593 175L632 146L677 120L726 103L778 98L828 110L873 136L908 174L934 219L952 267L966 312L979 353L995 389L1017 423L1044 459L1073 498Z M1101 540L1122 590L1132 643L1128 697L1107 746L1073 787L1028 817L978 838L928 851L881 860L840 871L801 887L764 909L724 935L680 961L630 982L577 992L523 988L474 967L433 933L403 888L382 838L369 788L360 741L349 700L333 661L311 624L285 584L259 540L238 490L228 437L232 383L253 334L287 293L332 263L382 242L432 229L479 220L520 209L559 193L596 171L636 145L680 119L730 98L783 88L837 92L886 113L927 147L957 192L978 242L991 292L1000 339L1011 380L1027 419L1049 456L1075 496Z M1102 538L1124 587L1139 642L1141 698L1127 751L1097 798L1055 834L1004 858L950 873L899 880L851 887L809 896L768 911L728 932L683 956L634 978L579 993L523 995L470 981L423 952L387 909L363 858L348 805L340 753L334 706L325 663L310 623L289 582L265 538L242 488L228 434L226 378L240 324L269 277L312 241L363 217L416 203L468 195L515 189L558 179L598 164L639 143L683 119L733 97L787 82L843 80L897 94L943 123L979 166L1004 217L1018 271L1026 322L1032 370L1041 412L1057 452L1078 493Z M1103 535L1124 585L1141 639L1149 697L1141 754L1118 806L1079 849L1030 878L974 896L918 904L865 907L818 910L774 918L731 932L686 952L637 973L583 990L525 997L467 990L415 967L373 928L343 878L326 823L318 767L315 714L312 666L304 623L290 580L270 535L249 486L232 431L224 374L231 316L255 264L293 222L343 192L399 174L455 167L507 164L555 160L599 153L642 138L686 119L736 97L790 80L848 73L905 80L958 104L1000 142L1030 192L1047 247L1055 304L1058 356L1061 404L1069 448L1083 490Z M1107 533L1124 582L1141 636L1152 695L1151 755L1134 812L1101 861L1054 897L998 920L939 930L881 931L828 930L780 930L735 937L690 950L641 967L587 984L528 995L468 994L411 977L362 944L325 897L303 841L293 782L291 725L293 672L292 624L286 578L273 533L255 484L238 430L227 371L229 311L246 254L279 205L325 169L381 146L440 136L498 134L551 136L599 135L644 129L690 116L739 98L793 81L851 70L912 72L969 89L1017 122L1054 169L1076 224L1086 283L1088 341L1086 394L1087 442L1093 487Z M1114 530L1126 579L1140 633L1152 691L1155 753L1144 814L1117 869L1075 913L1021 942L960 956L899 959L841 954L788 948L740 947L693 952L644 963L591 978L532 990L470 993L409 982L354 955L311 913L281 858L267 798L264 737L269 679L275 626L276 577L271 530L260 482L245 428L234 370L231 308L241 247L268 192L311 148L365 119L425 105L487 102L545 107L597 112L646 114L693 109L742 97L795 83L854 71L915 68L976 79L1031 106L1075 148L1104 202L1119 263L1121 324L1117 382L1111 435L1109 483Z M1128 528L1131 577L1140 629L1151 687L1156 749L1150 813L1129 873L1092 924L1041 961L981 982L917 988L855 983L797 972L745 963L696 960L647 963L595 972L537 983L475 988L411 982L351 961L300 924L263 873L242 813L236 749L241 687L252 629L261 577L264 528L261 479L252 427L241 369L236 307L242 243L263 183L300 132L351 95L411 74L475 68L537 73L595 84L647 93L696 96L745 93L797 84L855 73L917 68L981 74L1041 95L1092 132L1129 183L1150 243L1156 307L1151 369L1140 427L1131 479Z M1147 526L1142 575L1143 627L1149 683L1154 745L1152 810L1136 874L1105 932L1059 977L1001 1005L936 1017L870 1014L808 1001L751 986L699 973L649 968L598 970L542 976L480 981L415 978L351 963L293 932L248 885L220 827L208 762L211 696L224 634L239 577L251 526L257 476L255 424L249 368L244 306L247 241L262 177L293 120L340 75L398 46L463 35L528 38L591 50L647 66L699 78L749 83L801 81L857 75L918 71L983 73L1048 89L1105 120L1150 166L1179 224L1190 289L1187 355L1175 417L1159 474Z M1173 523L1158 575L1151 626L1150 680L1152 740L1150 805L1139 871L1113 934L1072 987L1017 1024L953 1044L885 1045L819 1033L758 1014L702 994L651 979L600 972L546 971L486 973L421 971L354 960L291 934L239 893L201 838L182 774L181 706L193 640L212 578L232 523L247 472L254 421L255 366L253 307L254 242L266 175L291 112L332 59L387 22L452 3L520 1L586 13L647 33L702 53L754 67L805 75L859 75L919 74L984 75L1051 87L1113 112L1166 153L1204 208L1223 273L1224 341L1212 407L1193 468Z M1205 521L1182 574L1165 626L1155 678L1151 735L1148 799L1138 866L1117 933L1082 992L1031 1038L968 1066L900 1075L830 1066L765 1046L706 1020L652 997L601 980L548 970L491 967L428 963L360 954L294 933L234 897L188 846L160 784L151 715L160 645L180 580L206 521L230 467L247 416L256 363L260 306L263 243L273 176L294 109L330 49L380 3L443 -25L512 -34L581 -25L646 -4L706 21L759 45L810 62L863 71L920 75L983 79L1051 88L1117 109L1177 145L1223 196L1251 258L1260 327L1251 396L1231 462Z%22 fill=%22none%22 stroke=%22%23131124%22 stroke-opacity=%220.22%22 stroke-width=%222%22/%3E%3C/svg%3E") left -180px center/640px no-repeat;color:#131124}
+.stack .sslot:nth-child(2) .scard,.stack .sslot:nth-child(3) .scard{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22%3E%3Cpath d=%22M652 600L651 606L648 611L645 616L640 619L636 622L632 625L628 628L625 632L622 636L619 640L616 645L611 648L606 651L600 652L594 651L589 648L584 645L581 640L578 636L575 632L572 628L568 625L564 622L560 619L555 616L552 611L549 606L548 600L549 594L552 589L555 584L560 581L564 578L568 575L572 572L575 568L578 564L581 560L584 555L589 552L594 549L600 548L606 549L611 552L616 555L619 560L622 564L625 568L628 572L632 575L636 578L640 581L645 584L648 589L651 594Z M672 598L672 605L669 613L665 619L659 624L652 629L646 632L641 635L636 639L632 644L628 649L623 655L617 660L611 664L603 666L595 666L588 664L582 659L576 653L572 647L569 641L565 635L562 631L557 627L552 622L546 618L541 612L537 605L535 598L535 590L537 583L542 576L548 571L554 567L560 563L565 560L570 556L574 552L578 546L583 541L589 535L596 531L603 529L611 529L618 532L625 536L630 542L634 548L638 554L641 560L645 564L649 569L654 573L660 578L665 583L670 590Z M690 595L692 605L690 614L685 623L678 630L670 635L662 640L654 643L648 647L642 651L636 657L630 663L623 670L615 675L606 679L597 680L587 679L579 674L572 667L566 659L562 651L558 643L555 637L550 631L545 625L538 619L532 612L526 604L522 595L521 586L523 576L528 568L534 561L542 555L551 551L558 547L565 543L571 539L577 533L583 527L589 521L597 515L606 511L616 510L625 512L634 516L641 523L647 531L651 539L654 547L658 554L663 560L668 565L674 571L681 578L687 586Z M708 593L710 604L710 616L706 626L699 636L689 643L679 648L669 652L660 656L652 660L644 665L637 671L629 678L620 685L610 691L598 694L587 693L576 689L567 682L560 673L554 662L550 652L547 643L543 635L537 628L531 620L524 612L517 603L512 593L509 581L509 570L513 559L521 550L530 543L540 537L550 533L559 530L567 526L575 521L582 514L590 507L599 500L610 495L621 492L632 493L643 497L652 504L660 513L665 523L669 533L673 543L677 551L682 558L688 565L695 573L702 582Z M723 590L728 603L729 617L726 630L719 642L709 651L697 658L685 662L673 666L662 669L653 674L644 679L635 686L624 694L613 701L600 705L586 706L573 703L562 697L552 687L546 675L541 662L537 651L534 640L530 630L524 622L517 612L509 602L503 590L498 577L497 564L500 551L507 539L517 530L528 523L541 518L553 515L563 512L573 507L582 502L591 494L601 487L613 480L626 476L639 474L652 477L664 484L673 494L680 506L685 518L688 530L692 541L696 550L702 559L709 569L716 579Z M737 588L743 602L746 618L745 633L739 647L729 659L716 668L702 674L687 677L674 680L662 683L651 688L640 694L629 701L616 709L602 715L586 718L571 717L557 711L545 701L536 688L530 674L527 659L524 646L521 634L516 623L510 612L503 601L495 588L489 574L486 558L487 543L493 529L503 517L516 508L530 502L545 499L558 496L570 493L581 488L592 482L603 475L616 467L630 461L646 458L661 459L675 465L687 475L696 488L702 502L705 517L708 530L711 542L716 553L722 564L729 575Z M750 586L757 601L761 618L762 636L758 652L748 667L735 678L719 686L703 690L686 693L672 694L658 697L646 702L633 709L619 716L604 723L587 728L569 728L553 724L538 715L527 701L519 686L515 669L512 653L510 638L507 625L503 612L496 599L489 586L482 570L477 553L477 536L481 519L490 504L503 493L519 486L536 481L552 479L567 477L580 474L593 469L605 463L619 455L635 448L652 444L669 443L686 447L700 456L712 470L719 486L724 502L726 518L728 533L731 546L736 559L742 572Z M762 583L769 600L775 618L777 637L775 657L767 674L754 688L737 698L719 704L700 707L682 708L666 709L652 711L637 716L622 723L606 730L588 736L568 738L549 736L532 728L517 715L507 698L502 680L499 661L498 643L497 627L494 612L490 598L483 583L476 567L470 548L468 529L470 510L478 492L491 478L507 468L526 462L545 460L562 459L578 458L593 455L607 450L622 444L639 437L657 431L677 428L696 431L713 439L727 452L737 468L743 487L746 506L747 523L748 539L750 554L755 568Z M774 581L780 598L786 618L790 638L790 660L784 680L772 698L755 711L735 719L714 722L694 723L675 722L658 722L642 725L626 729L608 736L589 742L568 745L547 745L526 739L509 727L496 711L488 691L484 670L484 649L484 630L484 613L482 597L477 581L471 563L465 544L461 523L461 502L467 481L479 464L496 451L516 443L537 439L557 439L576 439L593 439L609 437L626 432L643 426L662 420L683 416L705 417L725 423L742 434L755 451L763 471L767 492L768 512L767 531L767 548L769 565Z M787 578L792 597L797 617L802 639L803 662L799 685L789 706L773 722L752 733L729 739L706 740L685 738L665 736L646 735L629 737L610 741L590 747L568 751L545 752L522 748L501 738L485 722L474 702L469 679L468 656L469 634L471 614L472 596L470 578L466 560L460 540L456 518L455 495L459 472L469 451L485 435L505 424L528 418L551 417L573 419L593 421L611 422L629 420L647 415L667 410L689 406L713 404L736 409L756 419L773 435L784 455L789 478L790 501L788 523L786 542L785 561Z M803 576L804 595L808 616L812 639L814 664L811 689L803 713L789 733L769 747L745 755L720 758L695 756L672 752L651 748L632 747L613 748L592 752L569 756L544 758L519 755L495 747L475 733L461 713L453 689L450 664L452 639L456 616L460 595L461 576L460 557L456 536L452 513L450 488L453 463L461 439L475 419L495 405L519 397L544 394L569 396L592 400L613 404L632 405L651 404L672 400L695 396L720 394L745 397L769 405L789 419L803 439L811 463L814 488L812 513L808 536L804 557Z M820 574L818 594L819 615L821 639L823 664L822 691L816 718L803 741L784 760L760 772L733 776L706 775L680 770L657 764L635 759L615 756L593 757L570 759L545 761L518 760L491 754L468 741L449 722L437 698L432 671L434 644L439 618L445 595L450 574L453 553L452 532L449 509L447 483L448 456L455 430L468 406L487 387L511 376L538 371L565 372L590 377L614 384L635 389L656 391L677 390L700 388L726 386L753 387L779 393L803 406L821 425L833 449L838 476L837 503L832 529L825 552Z M841 571L834 593L831 615L831 639L832 664L831 692L826 721L815 748L797 770L774 787L746 795L717 795L688 790L662 782L638 773L616 767L594 764L571 764L545 764L517 764L489 759L462 748L439 730L423 707L415 679L414 650L419 621L428 595L436 571L443 549L446 527L446 504L445 478L446 450L451 422L462 395L479 372L503 356L531 348L560 347L588 352L615 360L638 369L660 375L682 378L706 379L731 378L759 379L788 384L815 395L838 412L854 436L862 464L863 493L857 521L849 547Z M864 569L854 593L846 615L842 639L840 664L839 693L834 723L825 752L809 779L786 799L759 812L728 816L697 812L668 803L642 791L618 781L595 773L572 769L546 767L518 766L488 762L458 752L432 736L411 714L399 686L395 655L399 624L408 595L419 569L430 545L437 522L441 499L443 473L445 445L449 415L458 385L474 359L497 338L525 326L555 322L586 326L615 335L642 346L665 357L688 364L712 369L737 370L765 372L795 376L825 385L852 401L872 424L885 452L889 482L885 513L876 542Z M891 566L876 592L864 616L855 640L850 665L846 693L841 723L833 755L819 785L798 810L770 827L739 835L706 834L674 825L645 812L619 798L595 786L571 777L546 771L518 768L488 763L457 755L427 740L402 719L384 692L376 660L377 627L386 596L399 566L413 540L426 516L434 493L440 468L444 440L448 410L457 378L471 348L492 323L519 306L551 298L584 299L616 308L645 321L671 335L695 347L718 356L743 361L771 365L802 370L833 378L863 392L888 414L905 441L913 472L912 505L904 537Z M919 564L902 593L885 618L871 642L861 667L854 694L848 723L840 756L826 788L807 817L780 839L749 852L714 855L680 848L648 835L619 818L594 801L570 787L545 777L518 770L489 764L456 756L424 742L395 723L373 696L360 665L357 630L364 596L377 564L394 535L411 510L425 486L435 461L442 434L448 405L456 372L470 340L489 311L516 289L547 276L582 273L616 280L648 293L677 310L702 327L726 341L751 351L778 358L807 364L840 372L872 386L901 405L923 432L936 463L939 498L932 532Z M949 562L930 593L910 621L891 646L876 670L864 695L855 724L845 756L833 789L814 821L789 848L758 867L723 874L686 871L651 859L620 841L592 820L567 801L543 786L518 774L489 765L457 756L424 743L392 725L365 700L346 668L338 633L341 596L354 562L372 530L392 503L411 478L427 454L439 428L448 399L457 367L470 334L488 302L513 275L545 257L580 249L616 252L651 264L683 282L710 303L735 322L759 337L785 349L813 358L845 367L879 380L911 399L938 424L956 455L964 490L961 527Z M978 559L960 594L938 624L914 650L893 674L876 699L863 725L851 756L838 789L820 823L796 854L766 877L730 891L692 893L654 883L620 865L590 843L563 819L539 798L515 781L488 768L458 756L425 743L391 725L360 701L336 670L323 635L321 597L330 559L348 525L371 495L395 468L416 444L433 420L446 393L458 363L471 329L489 296L513 265L543 241L579 228L617 226L654 235L689 253L719 276L745 299L769 320L794 337L821 351L851 363L884 376L918 394L949 417L972 448L986 484L988 522Z M1007 557L991 594L967 628L941 656L914 680L892 704L873 729L858 757L842 789L825 823L802 856L772 884L737 903L698 911L658 906L620 890L587 867L559 840L534 814L511 791L486 772L458 757L426 742L392 724L358 701L330 671L311 636L303 597L308 557L324 519L348 486L375 458L401 433L424 410L442 385L458 357L473 325L490 291L513 258L543 229L578 210L618 203L658 208L695 223L728 247L757 274L781 300L805 323L829 341L858 357L889 372L924 390L957 413L985 442L1004 478L1012 517Z M1033 554L1021 595L998 631L970 662L939 688L911 711L886 734L866 760L848 789L829 822L806 856L777 888L742 912L703 926L661 926L620 914L584 892L553 863L527 833L504 804L481 780L456 760L426 741L393 722L359 700L328 671L303 636L290 596L289 554L301 514L323 477L352 446L382 420L411 397L435 375L456 349L474 320L493 287L516 253L544 221L579 197L619 183L661 182L701 195L738 217L769 246L795 276L818 305L841 329L866 349L895 367L928 386L962 409L994 438L1019 473L1032 513Z M1055 552L1048 595L1029 635L1000 670L967 698L933 721L903 742L877 765L854 791L833 821L810 855L782 888L747 917L707 936L664 943L621 936L581 917L546 888L518 855L495 821L474 791L451 765L425 742L395 721L361 698L328 670L299 635L280 595L273 552L280 509L299 469L328 434L361 406L395 383L425 362L451 339L474 313L495 283L518 249L546 216L581 187L621 168L664 161L707 168L747 187L782 216L810 249L833 283L854 313L877 339L903 362L933 383L967 406L1000 434L1029 469L1048 509Z M1073 550L1072 595L1057 639L1031 677L996 708L959 733L923 754L891 773L863 795L838 822L813 853L785 886L751 918L711 942L667 955L622 955L578 940L540 913L509 879L484 841L463 805L443 773L421 746L395 721L364 696L330 667L299 634L275 594L262 550L262 504L277 461L304 422L338 391L375 366L411 346L443 326L471 304L496 277L521 246L549 213L583 182L623 157L667 144L713 145L756 159L794 186L826 221L850 258L871 294L891 326L913 354L940 378L971 403L1004 432L1035 466L1060 505Z M1086 547L1092 595L1083 641L1060 684L1026 719L987 746L946 767L908 785L875 804L845 826L818 853L788 884L755 916L715 944L670 963L623 969L576 960L534 937L499 903L472 864L450 823L432 785L414 752L392 722L365 694L334 665L302 631L274 592L255 547L249 500L258 453L281 411L314 376L354 348L395 327L432 309L466 291L495 269L523 242L553 210L586 178L626 151L670 132L718 126L765 135L807 158L842 191L869 231L890 271L908 309L927 343L949 372L976 400L1007 429L1039 463L1067 503Z M1094 545L1107 594L1104 643L1087 689L1056 729L1016 760L972 783L929 800L889 816L855 833L823 855L792 882L758 913L718 942L674 966L625 978L575 976L529 958L489 927L458 887L435 843L418 800L403 761L386 726L363 694L336 663L306 629L276 590L253 545L241 496L243 446L260 400L291 361L331 330L375 307L418 289L458 274L493 257L524 235L556 207L590 177L629 147L674 124L722 112L772 114L818 132L858 162L889 202L912 246L929 289L944 329L962 364L984 395L1011 427L1042 461L1071 500Z M1099 542L1116 592L1121 644L1110 694L1083 738L1045 774L1000 800L952 818L907 831L867 844L830 861L796 883L761 910L721 939L677 965L627 982L575 986L525 975L481 949L445 911L419 865L401 818L388 773L375 732L358 696L336 662L309 626L280 587L254 542L237 493L233 441L244 391L270 347L308 311L354 285L401 267L446 253L487 240L523 224L558 202L593 175L632 146L677 120L726 103L778 98L828 110L873 136L908 174L934 219L952 267L966 312L979 353L995 389L1017 423L1044 459L1073 498Z M1101 540L1122 590L1132 643L1128 697L1107 746L1073 787L1028 817L978 838L928 851L881 860L840 871L801 887L764 909L724 935L680 961L630 982L577 992L523 988L474 967L433 933L403 888L382 838L369 788L360 741L349 700L333 661L311 624L285 584L259 540L238 490L228 437L232 383L253 334L287 293L332 263L382 242L432 229L479 220L520 209L559 193L596 171L636 145L680 119L730 98L783 88L837 92L886 113L927 147L957 192L978 242L991 292L1000 339L1011 380L1027 419L1049 456L1075 496Z M1102 538L1124 587L1139 642L1141 698L1127 751L1097 798L1055 834L1004 858L950 873L899 880L851 887L809 896L768 911L728 932L683 956L634 978L579 993L523 995L470 981L423 952L387 909L363 858L348 805L340 753L334 706L325 663L310 623L289 582L265 538L242 488L228 434L226 378L240 324L269 277L312 241L363 217L416 203L468 195L515 189L558 179L598 164L639 143L683 119L733 97L787 82L843 80L897 94L943 123L979 166L1004 217L1018 271L1026 322L1032 370L1041 412L1057 452L1078 493Z M1103 535L1124 585L1141 639L1149 697L1141 754L1118 806L1079 849L1030 878L974 896L918 904L865 907L818 910L774 918L731 932L686 952L637 973L583 990L525 997L467 990L415 967L373 928L343 878L326 823L318 767L315 714L312 666L304 623L290 580L270 535L249 486L232 431L224 374L231 316L255 264L293 222L343 192L399 174L455 167L507 164L555 160L599 153L642 138L686 119L736 97L790 80L848 73L905 80L958 104L1000 142L1030 192L1047 247L1055 304L1058 356L1061 404L1069 448L1083 490Z M1107 533L1124 582L1141 636L1152 695L1151 755L1134 812L1101 861L1054 897L998 920L939 930L881 931L828 930L780 930L735 937L690 950L641 967L587 984L528 995L468 994L411 977L362 944L325 897L303 841L293 782L291 725L293 672L292 624L286 578L273 533L255 484L238 430L227 371L229 311L246 254L279 205L325 169L381 146L440 136L498 134L551 136L599 135L644 129L690 116L739 98L793 81L851 70L912 72L969 89L1017 122L1054 169L1076 224L1086 283L1088 341L1086 394L1087 442L1093 487Z M1114 530L1126 579L1140 633L1152 691L1155 753L1144 814L1117 869L1075 913L1021 942L960 956L899 959L841 954L788 948L740 947L693 952L644 963L591 978L532 990L470 993L409 982L354 955L311 913L281 858L267 798L264 737L269 679L275 626L276 577L271 530L260 482L245 428L234 370L231 308L241 247L268 192L311 148L365 119L425 105L487 102L545 107L597 112L646 114L693 109L742 97L795 83L854 71L915 68L976 79L1031 106L1075 148L1104 202L1119 263L1121 324L1117 382L1111 435L1109 483Z M1128 528L1131 577L1140 629L1151 687L1156 749L1150 813L1129 873L1092 924L1041 961L981 982L917 988L855 983L797 972L745 963L696 960L647 963L595 972L537 983L475 988L411 982L351 961L300 924L263 873L242 813L236 749L241 687L252 629L261 577L264 528L261 479L252 427L241 369L236 307L242 243L263 183L300 132L351 95L411 74L475 68L537 73L595 84L647 93L696 96L745 93L797 84L855 73L917 68L981 74L1041 95L1092 132L1129 183L1150 243L1156 307L1151 369L1140 427L1131 479Z M1147 526L1142 575L1143 627L1149 683L1154 745L1152 810L1136 874L1105 932L1059 977L1001 1005L936 1017L870 1014L808 1001L751 986L699 973L649 968L598 970L542 976L480 981L415 978L351 963L293 932L248 885L220 827L208 762L211 696L224 634L239 577L251 526L257 476L255 424L249 368L244 306L247 241L262 177L293 120L340 75L398 46L463 35L528 38L591 50L647 66L699 78L749 83L801 81L857 75L918 71L983 73L1048 89L1105 120L1150 166L1179 224L1190 289L1187 355L1175 417L1159 474Z M1173 523L1158 575L1151 626L1150 680L1152 740L1150 805L1139 871L1113 934L1072 987L1017 1024L953 1044L885 1045L819 1033L758 1014L702 994L651 979L600 972L546 971L486 973L421 971L354 960L291 934L239 893L201 838L182 774L181 706L193 640L212 578L232 523L247 472L254 421L255 366L253 307L254 242L266 175L291 112L332 59L387 22L452 3L520 1L586 13L647 33L702 53L754 67L805 75L859 75L919 74L984 75L1051 87L1113 112L1166 153L1204 208L1223 273L1224 341L1212 407L1193 468Z M1205 521L1182 574L1165 626L1155 678L1151 735L1148 799L1138 866L1117 933L1082 992L1031 1038L968 1066L900 1075L830 1066L765 1046L706 1020L652 997L601 980L548 970L491 967L428 963L360 954L294 933L234 897L188 846L160 784L151 715L160 645L180 580L206 521L230 467L247 416L256 363L260 306L263 243L273 176L294 109L330 49L380 3L443 -25L512 -34L581 -25L646 -4L706 21L759 45L810 62L863 71L920 75L983 79L1051 88L1117 109L1177 145L1223 196L1251 258L1260 327L1251 396L1231 462Z%22 fill=%22none%22 stroke=%22%23131124%22 stroke-opacity=%220.25%22 stroke-width=%222%22/%3E%3C/svg%3E") left -180px center/640px no-repeat #AB94FF;color:#131124}.stack .sslot:nth-child(3) .scard{background-color:#DAFF55}
+
 .stack .sslot:nth-child(2) .scard p,.stack .sslot:nth-child(3) .scard p,.stack .sslot:nth-child(2) .scard .n,.stack .sslot:nth-child(3) .scard .n{color:#131124}
 #spl .sb{width:130px!important;height:130px!important;margin:-65px 0 0 -65px!important}
 #spl .sb path{transform-box:fill-box;transform-origin:center;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) 1.2s both}
@@ -2104,5 +1793,5 @@ h1 em,h2 em,.sv em{color:#DAFF55;font-style:normal}
 .stack .slip>div{background:#ffffff8c}
 .aulogo{background:#DAFF55!important}
 .aulogo::before{content:""!important;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg transform=%22rotate%28-12 100 100%29%22 fill=%22%23131124%22%3E%3Ccircle cx=%2270%22 cy=%2270%22 r=%2242%22/%3E%3Ccircle cx=%22130%22 cy=%2270%22 r=%2242%22/%3E%3Ccircle cx=%2270%22 cy=%22130%22 r=%2242%22/%3E%3Ccircle cx=%22130%22 cy=%22130%22 r=%2242%22/%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2245%22/%3E%3C/g%3E%3Cpath d=%22M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z%22 fill=%22%23DAFF55%22/%3E%3C/svg%3E") center/contain no-repeat}
-.finale{background:none!important}#storeName,#spl .sw,#word,.aulogo::before,.aubl::before{font-family:"Alexandria",sans-serif!important}/* type scale */h1,h2,h3{text-wrap:balance}#top h1,.top h1{line-height:1.15}#spinsec h2.sv,#wall h2,#pick h2,#shop h2,#reviews h2,#how h2{font-size:clamp(34px,4.6vw,60px)!important;line-height:1.22!important;font-weight:700!important}.finale h2{font-size:clamp(40px,6.4vw,84px)!important;line-height:1.2!important}#spinsec .sub,#wall .lead,#pick .lead,#shop .lead,#how .lead,.finale .lead{font-size:clamp(16px,1.5vw,19px)!important;line-height:1.85!important}#shopGrid h3{font-weight:700!important}#how h3{font-size:clamp(24px,2.6vw,34px)!important;line-height:1.3!important}#how h3+p{font-size:clamp(16px,1.3vw,18px)!important;line-height:1.8!important}body>footer,.finale+footer,footer{border-top:0!important}</style></body>
+.aubl::before{font-family:"Alexandria",sans-serif!important}/* type scale */h1,h2,h3{text-wrap:balance}#top h1,.top h1{line-height:1.15}#spinsec h2.sv,#wall h2,#pick h2,#shop h2,#reviews h2,#how h2{font-size:clamp(34px,4.6vw,60px)!important;line-height:1.22!important;font-weight:700!important}.finale h2{font-size:clamp(40px,6.4vw,84px)!important;line-height:1.2!important}#spinsec .sub,#wall .lead,#pick .lead,#shop .lead,#how .lead,.finale .lead{font-size:clamp(16px,1.5vw,19px)!important;line-height:1.85!important}#shopGrid h3{font-weight:700!important}#how h3{font-size:clamp(24px,2.6vw,34px)!important;line-height:1.3!important}#how h3+p{font-size:clamp(16px,1.3vw,18px)!important;line-height:1.8!important}body>footer,.finale+footer,footer{border-top:0!important}</style></body>
 </html>
