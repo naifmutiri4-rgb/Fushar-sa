@@ -878,11 +878,11 @@ body:has(#co.co) .fly2{display:none}
 #spl .lk{position:relative;width:340px;height:160px}
 #spl .sb{position:absolute;left:50%;top:50%;width:112px;height:140px;margin:-74px 0 0 -56px;animation:sbUp .8s cubic-bezier(.2,.85,.25,1) .15s both,sbR .75s cubic-bezier(.65,0,.25,1) 1.55s forwards}
 #spl .sb circle{transform-box:fill-box;transform-origin:50% 100%;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.75s + var(--i)*80ms)}
-#spl .sw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"THd","THs",serif;font-weight:700;font-size:96px;line-height:1;color:#F8F7FF;white-space:nowrap;opacity:0;animation:swIn .8s cubic-bezier(.2,.8,.2,1) 1.6s forwards}
+#spl .sw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"THd","THs",serif;font-weight:700;font-size:96px;line-height:1;color:#F8F7FF;white-space:nowrap;opacity:0;animation:swIn .55s cubic-bezier(.2,.8,.2,1) 2.15s forwards}
 @keyframes sbUp{from{transform:translateY(70vh)}to{transform:none}}
 @keyframes sbR{from{transform:none}to{transform:translateX(112px) scale(.86)}}
 @keyframes kUp{from{transform:scale(0) translateY(20px);opacity:0}to{transform:none;opacity:1}}
-@keyframes swIn{0%{opacity:0;transform:translate(-20%,-50%);filter:blur(10px)}100%{opacity:1;transform:translate(-78%,-50%);filter:none}}
+@keyframes swIn{from{opacity:0;transform:translate(-78%,-42%)}to{opacity:1;transform:translate(-78%,-50%)}}
 @keyframes splOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 @media (max-width:420px){#spl .lk{transform:scale(.82)}}
 
@@ -1766,7 +1766,7 @@ const ids=['spinsec','shop'];addEventListener('scroll',()=>{let k='top';const y=
 })()</script>
 <div class="toast2" id="toast2" role="status" aria-live="polite"></div>
 <script>(()=>{const RMx=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const press=el=>{if(RMx||!el.animate)return;el.animate([{transform:'scale(1)'},{transform:'scale(.93)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.2)'})};
+const press=el=>{if(RMx||!el.animate)return;el.animate([{scale:'1'},{scale:'.93'},{scale:'1.03'},{scale:'1'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.2)'})};
 let tt;const toast=m=>{const t=document.getElementById('toast2');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.buy){press(b);toast('انضاف للسلة ✓')}
