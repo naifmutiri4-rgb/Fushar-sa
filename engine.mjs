@@ -314,7 +314,7 @@ async function handle(req,res){
    return image?send(200,Buffer.from(image,'base64'),'image/jpeg'):send(404,{})
   }
   if(['/','/index.html','/store','/store/','/store/index.html'].includes(path)){
-   if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#211710;color:#ffedca;text-align:center;padding:18vh 2em;font:22px Arial"><h1>🍿 فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
+   if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#0C0A18;color:#F8F7FF;text-align:center;padding:18vh 2em;font:22px Arial"><h1><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
    const products=records('product')
   const displayPrices=prices.map((plan,i)=>products[i]?.state==='hidden'?[]:plan)
   for(const [id,p] of Object.entries(products)){
