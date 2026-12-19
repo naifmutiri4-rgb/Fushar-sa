@@ -1160,7 +1160,7 @@ function extra(name){
  case 'جميع العملاء':return [...new Set(orders.map(o=>o.phone))].map(phone=>{
   const mine=orders.filter(o=>o.phone===phone)
   const ends=mine.flatMap(o=>o.items.map((_,i)=>rec.expiry[o.id+'-'+i]?.end)).filter(Boolean).sort(),device=mine.map(o=>o.info?.device).find(Boolean)
-  return line('<bdi>'+phone+'</bdi> · '+money(mine.filter(o=>o.status<2))+' · '+num(mine.length)+(mine.length>1?' طلبات':' طلب')+'<br><small>'+[device?'الجهاز '+escapeText(device):'',ends.length?'ينتهي '+ends.at(-1):'',escapeText(rec.note[phone]?.text)].filter(Boolean).join(' · ')+'</small>',editButton('note',phone,'ملاحظة')+mine.map(o=>button('#'+o.id,'detail('+orders.indexOf(o)+')')).join(''))
+  return line('<bdi title="'+escapeText(phone)+'">'+escapeText(String(phone).replace(/^(.{3}).+(.{4})$/,'$1***$2'))+'</bdi> · '+money(mine.filter(o=>o.status<2))+' · '+num(mine.length)+(mine.length>1?' طلبات':' طلب')+'<br><small>'+[device?'الجهاز '+escapeText(device):'',ends.length?'ينتهي '+ends.at(-1):'',escapeText(rec.note[phone]?.text)].filter(Boolean).join(' · ')+'</small>',editButton('note',phone,'ملاحظة')+mine.map(o=>button('#'+o.id,'detail('+orders.indexOf(o)+')')).join(''))
  }).join('')||empty
  case 'المدفوعات':return ['Apple Pay','مدى','Visa','Mastercard','PayPal'].map((m,i)=>line(m,money(paid.filter(o=>o.method===i)))).join('')+paid.map(o=>line('#'+o.id+' · '+money([o]),editButton('fees',o.id,'الرسوم · '+(rec.fees[o.id]?.amount||0)))).join('')
  case 'التقارير والأرباح':return button('تصدير Excel بصيغة CSV','exportSales()')+button('طباعة / PDF','window.print()')+profitability(paid)

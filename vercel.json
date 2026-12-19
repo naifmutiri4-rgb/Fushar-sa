@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p dist/admin && cp -R assets dist/ && cp admin/fonts.js dist/admin/",
+  "buildCommand": "mkdir -p dist/admin && cp -R assets dist/ && cp admin/fonts.js dist/admin/ && cp seo/robots.txt seo/sitemap.xml dist/",
   "outputDirectory": "dist",
   "rewrites": [
     {

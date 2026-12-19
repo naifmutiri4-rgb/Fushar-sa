@@ -406,9 +406,10 @@ async function handle(req,res){
   return send(201,{state:'pending'})
  }
  if(path==='/api/login'){
-  attempts=attempts.filter(t=>t>Date.now()-60000)
-  if(attempts.length>=8)return send(429,{})
-  attempts.push(Date.now())
+  const ip=String(req.headers['x-real-ip']||req.headers['x-forwarded-for']?.split(',')[0]||req.socket?.remoteAddress||'unknown').trim()
+  attempts=attempts.filter(t=>t.at>Date.now()-60000)
+  if(attempts.filter(t=>t.ip===ip).length>=5||attempts.length>=40)return send(429,{})
+  attempts.push({ip,at:Date.now()})
   const name=typeof body.name==='string'?body.name.trim():''
   check(/^[a-zA-Z0-9_-]{3,24}$/.test(name)&&typeof body.password==='string'&&body.password.length<=300)
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
@@ -531,7 +532,7 @@ async function handle(req,res){
  }else if(path==='/api/record'){
   transaction(()=>{
    saveRecord(body,actor)
-   log(actor,(body.remove?'حذف ':'حفظ ')+body.kind+' · '+body.key)
+   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم'}[body.kind]||body.kind)+' · '+body.key)
   })
  }else if(path==='/api/enroll'){
   check(!get('security','otp'))

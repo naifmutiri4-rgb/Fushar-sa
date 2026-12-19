@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /backup/
+
+Sitemap: https://fushar-sa.com/sitemap.xml
