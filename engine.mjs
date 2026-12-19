@@ -61,7 +61,7 @@ function check(ok,message='راجع الحقول المدخلة'){if(!ok)throw n
 function saveRecord({kind,key,values,remove},actor){
  check((kinds.includes(kind)||managers.includes(kind))&&kind!=='delivery'&&typeof key==='string'&&/^[\w.-]{1,70}$/.test(key)&&!Object.hasOwn(Object.prototype,key))
  if(remove){check(kind!=="product");drop(kind,key);return}
- check(values&&Object.values(values).every(v=>typeof v==='string'&&v.length<=300&&!/[<>"&]/.test(v)))
+ check(values&&Object.values(values).every(v=>typeof v==='string'&&v.length<=(kind==='actmpl'?1500:300)&&!/[<>"&]/.test(v)))
  if(managers.includes(kind))return extraRecord(kind,key,values)
  const v=values
  const fields={stock:['qty','cost'],coupon:['percent','start','end'],offer:['percent','start','end'],ticket:['subject','message','state'],note:['text'],show:['title','rating'],theme:['first','second'],settings:['threshold','target'],integration:['whatsapp'],expiry:['end'],fees:['amount'],alert:['title','date']}
@@ -164,6 +164,7 @@ if(!get('migration','ftv15at99')){
 db.exec(`CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, sku TEXT, secret BLOB, assigned INTEGER);
 CREATE TABLE IF NOT EXISTS holds(id INTEGER PRIMARY KEY,deadline INTEGER);
 CREATE TABLE IF NOT EXISTS visits(visitor TEXT, day TEXT, last INTEGER, device TEXT, source TEXT, PRIMARY KEY(visitor,day));`)
+try{db.exec('ALTER TABLE codes ADD COLUMN batch TEXT')}catch{}
 const keyFile=database+'.key'
 if(!cloud&&!existsSync(keyFile)&&(db.prepare('SELECT 1 FROM codes LIMIT 1').get()||get('security','otp')))throw Error('Missing vault key')
 if(!cloud&&!existsSync(keyFile))writeFileSync(keyFile,randomBytes(32),{flag:'wx',mode:0o600})
@@ -200,7 +201,11 @@ if(stockKey){
 }
 const free=sku=>db.prepare('SELECT COUNT(*) AS n FROM codes WHERE sku=? AND assigned IS NULL').get(sku).n
 const auto=sku=>!!get('auto',sku)
-function importCodes({sku,text='',format='code',profile,server=''}){
+function importCodes({sku,text='',format='code',profile,server='',batchName='',supplier='',cost='',bought='',lead=''}){
+ let added=0,skipped=0
+ const meta={name:String(batchName).trim().slice(0,60),supplier:String(supplier).trim().slice(0,60),cost:String(cost).trim(),bought:String(bought).trim(),lead:String(lead).trim()}
+ check(!/[<>"&`$\\]/.test(meta.name+meta.supplier)&&(!meta.cost||/^\d{1,7}(\.\d{1,2})?$/.test(meta.cost))&&(!meta.bought||/^\d{4}-\d{2}-\d{2}$/.test(meta.bought))&&(!meta.lead||/^\d{1,4}$/.test(meta.lead)),'راجع بيانات الدفعة')
+ const batchId=Date.now().toString(36)+randomBytes(2).toString('hex')
  if(profile)format='profile'
  check(typeof sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(sku)&&JSON.parse(settings().prices)[+sku.split('-')[0]]&&typeof text==='string')
  const login=format==='login'
@@ -234,15 +239,18 @@ function importCodes({sku,text='',format='code',profile,server=''}){
   }else if(email)check(!get('profileAccount',accountHash),'سبق تسجيل ملفات لهذا البريد')
   const identities=count===4?['profile:'+sku.split('-')[0]+':'+account+':'+Number(number)]:count===1?[code]:login?['login:'+username.toLowerCase()]:['account:'+email.toLowerCase(),...(code?[code]:[])]
   const hashes=identities.map(x=>createHmac('sha256',vaultKey).update(x).digest('hex'))
-  for(const hash of hashes){
-   check(!db.prepare('SELECT 1 FROM codes WHERE hash=?').get(hash)&&!get('usedCode',hash),'السطر '+(index+1)+' مكرر. لم تُحفظ الدفعة.')
-  }
+  if(hashes.some(hash=>db.prepare('SELECT 1 FROM codes WHERE hash=?').get(hash)||get('usedCode',hash))){skipped++;continue}
   if(hashes[1])put('usedCode',hashes[1],true)
-  db.prepare('INSERT INTO codes VALUES(?,?,?,NULL)').run(hashes[0],sku,seal(value))
+  db.prepare('INSERT INTO codes(hash,sku,secret,assigned,batch) VALUES(?,?,?,NULL,?)').run(hashes[0],sku,seal(value),batchId)
+  added++
   if(count>1)put('structured',hashes[0],true)
  }
+ check(added||!skipped,'كل الأسطر مكررة، ما أُضيف شيء')
  put('auto',sku,true)
- log('owner','استيراد رموز '+sku+' · '+batch.length)
+ const unit=meta.cost&&added?Math.round(+meta.cost/added*100)/100:null
+ if(added)put('batch',batchId,{...meta,sku,count:added,skipped,unit:unit==null?'':String(unit),time:Date.now()})
+ log('owner','استيراد رموز '+sku+' · أُضيف '+added+(skipped?' · تجاهل '+skipped+' مكرر':'')+(meta.supplier?' · المورد '+meta.supplier:''))
+ return {added,skipped}
 }
 function reserve(id,lines){
  for(const x of lines){
@@ -290,9 +298,11 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['otag','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
+const managers=['otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
+ if(kind==='skulimit')check(/^(0|[1-9]\d{0,2})-\d$/.test(key)&&/^\d{1,4}$/.test(v.limit),'اكتب حدًا من ٠ إلى ٩٩٩٩')
+ if(kind==='actmpl')check(/^(0|[1-9]\d{0,2})-\d$/.test(key)&&typeof v.text==='string'&&v.text.trim()&&v.text.length<=1500,'اكتب الخطوات حتى ١٥٠٠ حرف')
  if(kind==='otag')check(/^[1-9]\d{0,8}$/.test(key)&&/^((vip|urgent|gift|replace|trial)(,(?=.)|$))+$/.test(v.tags||''),'اختر وسوم صحيحة')
  if(kind==='policy')check(/^\d+$/.test(v.minutes)&&+v.minutes>=5&&+v.minutes<=1440)
  if(kind==='product'){
@@ -334,7 +344,7 @@ function extraRecord(kind,key,v){
  if(kind==='affiliate')check(/^\w+$/.test(key)&&+v.rate>=0&&+v.rate<=100)
  if(kind==='benefit')check(v.title?.trim()&&v.title.length<=48&&v.text?.trim()&&v.text.length<=180&&/^\d{1,3}$/.test(v.rank)&&['visible','hidden'].includes(v.state),'اكتب عنوانًا حتى ٤٨ حرفًا ووصفًا حتى ١٨٠ حرفًا وترتيبًا من ٠ إلى ٩٩٩')
  if(kind==='review')check(/^[1-5]$/.test(v.rating)&&v.name?.trim()&&v.text?.trim()&&['pending','published'].includes(v.state))
- check(Object.values(v).every(x=>x.length<=250&&!/[`$\\]/.test(x)))
+ check(Object.values(v).every(x=>x.length<=(kind==='actmpl'?1500:250)&&!/[`$\\]/.test(x)))
  put(kind,key,v)
 }
 function adminData(role,actor,prices,sid){
@@ -359,6 +369,13 @@ function adminData(role,actor,prices,sid){
   result.visits=analytics()
   result.backups=cloud?cloud.backups:readdirSync(folder).filter(x=>/^\d+\.sqlite$/.test(x)).sort().reverse()
   result.codes=Object.fromEntries(Object.keys(records('auto')).map(k=>[k,free(k)]))
+  {const st={},bs={}
+   for(const r of db.prepare('SELECT c.sku sku,c.assigned a,c.batch b,o.status s FROM codes c LEFT JOIN orders o ON o.id=c.assigned').all()){
+    const state=r.a==null?'free':r.a===0?'damaged':r.a<0?'replaced':r.s===1?'delivered':'reserved'
+    const x=st[r.sku]||(st[r.sku]={free:0,reserved:0,delivered:0,replaced:0,damaged:0});x[state]++
+    if(r.b){const y=bs[r.b]||(bs[r.b]={free:0,reserved:0,delivered:0,replaced:0,damaged:0});y[state]++}
+   }
+   result.stockStats=st;result.batches=Object.entries(records('batch')).map(([id,v])=>({id,...v,stats:bs[id]||{}}))}
   for(const [key,s] of sessions)if(s.expires>Date.now())result.devices.push({name:s.actor,current:key===sid,expires:s.expires})
  }
  return result
@@ -458,8 +475,9 @@ function orderData(id){
 // stock.low fires once when a duration drops to the alert threshold, and again
 // only after it was refilled above it.
 function watchStock(skus){
- const limit=Number(get('settings','main')?.threshold??5)
+ const base=Number(get('settings','main')?.threshold??5)
  for(const sku of new Set(skus)){
+  const own=get('skulimit',sku)?.limit,limit=own!==undefined&&own!==''?Number(own):base
   const stock=get('stock',sku)
   const level=auto(sku)?free(sku):stock?+stock.qty:null
   if(level==null||!Number.isFinite(level))continue
@@ -501,7 +519,7 @@ async function providerDeliver(id,actor){
    codes.forEach((c,n)=>{
     const value=c.login?JSON.stringify(c.login):c.code
     const hash=createHmac('sha256',vaultKey).update('provider:'+id+':'+n+':'+value).digest('hex')
-    db.prepare('INSERT INTO codes VALUES(?,?,?,?)').run(hash,c.sku,seal(value),id)
+    db.prepare('INSERT INTO codes(hash,sku,secret,assigned) VALUES(?,?,?,?)').run(hash,c.sku,seal(value),id)
     if(c.login)put('structured',hash,true)
    })
    db.prepare('UPDATE orders SET status=1 WHERE id=?').run(id)
@@ -547,7 +565,7 @@ const jarCookie=list=>'ftvc='+list.slice(-20).join('.')+'; Path=/api/claim; Http
 function claimSummary(id){
  const o=db.prepare('SELECT id,status,items,created FROM orders WHERE id=?').get(id)
  if(!o)return null
- const units=o.status===1?db.prepare('SELECT hash,sku FROM codes WHERE assigned=? ORDER BY rowid').all(id).map(r=>({sku:r.sku,kind:get('structured',r.hash)?'account':'code'})):[]
+ const units=o.status===1?db.prepare('SELECT hash,sku FROM codes WHERE assigned=? ORDER BY rowid').all(id).map(r=>{const t=get('actmpl',r.sku)?.text,[pi,di]=r.sku.split('-').map(Number);return {sku:r.sku,kind:get('structured',r.hash)?'account':'code',...(t?{steps:t.replace(/\{product\}/g,productName(pi)).replace(/\{duration\}/g,durationsOf(pi)[di]||'').replace(/\{order\}/g,String(id)).replace(/\{username\}/g,'اسم المستخدم').replace(/\{password\}/g,'كلمة المرور').replace(/\{server\}/g,'السيرفر')}:{})}}):[]
  return {id:o.id,status:o.status,created:o.created,items:JSON.parse(o.items).map(({id,d,q})=>({id,d,q})),units}
 }
 function unitValue(id,index){
@@ -900,8 +918,46 @@ async function handle(req,res){
    db.prepare('UPDATE codes SET secret=? WHERE hash=? AND assigned IS NULL').run(seal(JSON.stringify(info)),body.hash)
    log(actor,'تعديل ملف متاح '+unit.sku)
   })
+ }else if(path==='/api/codes'){
+  check(typeof body.sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(body.sku))
+  const q=typeof body.q==='string'?body.q.trim().toLowerCase():''
+  check(q.length<=60&&(!q||q.length>=2),'اكتب حرفين على الأقل للبحث')
+  const mask=t=>t.length<=4?t[0]+'•••':t.slice(0,2)+'•'.repeat(Math.min(6,t.length-4))+t.slice(-2)
+  const rows=db.prepare('SELECT c.hash,c.assigned a,c.secret,c.batch b,o.status s FROM codes c LEFT JOIN orders o ON o.id=c.assigned WHERE c.sku=? ORDER BY c.rowid DESC').all(body.sku)
+  const out=[]
+  for(const r of rows){
+   const state=r.a==null?'free':r.a===0?'damaged':r.a<0?'replaced':r.s===1?'delivered':'reserved'
+   if(body.state&&body.state!==state)continue
+   let label=''
+   if(q){let v=unseal(r.secret).toString();try{const j=JSON.parse(v);v=j.username||j.email||j.code||''}catch{}
+    if(!v.toLowerCase().includes(q))continue;label=mask(v)}
+   out.push({fp:r.hash.slice(0,10),state,order:r.a>0?r.a:r.a<0?-r.a:null,batch:r.b||'',label})
+   if(out.length>=200)break
+  }
+  if(q)log(actor,'بحث في الأكواد · '+body.sku)
+  return send(200,{rows:out})
+ }else if(path==='/api/codestate'){
+  check(typeof body.fp==='string'&&/^[a-f0-9]{10}$/.test(body.fp)&&['damaged','free'].includes(body.state))
+  transaction(()=>{
+   const row=db.prepare("SELECT hash,sku FROM codes WHERE hash LIKE ? AND (assigned IS NULL OR assigned=0)").all(body.fp+'%')
+   check(row.length===1,'الكود غير متاح للتعديل')
+   db.prepare(body.state==='damaged'?'UPDATE codes SET assigned=0 WHERE hash=?':'UPDATE codes SET assigned=NULL WHERE hash=?').run(row[0].hash)
+   log(actor,(body.state==='damaged'?'تعليم كود تالف · ':'إرجاع كود للمتاح · ')+row[0].sku)
+   watchStock([row[0].sku])
+  })
+ }else if(path==='/api/exportcodes'){
+  check(get('security','otp'),'فعّل التحقق بخطوتين لحساب المالك أولًا')
+  check(typeof body.otp==='string'&&validOtp(masterKey(),body.otp),'رمز التحقق غير صحيح')
+  check(typeof body.sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(body.sku))
+  const rows=db.prepare('SELECT secret FROM codes WHERE sku=? AND assigned IS NULL ORDER BY rowid').all(body.sku)
+  const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"'
+  const lines=rows.map(r=>{const v=unseal(r.secret).toString();try{const j=JSON.parse(v);return [j.username||j.email||'',j.password||'',j.server||j.code||'',j.profile||'',j.pin||''].map(q).join(',')}catch{return [v,'','','',''].map(q).join(',')}})
+  log(actor,'تصدير الأكواد المتبقية · '+body.sku+' · '+rows.length)
+  return send(200,{csv:'\ufeff'+['user_or_code,password,server_or_code,profile,pin',...lines].join('\n'),count:rows.length})
  }else if(path==='/api/import'){
-  transaction(()=>{importCodes(body);watchStock([body.sku])})
+  const report=transaction(()=>{const r=importCodes(body);watchStock([body.sku]);return r})
+  await flush()
+  return send(200,report)
  }else if(path==='/api/refund'){
   transaction(()=>{
    const how=body.method===undefined?null:body.method

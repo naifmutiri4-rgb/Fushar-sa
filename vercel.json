@@ -36,7 +36,7 @@
       "destination": "/api/panel?route=/admin"
     },
     {
-      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|review|record|refund|revoke|staff|status|unit|units|visit|notifytest|resend|purgetests|providerretry|claim|reveal|replace|relink|unlink)",
+      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|review|record|refund|revoke|staff|status|unit|units|visit|notifytest|resend|purgetests|providerretry|claim|reveal|replace|relink|unlink|codes|codestate|exportcodes)",
       "destination": "/api/panel?route=/api/:op"
     },
     {
