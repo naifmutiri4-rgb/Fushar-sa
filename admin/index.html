@@ -299,6 +299,7 @@ footer a,.foot a{min-height:44px;display:inline-flex;align-items:center}
 .row.labels span{color:inherit!important;font-size:inherit!important}
 #cinema header #hold{position:static;margin:0}
 @media(max-width:700px){#cinema{min-height:0!important}#cinema header{padding-bottom:14px!important;min-height:0}#hold span{display:none}#hold{min-width:44px}}
+.loginSend{margin:10px 0;border:1px solid #484461;border-radius:14px;padding:10px 12px}.loginSend legend{padding:0 6px}.loginSend .priceInputs{grid-template-columns:1fr 1fr!important}.loginSend small{color:#9D98C7;font-size:13px}
 #editor a.waBtn{display:flex;justify-content:center;width:100%;box-sizing:border-box;margin:8px 0}
 a.waBtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#DAFF55;color:#131124!important;font-weight:600;text-decoration:none;margin:4px}
 #list a:not(.waBtn),.task a:not(.waBtn){min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center}
@@ -734,7 +735,7 @@ function importDialog(sku=''){
  const list=bundles.map(([key,n])=>`<option value="${key}" ${key===sku?'selected':''}>${n}</option>`).join('')
  editor.innerHTML=`<h2>إضافة مخزون</h2>
  <label>المنتج والمدة<select name="sku">${list}</select></label>
- <label>بيانات الوحدة<select name="format"><option value="profile">بريد وكلمة مرور ورقم الملف ورمزه</option><option value="code">رمز تفعيل فقط</option><option value="pair">بريد مخصص للعميل وكلمة مرور</option><option value="triple">بريد وكلمة مرور ورمز تفعيل</option></select></label>
+ <label>بيانات الوحدة<select name="format"><option value="login">اسم مستخدم وكلمة مرور</option><option value="profile">بريد وكلمة مرور ورقم الملف ورمزه</option><option value="code">رمز تفعيل فقط</option><option value="pair">بريد مخصص للعميل وكلمة مرور</option><option value="triple">بريد وكلمة مرور ورمز تفعيل</option></select></label>
  <small id="formatHelp"></small>
  <textarea name="text" dir="ltr" required rows="6" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="بيانات الدفعة"></textarea>
  <div id="batchPreview" role="status"></div>
@@ -744,18 +745,18 @@ function importDialog(sku=''){
  const {format,text,sku:plan}=editor.elements
  const submit=editor.querySelector('button')
  function preview(){
-  const fields={profile:['الإيميل','كلمة المرور','رقم الملف','رمز الملف'],code:['رمز التفعيل'],pair:['البريد','كلمة المرور'],triple:['البريد','كلمة المرور','رمز التفعيل']}[format.value]
+  const fields={login:['اسم المستخدم','كلمة المرور'],profile:['الإيميل','كلمة المرور','رقم الملف','رمز الملف'],code:['رمز التفعيل'],pair:['البريد','كلمة المرور'],triple:['البريد','كلمة المرور','رمز التفعيل']}[format.value]
   const rows=text.value.split(/\r?\n/).filter(x=>x.trim())
   const keys=new Set()
   let bad=0
   rows.forEach((row,i)=>{
    const parts=fields.length===1?[row.trim()]:row.split(row.includes('\t')?'\t':'|')
    const key=fields.length===1?parts[0]:parts[0].trim().toLowerCase()
-   if(!bad&&(parts.length!==fields.length||parts.some(x=>!x.trim()||x.length>200)||keys.has(key+(fields.length===4?':'+parts[2] : ''))||(fields.length>1&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(key))))bad=i+1
+   if(!bad&&(parts.length!==fields.length||parts.some(x=>!x.trim()||x.length>200)||keys.has(key+(fields.length===4?':'+parts[2] : ''))||(format.value==='login'?!/^\S{2,80}$/.test(parts[0].trim()):fields.length>1&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(key))))bad=i+1
    keys.add(key+(fields.length===4?':'+parts[2] : ''))
   })
   document.querySelector('#formatHelp').textContent='كل سطر وحدة واحدة · '+fields.join(' | ')
-  text.placeholder={profile:'client@example.com|Password|2|0123',code:'ABCD-1234',pair:'client@example.com|Password',triple:'client@example.com|Password|CODE'}[format.value]
+  text.placeholder={login:'username|password',profile:'client@example.com|Password|2|0123',code:'ABCD-1234',pair:'client@example.com|Password',triple:'client@example.com|Password|CODE'}[format.value]
   const valid=rows.length>0&&rows.length<=500&&!bad
   submit.disabled=!valid
   const count=data.codes[plan.value]||0
@@ -1106,10 +1107,16 @@ function detail(k){
  modal.classList.add('orderPage')
  modal.onclose=()=>modal.classList.remove('orderPage')
  const s=o.status
- editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+x.q+' · '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p><p><span>MAC أو المستخدم</span><bdi dir="ltr">'+escapeText(o.info.mac||'—')+'</bdi></p>':'')+
+ editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+x.q+' · '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p>'+(o.info.mac?'<p><span>MAC (طلب سابق)</span><bdi dir="ltr">'+escapeText(o.info.mac)+'</bdi></p>':''):'')+
  '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','PayPal'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+'</p>'+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
- if(data.role!=='view')editor.innerHTML+='<a class="waBtn" target="_blank" rel="noopener" href="https://wa.me/966'+o.phone.slice(1)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. بخصوص طلبك #'+o.id+' ('+o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d]).join('، ')+')'+(o.info?.device?' على جهاز '+o.info.device:'')+'.')+'">رسالة التفعيل بواتساب</a>'+(o.info?.mac?button('نسخ MAC أو المستخدم','navigator.clipboard.writeText('+JSON.stringify(o.info.mac).replace(/"/g,'&quot;')+').then(()=>this.textContent=\'تم النسخ\')'):'')+button('طباعة الطلب','window.print()')+data.audit.filter(x=>x.action.split(' ').includes('#'+o.id)).map(x=>line(escapeText(x.action),x.time)).join('')
+ if(data.role!=='view'){
+  const intro='مرحبًا، معك فشار TV. بخصوص طلبك #'+o.id+' ('+o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d]).join('، ')+')'+(o.info?.device?' على جهاز '+o.info.device:'')+'.'
+  editor.innerHTML+='<fieldset class="loginSend"><legend>بيانات الدخول من المزوّد</legend><div class="priceInputs"><label>اسم المستخدم<input name="waUser" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label><label>كلمة المرور<input name="waPass" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label></div><small>ما تنحفظ في اللوحة. تنضاف لرسالة الواتساب بس.</small></fieldset><a class="waBtn" id="waSend" target="_blank" rel="noopener">رسالة التفعيل بواتساب</a>'+button('طباعة الطلب','window.print()')+data.audit.filter(x=>x.action.split(' ').includes('#'+o.id)).map(x=>line(escapeText(x.action),x.time)).join('')
+  const wa=editor.querySelector('#waSend'),u=editor.elements.waUser,pw=editor.elements.waPass
+  const sync=()=>{const user=u.value.trim(),pass=pw.value.trim();wa.href='https://wa.me/966'+o.phone.slice(1)+'?text='+encodeURIComponent(intro+(user||pass?'\nاسم المستخدم: '+user+'\nكلمة المرور: '+pass:''))}
+  u.oninput=pw.oninput=sync;sync()
+ }
  editor.onsubmit=e=>{
   e.preventDefault()
   if(confirm(s===2?'هل تحققت من وصول المبلغ؟':'هل سلّمت الاشتراك للعميل؟'))post('status',{id:o.id,status:s})

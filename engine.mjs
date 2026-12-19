@@ -169,7 +169,8 @@ const auto=sku=>!!get('auto',sku)
 function importCodes({sku,text='',format='code',profile}){
  if(profile)format='profile'
  check(typeof sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(sku)&&JSON.parse(settings().prices)[+sku.split('-')[0]]&&typeof text==='string')
- const count={profile:4,code:1,pair:2,triple:3}[format]
+ const login=format==='login'
+ const count={profile:4,code:1,pair:2,triple:3,login:2}[format]
  check(Number.isInteger(count))
  const batch=profile?[profile]:text.split(/\r?\n/).filter(row=>row.trim())
  check(batch.length&&batch.length<=500,'أدخل من ١ إلى ٥٠٠ وحدة')
@@ -177,21 +178,23 @@ function importCodes({sku,text='',format='code',profile}){
   const parts=profile?[profile.email,profile.password,profile.profile,profile.pin]:count===1?[row.trim()]:row.split(row.includes('\t')?'\t':'|')
   const error='راجع بيانات السطر '+(index+1)
   check(parts.length===count&&parts.every(x=>x.trim()&&x.length<=200),error)
-  const email=count>1?parts[0].trim():''
-  if(count>1)check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),error)
+  const email=count>1&&!login?parts[0].trim():''
+  const username=login?parts[0].trim():''
+  if(login)check(/^\S{2,80}$/.test(username),error)
+  if(count>1&&!login)check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),error)
   const digits=x=>x.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))
   const number=count===4?digits(parts[2]):''
   const pin=count===4?digits(parts[3]):''
   if(count===4)check(/^\d{1,5}$/.test(number)&&Number(number)>0&&/^\d{1,12}$/.test(pin),'راجع رقم الملف ورمز الملف في السطر '+(index+1))
   const code=count===1||count===3?parts.at(-1).trim():''
-  const value=count===1?code:JSON.stringify({email,password:parts[1],code,profile:number,pin})
+  const value=count===1?code:JSON.stringify(login?{username,password:parts[1].trim()}:{email,password:parts[1],code,profile:number,pin})
   const account=email.toLowerCase()
   const accountHash=createHmac('sha256',vaultKey).update('account:'+account).digest('hex')
   if(count===4){
    check(!db.prepare('SELECT 1 FROM codes WHERE hash=?').get(accountHash),'سبق تسجيل البريد كحساب كامل')
    put('profileAccount',accountHash,true)
   }else if(email)check(!get('profileAccount',accountHash),'سبق تسجيل ملفات لهذا البريد')
-  const identities=count===4?['profile:'+sku.split('-')[0]+':'+account+':'+Number(number)]:count===1?[code]:['account:'+email.toLowerCase(),...(code?[code]:[])]
+  const identities=count===4?['profile:'+sku.split('-')[0]+':'+account+':'+Number(number)]:count===1?[code]:login?['login:'+username.toLowerCase()]:['account:'+email.toLowerCase(),...(code?[code]:[])]
   const hashes=identities.map(x=>createHmac('sha256',vaultKey).update(x).digest('hex'))
   for(const hash of hashes){
    check(!db.prepare('SELECT 1 FROM codes WHERE hash=?').get(hash)&&!get('usedCode',hash),'السطر '+(index+1)+' مكرر. لم تُحفظ الدفعة.')
