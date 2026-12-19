@@ -290,9 +290,10 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
+const managers=['otag','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
+ if(kind==='otag')check(/^[1-9]\d{0,8}$/.test(key)&&/^((vip|urgent|gift|replace|trial)(,(?=.)|$))+$/.test(v.tags||''),'اختر وسوم صحيحة')
  if(kind==='policy')check(/^\d+$/.test(v.minutes)&&+v.minutes>=5&&+v.minutes<=1440)
  if(kind==='product'){
   check(/^(0|[1-9]\d{0,2})$/.test(key))
@@ -338,12 +339,12 @@ function extraRecord(kind,key,v){
 }
 function adminData(role,actor,prices,sid){
  const owner=role==='owner'
- const fields=owner?[...kinds,...managers]:role==='catalog'?['product']:['product','expiry','delivery',...(role==='sales'?['note','ticket']:[])]
+ const fields=owner?[...kinds,...managers]:role==='catalog'?['product']:['product','expiry','delivery',...(role==='sales'?['note','ticket','otag']:[])]
  const datasets=Object.fromEntries([...kinds,...managers].map(k=>[k,fields.includes(k)?records(k):{}]))
  const orders=role==='catalog'?[]:db.prepare('SELECT id,phone,method,items,total,status,created FROM orders ORDER BY id DESC').all()
  for(const order of orders){
   if(role==='view')order.phone='••••••'+order.phone.slice(-4)
-  order.test=!!get('testOrder',order.id);order.units=role==='owner'||role==='sales'?db.prepare('SELECT sku FROM codes WHERE assigned=? ORDER BY rowid').all(order.id).map(r=>r.sku):[];order.paid=owner?!!get('payment',order.id):false;order.link=owner||role==='sales'?(get('claim',get('claimOf',order.id)||'')?.exp||0):0;order.manual=order.status===0?get('providerJob',order.id)?.reason||null:null
+  order.test=!!get('testOrder',order.id);order.units=role==='owner'||role==='sales'?db.prepare('SELECT sku FROM codes WHERE assigned=? ORDER BY rowid').all(order.id).map(r=>r.sku):[];order.paid=owner?!!get('payment',order.id):false;order.link=owner||role==='sales'?(get('claim',get('claimOf',order.id)||'')?.exp||0):0;order.manual=order.status===0?get('providerJob',order.id)?.reason||null:null;order.replaced=role==='owner'||role==='sales'?db.prepare('SELECT COUNT(*) n FROM codes WHERE assigned=?').get(-order.id).n:0;order.refund=owner?get('refundref',order.id):null
   order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
  }
@@ -792,7 +793,7 @@ async function handle(req,res){
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
  if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
- if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry'].includes(body.kind)))))return send(403,{})
+ if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind)))))return send(403,{})
  expire()
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
@@ -851,7 +852,7 @@ async function handle(req,res){
   transaction(()=>{
    saveRecord(body,actor)
    if(body.kind==='stock')watchStock([body.key])
-   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
+   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
  }else if(path==='/api/enroll'){
   check(!get('security','otp'))
@@ -903,8 +904,11 @@ async function handle(req,res){
   transaction(()=>{importCodes(body);watchStock([body.sku])})
  }else if(path==='/api/refund'){
   transaction(()=>{
+   const how=body.method===undefined?null:body.method
+   if(how!==null)check(['transfer','wallet'].includes(how)&&typeof body.ref==='string'&&/^[\w-]{0,40}$/.test(body.ref)&&/^\d{1,6}(\.\d{1,2})?$/.test(String(body.amount??'')),'راجع طريقة الاسترداد والرقم المرجعي والمبلغ')
    check(db.prepare('UPDATE orders SET status=4 WHERE id=? AND status IN(0,1)').run(body.id).changes,'تحقق من حالة الطلب')
-   log(actor,'تسجيل استرداد يدوي #'+body.id)
+   if(how)put('refundref',body.id,{method:how,ref:body.ref,amount:String(body.amount),time:Date.now()})
+   log(actor,'تسجيل استرداد يدوي #'+body.id+(how==='wallet'?' · رصيد محفظة':how==='transfer'?' · حوالة':''))
   })
  }else if(path==='/api/cancel'){
   transaction(()=>{cancel(body.id,actor);watchStock(JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items).map(x=>x.id+'-'+x.d))})
@@ -947,7 +951,7 @@ async function handle(req,res){
    check(next,'لا يوجد حساب متاح لهذه المدة في المخزون')
    db.prepare('UPDATE codes SET assigned=? WHERE hash=?').run(-body.id,row.hash)
    check(db.prepare('UPDATE codes SET assigned=? WHERE hash=? AND assigned IS NULL').run(body.id,next.hash).changes===1,'تم حجز الحساب، أعد المحاولة')
-   log(actor,'استبدال حساب · طلب #'+body.id)
+   log(actor,'استبدال حساب · طلب #'+body.id+({code:' · السبب: كود لا يعمل',full:' · السبب: حساب ممتلئ',error:' · السبب: خطأ'}[body.reason]||''))
    watchStock([row.sku])
   })
  }else if(path==='/api/relink'){
