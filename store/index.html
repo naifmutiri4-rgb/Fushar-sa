@@ -905,7 +905,7 @@ body:has(#co.co) .fly2{display:none}
   <div class="hc">
     <h1><span class="ln"><span class="ap" style="--a:in-mask;--d:.2s">كل اللي تبي تشوفه،</span></span><span class="ln"><span class="ap" style="--a:in-mask;--d:.34s">في <em>فشار TV.</em></span></span></h1>
     <p class="sub ap" style="--d:.5s">قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. على جوالك وتلفزيونك، بباقة وحدة تختار مدتها.</p>
-    <div class="hbtn ap" style="--a:in-btn;--d:.65s"><a class="btn" href="#shop">شوف الباقات</a><a class="btn ghost" href="#bqShow">وش داخل فشار TV</a></div>
+    <div class="hbtn ap" style="--a:in-btn;--d:.65s"><a class="btn" href="#shop">شوف الباقات</a><a class="btn ghost" href="#show">ليش فشار TV</a></div>
   </div>
 </header>
 
@@ -927,102 +927,40 @@ body:has(#co.co) .fly2{display:none}
 <section class="wall" id="wall"><div class="wrap whead"><div class="sv"><h2>أعلى المسلسلات تقييمًا<br><em class="wem">في مكتبة فشار TV.</em></h2></div><div class="wside sv"><p class="lead">عيّنة من المكتبة، حسب تقييمات IMDb. كلها موجودة في فشار TV.</p><a class="wall-all" href="/assets/library/posters.html">كل الأفلام والمسلسلات<span aria-hidden="true">←</span></a></div></div><div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 </section>
 
-<section class="barq bq2 tvx" id="show" aria-label="وش داخل فشار TV">
+<section class="barq bq2 why" id="show" aria-labelledby="whyT">
 <style>.bq2{padding-top:clamp(36px,6vw,72px)}.bq2 .sx{margin-top:0}
-.tvx .wrap{position:relative}
-.tvx-h{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,34px)}
-.tvx-h h2{margin:0;font-size:clamp(30px,4vw,50px);line-height:1.35}.tvx-h h2 em{color:#DAFF55;font-style:normal}
-.tvx-h p{margin:0;color:var(--mute);font-size:16px;line-height:1.75;max-width:26em}
-.tvx-set{position:relative;max-width:1060px;margin:0 auto;padding-bottom:26px}
-.tvx-set::before{content:"";position:absolute;inset:8% 6% 0;z-index:-1;background:radial-gradient(60% 60% at 50% 45%,#AB94FF40,transparent 70%);filter:blur(30px)}
-.tvx-tv{position:relative;padding:clamp(7px,1vw,13px);border-radius:clamp(16px,2vw,26px);background:linear-gradient(170deg,#2A2546,#100E1F 60%);box-shadow:0 0 0 1px #F8F7FF17,0 50px 90px -50px #000}
-.tvx-tv::after{content:"";position:absolute;left:50%;bottom:-20px;width:22%;height:12px;transform:translateX(-50%);border-radius:0 0 14px 14px;background:linear-gradient(#211D39,#0C0A18)}
-.tvx-scr{position:relative;aspect-ratio:16/9;border-radius:clamp(10px,1.3vw,16px);overflow:hidden;background:#08070F;isolation:isolate;direction:rtl}
-.tvx-bg{position:absolute;inset:-6%;background:#08070F center 22%/cover;transition:opacity .7s;transform:scale(1.04);animation:tvk 14s ease-in-out infinite alternate}
-.tvx-bg.b{opacity:0}
-@keyframes tvk{to{transform:scale(1.12) translate3d(-2%,-1%,0)}}
-.tvx-scr::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 20%,#08070Fd9 62%,#08070F),linear-gradient(transparent 35%,#08070F 92%)}
-.tvx-bar{position:absolute;z-index:3;top:0;inset-inline:0;display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);padding:clamp(10px,1.6vw,20px) clamp(14px,2.2vw,30px);font-size:clamp(11px,1.15vw,14px);color:#F8F7FFa6}
-.tvx-bar .lg{font:700 clamp(15px,1.7vw,21px)/1 "THd","THs",sans-serif;color:#F8F7FF;margin-inline-end:6px}.tvx-bar .lg i{color:#DAFF55;font-style:normal}
-.tvx-bar span.on{color:#F8F7FF;font-weight:700;box-shadow:0 2px 0 #DAFF55}
-.tvx-bar .ch{margin-inline-start:auto;direction:ltr;font:700 clamp(10px,1vw,12px)/1 system-ui,sans-serif;letter-spacing:.08em;padding:5px 9px;border-radius:99px;background:#F8F7FF14}
-.tvx-info{position:absolute;z-index:3;inset-inline-start:clamp(14px,2.2vw,30px);top:24%;max-width:46%;display:grid;gap:clamp(4px,.7vw,10px)}
-.tvx-info small{font-size:clamp(11px,1.1vw,14px);color:#DAFF55;font-weight:700}
-.tvx-info b{font:700 clamp(20px,3.1vw,40px)/1.2 "THd","THs",sans-serif;color:#fff;text-wrap:balance;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tvx-info p{margin:0;font-size:clamp(11px,1.15vw,15px);line-height:1.6;color:#E2DEFD}
-.tvx-play{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:clamp(6px,.8vw,10px) clamp(12px,1.5vw,18px);border-radius:99px;background:#DAFF55;color:#131124;font-weight:700;font-size:clamp(11px,1.1vw,14px)}
-.tvx-play::before{content:"";border-style:solid;border-width:5px 8px 5px 0;border-color:transparent #131124 transparent transparent}
-.tvx-row{position:absolute;z-index:3;inset-inline:0;bottom:clamp(10px,1.8vw,24px);display:flex;gap:clamp(6px,.9vw,12px);padding-inline:clamp(14px,2.2vw,30px);overflow:hidden}
-.tvx-row>*{flex:0 0 calc((100% - 6*clamp(6px,.9vw,12px))/7);aspect-ratio:2/3;border-radius:clamp(6px,.8vw,10px);overflow:hidden;background:#17152C;box-shadow:inset 0 0 0 1px #F8F7FF14;transition:transform .45s var(--e,ease),box-shadow .45s,opacity .45s;opacity:.62;transform-origin:50% 100%}
-.tvx-row img{width:100%;height:100%;object-fit:cover;display:block}
-.tvx-row>.on{opacity:1;transform:translateY(-8%) scale(1.06);box-shadow:0 0 0 2px #DAFF55,0 18px 30px -12px #000}
-.tvx-row .lc{display:flex;flex-direction:column;justify-content:end;padding:8px;background:var(--g);font:700 clamp(10px,1.05vw,13px)/1.35 "THd","THs",sans-serif;color:#fff}
-.tvx-row .lc small{font:700 9px system-ui,sans-serif;color:#ffffffb3;letter-spacing:.06em;margin-bottom:auto;direction:ltr;text-align:end}
-.tvx-scr.zap::after{content:"";position:absolute;inset:0;z-index:5;background:repeating-linear-gradient(0deg,#F8F7FF14 0 1px,transparent 1px 3px),#ffffff;animation:zap .42s ease-out forwards;pointer-events:none}
-@keyframes zap{0%{opacity:.85;transform:scaleY(.015)}35%{opacity:.6;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1)}}
-.tvx-pitch{position:absolute;inset:0;background:radial-gradient(70% 60% at 30% 55%,#0e7a46,#05361f 75%)}
-.tvx-pitch svg{position:absolute;inset:6% 4% 6% 4%;width:92%;height:88%;opacity:.35}
-.tvx-live{display:inline-flex;align-items:center;gap:7px;justify-self:start;padding:4px 10px;border-radius:99px;background:#0C0A18d9;box-shadow:inset 0 0 0 1px #F8F7FF26;font:700 12px system-ui,sans-serif;color:#ff6b84;direction:ltr}
-.tvx-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3b5c;animation:fxp 1.6s infinite}
-.tvx-chs{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:clamp(34px,4vw,46px)}
-.tvx-chs button{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px 8px 10px;border-radius:99px;border:0;background:#F8F7FF0d;box-shadow:inset 0 0 0 1px #F8F7FF1f;color:#E6E3FE;font:700 15px "THs",sans-serif;cursor:pointer;transition:background .3s,color .3s,box-shadow .3s;position:relative;overflow:hidden}
-.tvx-chs button i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F8F7FF14;font:700 11px system-ui,sans-serif;font-style:normal;direction:ltr}
-.tvx-chs button:hover{background:#F8F7FF17}
-.tvx-chs button[aria-pressed=true]{background:#DAFF55;color:#131124;box-shadow:none}.tvx-chs button[aria-pressed=true] i{background:#131124;color:#DAFF55}
-.tvx-chs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0 auto;width:100%;height:3px;background:#131124;opacity:.25;transform-origin:right;animation:tvp var(--t,9s) linear forwards}
-.tvx.man .tvx-chs button::after{display:none}
-@keyframes tvp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (max-width:760px){.tvx-scr{aspect-ratio:4/3.4}.tvx-info{top:20%;max-width:70%}.tvx-row>*{flex-basis:calc((100% - 3*8px)/4)}.tvx-row{gap:8px}
- .tvx-bar span:not(.lg):not(.on):not(.ch){display:none}.tvx-chs{gap:8px}.tvx-chs button{font-size:14px;padding:6px 14px 6px 8px}.tvx-chs button i{width:28px;height:28px}
- .tvx-scr::before{background:linear-gradient(90deg,transparent,#08070Fb3 55%,#08070F),linear-gradient(transparent 30%,#08070F 80%)}}
-@media (prefers-reduced-motion:reduce){.tvx-bg{animation:none}.tvx-scr.zap::after{animation:none;display:none}.tvx-chs button::after{display:none}}
+.why-h{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,36px)}
+.why-h h2{margin:0;font-size:clamp(32px,4.4vw,56px);line-height:1.3}.why-h h2 em{color:#DAFF55;font-style:normal}
+.why-h p{margin:0;color:var(--mute);font-size:16px;line-height:1.75;max-width:24em}
+.why-l{list-style:none;margin:0;padding:0;border-top:1px solid #F8F7FF1f}
+.why-r{display:grid;grid-template-columns:minmax(150px,30%) 1fr auto;align-items:center;gap:clamp(16px,3vw,48px);padding:clamp(20px,2.6vw,34px) 0;border-bottom:1px solid #F8F7FF1f;position:relative}
+.why-r::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:#DAFF55;transform:scaleX(0);transform-origin:right;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.why-k{font:700 clamp(46px,7vw,104px)/1 "THd","THs",system-ui;color:transparent;-webkit-text-stroke:1.5px #F8F7FF59;transition:color .6s,-webkit-text-stroke-color .6s,transform .6s cubic-bezier(.2,.7,.2,1);white-space:nowrap}
+.why-k bdi{direction:ltr;unicode-bidi:isolate}
+.why-t b{display:block;font:700 clamp(20px,2vw,27px)/1.35 "THd","THs",system-ui;color:#fff;margin-bottom:6px}
+.why-t p{margin:0;color:#CFCAFC;font-size:clamp(15px,1.2vw,17px);line-height:1.75;max-width:34em}
+.why-x{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:240px;direction:ltr}
+.why-x span{padding:5px 11px;border-radius:99px;font:700 13px system-ui,sans-serif;color:#E6E3FE;box-shadow:inset 0 0 0 1px #F8F7FF26;transition:background .4s,color .4s,box-shadow .4s;transition-delay:calc(var(--n)*90ms)}
+.why-r.on::before{transform:scaleX(1)}
+.why-r.on .why-k{color:#DAFF55;-webkit-text-stroke-color:#DAFF55;transform:translateX(-6px)}
+.why-r.on .why-x span:last-child{background:#DAFF55;color:#131124;box-shadow:none}
+.why-r:nth-child(even).on .why-k{color:#AB94FF;-webkit-text-stroke-color:#AB94FF}
+@media (max-width:760px){.why-r{grid-template-columns:1fr;gap:10px}.why-x{justify-content:flex-start;max-width:none;direction:rtl}.why-k{font-size:clamp(50px,15vw,72px)}}
+@media (prefers-reduced-motion:reduce){.why-k,.why-r::before,.why-x span{transition:none}}
 </style>
-  <div class="wrap" id="bqShow">
-    <div class="tvx-h"><h2>شوف وش <em>داخل فشار TV.</em></h2><p>مباريات، وأفلام، ومسلسلات. هذي عيّنة من المكتبة.</p></div>
-    <div class="tvx-set">
-      <div class="tvx-tv"><div class="tvx-scr" id="tvxS" aria-hidden="true">
-        <div class="tvx-bg"></div><div class="tvx-bg b"></div>
-        <div class="tvx-bar"><span class="lg">فشار <i>TV</i></span><span data-n="0">مسلسلات</span><span data-n="1">أفلام</span><span data-n="2">عربي</span><span data-n="3">مباريات</span><span class="ch" id="tvxCh">CH 01</span></div>
-        <div class="tvx-info" id="tvxI"></div>
-        <div class="tvx-row" id="tvxR"></div>
-      </div></div>
-    </div>
-    <div class="tvx-chs" id="tvxC" aria-label="اختر القسم"></div>
+  <div class="wrap">
+    <div class="why-h"><h2 id="whyT">ليش <em>فشار TV؟</em></h2><p>اللي يميّز اشتراكك معنا، من أول طلب لين تشغّله على جهازك.</p></div>
+    <ol class="why-l" id="whyL">
+      <li class="why-r"><span class="why-k" aria-hidden="true"><bdi>8K</bdi></span><div class="why-t"><b>جودة لين 8K</b><p>SD وHD وFHD و4K و8K، على حسب جهازك وسرعة النت عندك.</p></div><div class="why-x" aria-hidden="true"><span style="--n:0">SD</span><span style="--n:1">HD</span><span style="--n:2">FHD</span><span style="--n:3">4K</span><span style="--n:4">8K</span></div></li>
+      <li class="why-r"><span class="why-k" aria-hidden="true">فوري</span><div class="why-t"><b>تستلم اشتراكك فورًا</b><p>بعد الطلب توصلك بيانات الدخول (اسم المستخدم وكلمة المرور) وطريقة التشغيل على جهازك.</p></div></li>
+      <li class="why-r"><span class="why-k" aria-hidden="true">كامل</span><div class="why-t"><b>كل الباقات فيها نفس المحتوى</b><p>القنوات المباشرة، والمباريات، والمكتبة كاملة بنفس الجودة. الفرق في المدة فقط.</p></div></li>
+      <li class="why-r"><span class="why-k" aria-hidden="true"><bdi>12+3</bdi></span><div class="why-t"><b>سنة مع ٣ أشهر مجانًا</b><p>وكل ما طالت المدة قلّ سعر الشهر.</p></div></li>
+      <li class="why-r"><span class="why-k" aria-hidden="true">معك</span><div class="why-t"><b>نتابع معك لين يشتغل</b><p>نوصلك اشتراكك على طول بعد الدفع، ونتابع معك لين يشتغل عندك على كل أجهزتك.</p></div></li>
+    </ol>
   </div>
-<script>addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('show'),scr=document.getElementById('tvxS');if(!root||!scr)return;
- const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const S={};try{P.forEach(p=>p.shows.filter(x=>!x.soon).forEach(x=>S[x.s]={u:AS(p.id+'/'+x.s+'-poster.jpg'),t:x.t}))}catch(e){}
- const XS={eshref:'أشرف تيك'};
- const MS=id=>(window.ASSETS&&window.ASSETS["library/"+id+".webp"])||((typeof CONFIG!=="undefined"&&CONFIG.assets)||"/assets")+"/library/"+id+".webp?v=art122";
- const sh=k=>S[k]?{u:S[k].u,t:S[k].t}:XS[k]&&typeof AS==='function'?{u:AS(k+'-poster.jpg'),t:XS[k]}:null;
- const lib=([id,t])=>({u:MS(id),t});
- const W=[sh('breakingbad'),sh('got'),lib(["tt0141842","The Sopranos"]),lib(["tt7366338","Chernobyl"]),lib(["tt0185906","Band of Brothers"]),lib(["tt0306414","The Wire"]),lib(["tt3032476","Better Call Saul"]),lib(["tt1475582","Sherlock"]),lib(["tt11126994","Arcane"]),lib(["tt2560140","Attack on Titan"]),lib(["tt8420184","The Last Dance"]),lib(["tt0386676","The Office"])].filter(Boolean);
- const M=[["tt0111161","The Shawshank Redemption"],["tt0068646","The Godfather"],["tt0468569","The Dark Knight"],["tt1375666","Inception"],["tt0816692","Interstellar"],["tt0133093","The Matrix"],["tt0110912","Pulp Fiction"],["tt0109830","Forrest Gump"],["tt0172495","Gladiator"],["tt0120815","Saving Private Ryan"],["tt0167260","The Lord of the Rings: The Return of the King"],["tt0103064","Terminator 2: Judgment Day"]].map(lib);
- const A=['rashash','alasouf','alaasha','alhayba','btoloualrouh','alrawabi','eshref'].map(sh).filter(Boolean);
- const SP=[['دوري روشن','SPL','linear-gradient(160deg,#0a7a3b,#032a15)'],['الدوريات الأوروبية','EU','linear-gradient(160deg,#1d3fd6,#0a1240)'],['البطولات الكبيرة','CUP','linear-gradient(160deg,#c79d00,#3d2a00)'],['دوري روشن','SPL','linear-gradient(160deg,#5b2a86,#140f26)'],['الدوريات الأوروبية','EU','linear-gradient(160deg,#a50044,#2a0012)'],['البطولات الكبيرة','CUP','linear-gradient(160deg,#0e7a46,#05361f)'],['دوري روشن','SPL','linear-gradient(160deg,#1d5fd6,#08204a)']].map(([t,s,g])=>({t,s,g}));
- const CH=[{n:'مسلسلات عالمية',k:'مسلسل',p:'عيّنة من المسلسلات العالمية في المكتبة.',L:W},{n:'أفلام',k:'فلم',p:'عيّنة من الأفلام في المكتبة.',L:M},{n:'عربي وخليجي',k:'عربي وخليجي',p:'عيّنة من المسلسلات العربية والخليجية في المكتبة.',L:A},{n:'مباريات',k:'رياضة',p:'دوري روشن، والدوريات الأوروبية، والبطولات الكبيرة، مباشرة على جهازك.',L:SP,sport:1}].filter(c=>c.L.length);
- const PITCH='<div class="tvx-pitch"><svg viewBox="0 0 160 100" fill="none" stroke="#fff" stroke-width=".8"><rect x="2" y="2" width="156" height="96"/><line x1="80" y1="2" x2="80" y2="98"/><circle cx="80" cy="50" r="13"/><rect x="2" y="27" width="22" height="46"/><rect x="136" y="27" width="22" height="46"/><rect x="2" y="39" width="8" height="22"/><rect x="150" y="39" width="8" height="22"/></svg></div>';
- const bgs=[...scr.querySelectorAll('.tvx-bg')],I=document.getElementById('tvxI'),R=document.getElementById('tvxR'),C=document.getElementById('tvxC'),chip=document.getElementById('tvxCh'),tabs=[...scr.querySelectorAll('.tvx-bar [data-n]')];
- let c=0,f=0,front=0,timer=null,chTimer=null,man=false,vis=true;const T=9000,FT=2200;
- C.innerHTML=CH.map((x,i)=>`<button type="button" aria-pressed="${i===0}" data-c="${i}"><i>0${i+1}</i>${x.n}</button>`).join('');
- const setBg=u=>{const nb=bgs[1-front];if(u){nb.style.backgroundImage='url("'+u+'")';nb.innerHTML=''}else{nb.style.backgroundImage='none';nb.innerHTML=PITCH}nb.style.opacity=1;bgs[front].style.opacity=0;front=1-front};
- const focus=i=>{const x=CH[c],it=x.L[i%x.L.length];f=i;[...R.children].forEach((e,j)=>e.classList.toggle('on',j===i%R.children.length));
-  setBg(x.sport?null:it.u);
-  I.innerHTML=x.sport?`<span class="tvx-live">LIVE</span><b>بثوث المباريات</b><p>${x.p}</p><span class="tvx-play">شاهد الآن</span>`:`<small>${x.k}</small><b>${it.t}</b><p>${x.p}</p><span class="tvx-play">شاهد الآن</span>`};
- const draw=(i,anim)=>{c=i;const x=CH[c],n=innerWidth<=760?4:7;const L=x.L.slice(0,n);
-  R.innerHTML=x.sport?L.map(o=>`<div class="lc" style="--g:${o.g}"><small>${o.s}</small>${o.t}</div>`).join(''):L.map(o=>`<div><img alt="" loading="lazy" decoding="async" src="${o.u}"></div>`).join('');
-  C.style.setProperty('--t',(L.length*(man?FT:Math.round(T/7)))+'ms');tabs.forEach((t,j)=>t.classList.toggle('on',j===Math.min(c,3)));chip.textContent='CH 0'+(c+1);
-  [...C.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===c));
-  if(anim&&!RM){scr.classList.remove('zap');void scr.offsetWidth;scr.classList.add('zap')}
-  focus(0)};
- const next=()=>{if(!vis)return;const n=R.children.length;if(f+1<n)focus(f+1);else if(!man)draw((c+1)%CH.length,true);else focus(0)};
- C.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;man=true;root.classList.add('man');draw(+b.dataset.c,true);restart()});
- const restart=()=>{clearInterval(timer);if(!RM)timer=setInterval(next,man?FT:Math.round(T/7))};
- draw(0,false);
- if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)}).observe(scr);
- restart();
- let w=innerWidth;addEventListener('resize',()=>{if((innerWidth<=760)!==(w<=760)){w=innerWidth;draw(c,false)}});
-})</script>
+<script>addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('whyL');if(!L)return;const R=[...L.children];
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){R.forEach(r=>r.classList.add('on'));return}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -35% 0px'});R.forEach(r=>io.observe(r))})</script>
 </section>
 
 <section class="barq bq2" id="barq" aria-label="مميزات فشار TV">
@@ -1437,7 +1375,7 @@ body:has(#co.co) .fly2{display:none}
  <div class="ft-top">
   <div class="ft-ab"><a class="ft-lg" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><b>فشار</b></a>
    <h3>من نحن</h3><p>فشار متجر سعودي للاشتراكات الرقمية. نوصلك اشتراكك على طول بعد الدفع، ونتابع معك لين يشتغل عندك على كل أجهزتك.</p></div>
-  <div class="ft-col" role="navigation" aria-label="أقسام المتجر"><h3>المتجر</h3><a href="#show">وش داخل فشار TV</a><a href="#barq">المميزات</a><a href="#shop">الباقات</a><a href="#reviews">التقييمات</a><a href="#how">طريقة التسليم</a><a href="#faq">الأسئلة</a></div>
+  <div class="ft-col" role="navigation" aria-label="أقسام المتجر"><h3>المتجر</h3><a href="#show">ليش فشار TV</a><a href="#barq">المميزات</a><a href="#shop">الباقات</a><a href="#reviews">التقييمات</a><a href="#how">طريقة التسليم</a><a href="#faq">الأسئلة</a></div>
   <div class="ft-col ft-o" role="navigation" aria-label="السياسات"><h3>السياسات</h3><a href="#" data-pol="terms">سياسة الاستخدام</a><a href="#" data-pol="privacy">سياسة الخصوصية</a><a href="#" data-pol="refund">سياسة الاسترجاع</a></div>
   <div class="ft-col" id="ftCt"><h3>تواصل معنا</h3><span class="ft-o">واتساب: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">الإيميل: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">أوقات الدعم: <span class="ft-ph">يعبّيه نايف</span></span></div>
  </div>
