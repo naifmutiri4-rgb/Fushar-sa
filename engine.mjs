@@ -145,6 +145,13 @@ if(!get('migration','fushartv')){
  })
 }
 
+// one-time: the 15-month Fushar TV plan was dearer per month than 12 months (119 vs 89); owner approved 99
+if(!get('migration','ftv15at99')){
+ const ftv=planInfo.findIndex(p=>p.key==='fushartv'),plans=JSON.parse(settings().prices)
+ const d=planInfo[ftv]?.months.indexOf(15)
+ if(ftv>=0&&d>=0&&plans[ftv]?.[d]===119){plans[ftv][d]=99;db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans));db.prepare('INSERT INTO audit(actor,action) VALUES(?,?)').run('النظام','سعر فشار TV سنة + ٣ أشهر: ١١٩ ← ٩٩ ريال')}
+ put('migration','ftv15at99',{at:new Date().toISOString()})
+}
 
 db.exec(`CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, sku TEXT, secret BLOB, assigned INTEGER);
 CREATE TABLE IF NOT EXISTS holds(id INTEGER PRIMARY KEY,deadline INTEGER);
@@ -368,6 +375,7 @@ async function handle(req,res){
   if(path==='/assets/premium.mp4')return file('assets/premium.mp4','video/mp4')
   if(path==='/assets/how.mp4'||path==='/how.mp4'||path==='/store/how.mp4')return file('assets/how.mp4','video/mp4')
   if(path==='/admin/fonts.js')return file('admin/fonts.js','text/javascript')
+  if(['/terms','/privacy','/refund'].includes(path))return file('pages'+path+'.html','text/html; charset=utf-8')
   if(path==='/Fushar.zip'&&authorized&&role==='owner'&&!existsSync('Fushar.zip'))return send(404,{message:'احتفظ بنسخة المشروع الأصلية'})
   if(!authorized && ['/index-download.html','/storefront.zip','/Fushar.zip'].includes(path)){
    res.writeHead(302,{Location:'/admin/'})
@@ -420,7 +428,7 @@ async function handle(req,res){
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
   sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000})
   log(name,'دخول')
-  res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=28800')
+  res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=28800')
   return send(200,{})
  }
  if(path==='/api/receipt'){
@@ -452,7 +460,7 @@ async function handle(req,res){
   const {phone,items,method,key,code=''}=body
   check(typeof code==='string')
   if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
-  check(typeof phone==='string'&&/^05[0-9]{8}$/.test(phone)&&typeof key==='string'&&/^[-a-f0-9]{36}$/.test(key)&&Number.isInteger(method)&&method>=0&&method<=4)
+  check(typeof phone==='string'&&/^(05[0-9]{8}|\+9715[0-9]{8}|\+96[58][0-9]{8}|\+97[34][0-9]{8})$/.test(phone)&&typeof key==='string'&&/^[-a-f0-9]{36}$/.test(key)&&Number.isInteger(method)&&method>=0&&method<=4)
   const result=transaction(()=>{
    const old=db.prepare('SELECT id FROM orders WHERE token=?').get(key)
    if(old)return old
@@ -474,7 +482,7 @@ async function handle(req,res){
   return send(200,{id:result.id})
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
- if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
+ if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
  if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image'].includes(path))&&!(role==='sales'&&(path==='/api/status'||(path==='/api/record'&&['ticket','note','expiry'].includes(body.kind)))))return send(403,{})
  expire()
  if(path==='/api/image'){
@@ -512,7 +520,7 @@ async function handle(req,res){
   }
   else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,scryptSync(body.password,salt,64),actor)
   for(const [key,user] of sessions)if(user.actor===actor||(role==='owner'&&user.role==='owner'))sessions.delete(key)
-  res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0')
+  res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0')
   log(actor,'تغيير كلمة المرور')
  }else if(path==='/api/product'){
   transaction(()=>{

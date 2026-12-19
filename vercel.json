@@ -1,8 +1,20 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p dist/admin && cp -R assets dist/ && cp admin/fonts.js dist/admin/ && cp seo/robots.txt seo/sitemap.xml dist/",
+  "buildCommand": "mkdir -p dist/admin && cp -R assets dist/ && cp admin/fonts.js dist/admin/ && cp seo/robots.txt seo/sitemap.xml dist/ && cp -R pages dist/",
   "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/terms",
+      "destination": "/pages/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/pages/privacy.html"
+    },
+    {
+      "source": "/refund",
+      "destination": "/pages/refund.html"
+    },
     {
       "source": "/",
       "destination": "/api/panel?route=/"

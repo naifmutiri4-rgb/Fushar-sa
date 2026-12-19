@@ -424,7 +424,7 @@ const dur=i=>data?.durations?.[i]||durations
 const live=i=>data?.records.product[i]?.state!=='deleted'
 // Fushar TV: suggested prices (placeholders only) and the provider's floor in riyals ($2/$3.5/$6.5/$12 × 3.75)
 const isFtv=i=>dur(i).length===5
-const suggested=i=>isFtv(i)?[19,39,59,89,119]:[]
+const suggested=i=>isFtv(i)?[19,39,59,89,99]:[]
 const floor=i=>isFtv(i)?[7.5,13.2,24.4,45,45]:[]
 const states=['بانتظار التسليم','تم التسليم','بانتظار الدفع','ملغي','مسترد']
 let data
@@ -575,6 +575,7 @@ function dashboard(){
  bars.scrollLeft=bars.scrollWidth
 
 }
+const waNum=p=>String(p).startsWith('+')?String(p).slice(1):'966'+String(p).slice(1)
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const dateNow=()=>dayKey(new Date())
 const entries=kind=>Object.entries(data.records[kind])
@@ -986,7 +987,7 @@ function insight(name){
   if(soon.length)act='<button type="button" onclick="copyText('+escapeText(JSON.stringify([...new Set(soon.map(x=>x.order.phone))].join('\n')))+',this)">نسخ أرقام اللي ينتهي اشتراكهم خلال أسبوع</button>'
   break}
  case 'المدفوعات':{
-  const methods=['Apple Pay','مدى','Visa','Mastercard','PayPal'].map((m,i)=>[m,paid.filter(x=>x.method===i).length]).sort((a,b)=>b[1]-a[1])
+  const methods=['Apple Pay','مدى','Visa','Mastercard','STC Pay'].map((m,i)=>[m,paid.filter(x=>x.method===i).length]).sort((a,b)=>b[1]-a[1])
   t=tile('المحصّل',riyal(sum(paid)))+tile('أكثر وسيلة',paid.length?methods[0][0]:'—',paid.length?pct(methods[0][1],paid.length)+' من الطلبات':'')+tile('بانتظار التأكيد',riyal(sum(o.filter(x=>x.status===2))))
   break}
  case 'المخزون':{
@@ -1162,12 +1163,12 @@ function extra(name){
   const ends=mine.flatMap(o=>o.items.map((_,i)=>rec.expiry[o.id+'-'+i]?.end)).filter(Boolean).sort(),device=mine.map(o=>o.info?.device).find(Boolean)
   return line('<bdi title="'+escapeText(phone)+'">'+escapeText(String(phone).replace(/^(.{3}).+(.{4})$/,'$1***$2'))+'</bdi> · '+money(mine.filter(o=>o.status<2))+' · '+num(mine.length)+(mine.length>1?' طلبات':' طلب')+'<br><small>'+[device?'الجهاز '+escapeText(device):'',ends.length?'ينتهي '+ends.at(-1):'',escapeText(rec.note[phone]?.text)].filter(Boolean).join(' · ')+'</small>',editButton('note',phone,'ملاحظة')+mine.map(o=>button('#'+o.id,'detail('+orders.indexOf(o)+')')).join(''))
  }).join('')||empty
- case 'المدفوعات':return ['Apple Pay','مدى','Visa','Mastercard','PayPal'].map((m,i)=>line(m,money(paid.filter(o=>o.method===i)))).join('')+paid.map(o=>line('#'+o.id+' · '+money([o]),editButton('fees',o.id,'الرسوم · '+(rec.fees[o.id]?.amount||0)))).join('')
+ case 'المدفوعات':return ['Apple Pay','مدى','Visa','Mastercard','STC Pay'].map((m,i)=>line(m,money(paid.filter(o=>o.method===i)))).join('')+paid.map(o=>line('#'+o.id+' · '+money([o]),editButton('fees',o.id,'الرسوم · '+(rec.fees[o.id]?.amount||0)))).join('')
  case 'التقارير والأرباح':return button('تصدير Excel بصيغة CSV','exportSales()')+button('طباعة / PDF','window.print()')+profitability(paid)
  case 'الاشتراكات':return orders.map((o,k)=>o.status===1?line('#'+o.id+' · '+o.items.map(x=>names[x.id]+' '+dur(x.id)[x.d]+' × '+x.q).join('، '),button('التفاصيل','detail('+k+')')):'').join('')||empty
  case 'التجديدات':return orders.filter(o=>o.status===1).flatMap(o=>o.items.map((x,i)=>{
   const key=o.id+'-'+i,end=rec.expiry[key]?.end
-  return line('#'+o.id+' · '+names[x.id]+' · '+o.phone+'<br>'+(end?end+' · '+(daysLeft(end)<0?'منتهي':'متبقي '+num(daysLeft(end))+' يوم'):'حدّد تاريخ الانتهاء'),editButton('expiry',key,'تجديد')+(end&&daysLeft(end)<=7&&data.role!=='view'?'<a class="waBtn" target="_blank" rel="noopener" href="https://wa.me/966'+o.phone.slice(1)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. اشتراكك ('+dur(x.id)[x.d]+') '+(daysLeft(end)<0?'انتهى':'ينتهي')+' بتاريخ '+end+'. تبي نجدده لك؟')+'">تذكير بواتساب</a>':''))
+  return line('#'+o.id+' · '+names[x.id]+' · '+o.phone+'<br>'+(end?end+' · '+(daysLeft(end)<0?'منتهي':'متبقي '+num(daysLeft(end))+' يوم'):'حدّد تاريخ الانتهاء'),editButton('expiry',key,'تجديد')+(end&&daysLeft(end)<=7&&data.role!=='view'?'<a class="waBtn" target="_blank" rel="noopener" href="https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. اشتراكك ('+dur(x.id)[x.d]+') '+(daysLeft(end)<0?'انتهى':'ينتهي')+' بتاريخ '+end+'. تبي نجدده لك؟')+'">تذكير بواتساب</a>':''))
  })).join('')||empty
  case 'التذكيرات':return '<p>تذكيرات داخلية لك وللفريق، مثل موعد متابعة عميل أو تجديد. حالات الطلبات والمخزون تجدها في «نظرة عامة».</p>'+collection('alert',(k,v)=>escapeText(v.date)+' · '+escapeText(v.title))
  case 'السلات المتروكة':return '<p>سلات مجهولة بعد ٣٠ دقيقة من آخر تحديث، محفوظة لمدة ٣٠ يومًا.</p>'+(entries('cart').filter(([,v])=>Date.now()-v.time>=1800000).map(([k,v])=>line(v.lines.map(x=>names[x.id]+' × '+x.q).join('، ')+' · '+num(v.total/100)+' ريال',new Date(v.time).toLocaleDateString('ar-SA')+eraseButton('cart',k))).join('')||empty)
@@ -1249,7 +1250,7 @@ function workbar(){
  const a=entries(actions[page]).map(([,v])=>v.end<dateNow()?2:v.start>dateNow()?1:0)
  info=meters(['نشط','مجدول','منتهي'].map((s,i)=>[s,a.filter(x=>x===i).length,'sectionTerm('+i+')']),a.length)
  }
- if([5,15].includes(page))info=meters(['Apple Pay','مدى','Visa','Mastercard','PayPal'].map((s,i)=>[s,paid.filter(o=>o.method===i).length]),paid.length)
+ if([5,15].includes(page))info=meters(['Apple Pay','مدى','Visa','Mastercard','STC Pay'].map((s,i)=>[s,paid.filter(o=>o.method===i).length]),paid.length)
  if(page===0&&owner)info=meters([['بانتظار التسليم',counts[0],'navigate(1,states[0])'],['مدد منخفضة أو نافدة',low.length,'navigate(6)'],['تجديد خلال أسبوع',expiry.filter(x=>x>=0&&x<=7).length,'navigate(4)']],Math.max(1,counts[0],low.length,expiry.filter(x=>x>=0&&x<=7).length))
  if(page===10){const a=entries('ticket');info=meters(['جديدة','قيد المعالجة','مغلقة'].map(s=>[s,a.filter(([,v])=>v.state===s).length]),a.length)}
  if(page===28){const a=entries('review');info=meters([['منشور',a.filter(([,v])=>v.state==='published').length],['بانتظار المراجعة',a.filter(([,v])=>v.state!=='published').length]],a.length)}
@@ -1354,13 +1355,13 @@ function detail(k){
  modal.onclose=()=>modal.classList.remove('orderPage')
  const s=o.status
  editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+x.q+' · '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p>'+(o.info.mac?'<p><span>MAC (طلب سابق)</span><bdi dir="ltr">'+escapeText(o.info.mac)+'</bdi></p>':''):'')+
- '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','PayPal'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+'</p>'+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
+ '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+'</p>'+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
  if(data.role!=='view'){
   const intro='مرحبًا، معك فشار TV. بخصوص طلبك #'+o.id+' ('+o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d]).join('، ')+')'+(o.info?.device?' على جهاز '+o.info.device:'')+'.'
   editor.innerHTML+='<fieldset class="loginSend"><legend>بيانات الدخول من المزوّد</legend><div class="priceInputs"><label>اسم المستخدم<input name="waUser" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label><label>كلمة المرور<input name="waPass" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label></div><small>ما تنحفظ في اللوحة. تنضاف لرسالة الواتساب بس.</small></fieldset><a class="waBtn" id="waSend" target="_blank" rel="noopener">رسالة التفعيل بواتساب</a>'+button('طباعة الطلب','window.print()')+data.audit.filter(x=>x.action.split(' ').includes('#'+o.id)).map(x=>line(escapeText(x.action),x.time)).join('')
   const wa=editor.querySelector('#waSend'),u=editor.elements.waUser,pw=editor.elements.waPass
-  const sync=()=>{const user=u.value.trim(),pass=pw.value.trim();wa.href='https://wa.me/966'+o.phone.slice(1)+'?text='+encodeURIComponent(intro+(user||pass?'\nاسم المستخدم: '+user+'\nكلمة المرور: '+pass:''))}
+  const sync=()=>{const user=u.value.trim(),pass=pw.value.trim();wa.href='https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent(intro+(user||pass?'\nاسم المستخدم: '+user+'\nكلمة المرور: '+pass:''))}
   u.oninput=pw.oninput=sync;sync()
  }
  editor.onsubmit=e=>{
