@@ -123,6 +123,7 @@ const durationsOf=i=>planInfo[i]?.labels.length?planInfo[i].labels:['شهر','٣
 const monthsOf=(i,d)=>planInfo[i]?.months[d]??[1,3,12][d]
 const gone=p=>p?.state==='hidden'||p?.state==='deleted'
 const catalog=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[2])
+const slugs=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[1])
 // one-time: retire the old platform products (kept for order history) and make sure Fushar TV exists at its slot
 if(!get('migration','fushartv')){
  const ftv=planInfo.findIndex(p=>p.key==='fushartv')
@@ -284,7 +285,7 @@ function adminData(role,actor,prices,sid){
   order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
  }
- const result={prices,role,actor,catalog,durations:prices.map((_,i)=>durationsOf(i)),orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
+ const result={prices,role,actor,catalog,slugs,durations:prices.map((_,i)=>durationsOf(i)),orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
  if(owner){
   result.otp=!!get('security','otp')
   result.telegram=!!(process.env.TELEGRAM_BOT_TOKEN&&process.env.TELEGRAM_CHAT_ID)

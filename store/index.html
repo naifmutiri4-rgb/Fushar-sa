@@ -1487,7 +1487,7 @@ P.flatMap(p=>p.shows).forEach((show,i)=>{
 })
 if(publicData.theme){
  const lines=document.querySelectorAll('h1 .ln .ap')
- if(lines.length>=2){lines[0].textContent=publicData.theme.first;lines[1].textContent=publicData.theme.second}
+ if(lines.length>=2){lines[0].textContent=publicData.theme.first;{const v=publicData.theme.second,k=v.indexOf('فشار TV');lines[1].textContent=k<0?v:v.slice(0,k);if(k>=0){const em=document.createElement('em');em.textContent='فشار TV';lines[1].append(em,v.slice(k+7))}}}
 }
 if(publicData.contact){
  const support=document.createElement('a')
@@ -1503,12 +1503,6 @@ if(publicData.contact){
   banner.textContent=style.banner
   banner.style.cssText='padding:14px;text-align:center;background:'+style.color+';color:#151328'
   document.querySelector('#shop').prepend(banner)
- }
- const area=document.querySelector('#shop .wrap')
- for(const bundle of Object.values(publicData.bundles)){
-  const message=document.createElement('p')
-  message.textContent=bundle.title+' · خصم '+bundle.percent+'٪ عند شراء المنصتين معًا'
-  area.prepend(message)
  }
  const reviews=publicData.reviews,form=$('#shareReview'),result=$('#reviewResult')
  const average=reviews.length?(reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length).toFixed(1):''
