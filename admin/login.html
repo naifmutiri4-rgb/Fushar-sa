@@ -154,6 +154,6 @@ document.querySelector('form').onsubmit=async e=>{
  if(check.ok)location.replace('/admin')
  else document.querySelector('p').textContent='افتح لوحة الإدارة في تبويب مستقل للسماح بحفظ الجلسة.'
 }
- else document.querySelector('p').textContent=response.status===429?'حاول بعد دقيقة':'تحقق من بيانات الدخول ورمز التحقق'
+ else document.querySelector('p').textContent=response.status===429?'محاولات كثيرة، حاول بعد ١٥ دقيقة':'بيانات الدخول غير صحيحة'
 }
 </script></html>

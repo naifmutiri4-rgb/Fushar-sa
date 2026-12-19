@@ -2036,7 +2036,7 @@ render();
 
 {let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY;document.documentElement.classList.toggle('nd',y>ly&&y>200);ly=y},{passive:true})}
 /* ---------- account: OTP sign-in (preview) ---------- */
-const ACC={u:LS.get('fashar-user'),o:LS.get('fashar-orders')||[]};window.ACC=ACC;
+const ACC={u:null,o:[]};try{localStorage.removeItem('fashar-user');localStorage.removeItem('fashar-orders')}catch(e){}/* customer details stay in memory only; orders come from the server */;window.ACC=ACC;
 const AU=$('#au');let amode='ph',aTo='',aTm=0,aFrom=null;
 AU.querySelectorAll('.aup h2').forEach(h=>{if(!h.querySelector('span'))h.innerHTML='<span>'+h.innerHTML+'</span>'});
 const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
@@ -2048,11 +2048,14 @@ const apg=k=>{
  AU.querySelectorAll('.aup').forEach(p=>{const on=+p.dataset.ap===k;p.classList.toggle('on',on);if(on)[...p.children].forEach((c,i)=>c.style.setProperty('--i',i))});
   if(!matchMedia("(any-pointer: coarse)").matches)setTimeout(()=>{const f=AU.querySelector(`.aup[data-ap="${k}"] input:not([hidden]),.aup[data-ap="${k}"] .btn`);f&&f.focus()},80)};
 const accUI=()=>{const u=ACC.u,b=$('#accBtn');b.classList.toggle('in',!!u);$('#accI').textContent=u?(u.nm||'؟').trim().charAt(0):'';b.setAttribute('aria-label',u?'حسابي':'سجّل دخولك')};
-window.saveOrder=o=>{ACC.o.unshift(o);ACC.o=ACC.o.slice(0,20);LS.set('fashar-orders',ACC.o)};
+
 const fmtD=t=>new Intl.DateTimeFormat('ar-SA',{day:'numeric',month:'long'}).format(t);
 const prof=()=>{const u=ACC.u;$('#auAv').textContent=(u.nm||'؟').charAt(0);$('#auHi').innerHTML='<span>هلا '+esc(u.nm||'')+'</span>';
   $('#auId').innerHTML=[u.ph?`<bdi dir="ltr">${esc(u.ph)}</bdi>`:'',u.em?`<bdi dir="ltr">${esc(u.em)}</bdi>`:''].filter(Boolean).join(' · ');
-  $('#auOr').innerHTML=ACC.o.length?ACC.o.map((o,k)=>`<div class="or2" style="--k:${k}"><div><b>${o.items.map(i=>'اشتراك '+esc(i.n)+' · '+esc(i.d)).join('، ')}</b><small>${fmtD(o.at)} · ${esc(o.pay)}</small></div><span>${fa(o.t)} ريال</span></div>`).join(''):'<div class="none2"><b>ما عندك طلبات للحين</b>أول طلب تسويه يطلع هنا.</div>'};
+  const none='<div class="none2"><b>ما عندك طلبات على هذا الجهاز</b>طلباتك تطلع هنا، أو افتح رابط الاستلام اللي وصلك.</div>',ST=['بانتظار التسليم','تم التسليم','بانتظار الدفع','ملغي','مسترد']
+  $('#auOr').innerHTML=none
+  fetch('/api/claim',{method:'POST',headers:{'X-Fushar':'1'},body:'{}'}).then(r=>r.ok?r.json():{orders:[]}).then(j=>{const os=j.orders||[];if(!os.length)return
+   $('#auOr').innerHTML=os.map((o,k)=>`<div class="or2" style="--k:${k}"><div><b>${o.items.map(i=>{const pl=Object.values(CONFIG.plans)[i.id]||[];return 'اشتراك '+esc(P[i.id]?.name||publicData.products?.[i.id]?.name||'فشار TV')+' · '+esc(pl[i.d]?.d||'')}).join('، ')}</b><small>${fmtD(new Date(o.created.replace(' ','T')+'Z'))} · ${ST[o.status]||''}</small></div></div>`).join('')}).catch(()=>{})};
 const openA=o=>{if(!o)window.__aa=null;if(o){aFrom=document.activeElement;AU.classList.add('on');document.body.style.overflow='hidden';if(ACC.u){prof();apg(4)}else apg(1)}
   else{AU.classList.remove('on');clearInterval(aTm);document.body.style.overflow=document.documentElement.classList.contains('pp-on')?'hidden':'';aFrom&&aFrom.focus()}};
 const tick=()=>{let n=59;$('#auRe').hidden=true;clearInterval(aTm);const rg=$('#auRg');rg.innerHTML='<circle class="tr" cx="10" cy="10" r="8"/><circle class="pr" cx="10" cy="10" r="8"/>';rg.removeAttribute('hidden');const f=()=>{$('#auTm').textContent=n>0?`تقدر تطلب رمز جديد بعد ${fa(n)} ثانية`:'';if(n<=0){clearInterval(aTm);$('#auRe').hidden=false;$('#auRg').setAttribute('hidden','')}n--};f();aTm=setInterval(f,1000)};
@@ -2081,8 +2084,8 @@ AU.addEventListener('click',e=>{const t=e.target;
     let ph=amode==='ph'?aTo:'',em=amode==='em'?aTo:'';
     if(amode==='ph'){const v=($('#auE2').value||'').trim();if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){$('#aue3').textContent='الإيميل مو صحيح.';return}em=v}
     else{const v=$('#auP2').value.replace(/\D/g,'');if(!/^05\d{8}$/.test(v)){$('#aue3').textContent='اكتب رقم جوال يبدأ بـ 05.';$('#auP2').focus();return}ph=v}
-    ACC.u={nm,ph,em};LS.set('fashar-user',ACC.u);accUI();prof();apg(4);if(window.__aa){const f=window.__aa;window.__aa=null;setTimeout(()=>{openA(false);f()},700)}return}
-  if(t.closest('#auOut')){ACC.u=null;LS.set('fashar-user',null);accUI();openA(false)}});
+    ACC.u={nm,ph,em};accUI();prof();apg(4);if(window.__aa){const f=window.__aa;window.__aa=null;setTimeout(()=>{openA(false);f()},700)}return}
+  if(t.closest('#auOut')){ACC.u=null;accUI();openA(false)}});
 $('#accBtn').addEventListener('click',()=>openA(true));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&AU.classList.contains('on')){e.stopImmediatePropagation();openA(false)}},true);
 accUI();render();

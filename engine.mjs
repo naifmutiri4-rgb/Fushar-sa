@@ -15,12 +15,17 @@ const db=new DatabaseSync(database)
 db.exec(`CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, salt TEXT, hash BLOB, prices TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, phone TEXT, method INTEGER, items TEXT, total INTEGER, status INTEGER DEFAULT 2, created TEXT DEFAULT CURRENT_TIMESTAMP)`)
 const token=()=>randomBytes(24).toString('hex')
+// Passwords: scrypt (memory-hard) at OWASP's parameters N=2^17, r=8, p=1. Salts marked v2$ use them;
+// older hashes are upgraded on the next successful login.
+const KDF={N:131072,r:8,p:1,maxmem:160*1024*1024}
+const newSalt=()=>'v2$'+token()
+const hashPw=(password,salt)=>scryptSync(password,salt,64,salt.startsWith('v2$')?KDF:{})
 const settings=()=>db.prepare('SELECT * FROM settings WHERE id=1').get()
 if(!settings()){
  const password=process.env.ADMIN_PASSWORD
  if(!strong(password)) throw Error('Set ADMIN_PASSWORD with 8+ characters, a number and a special character')
- const salt=token()
- db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,scryptSync(password,salt,64),JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
+ const salt=newSalt()
+ db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,hashPw(password,salt),JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
 }
 const sessions=new Map()
 db.exec('CREATE TABLE IF NOT EXISTS runtime(id INTEGER PRIMARY KEY, value TEXT)')
@@ -676,10 +681,19 @@ async function handle(req,res){
   if(attempts.filter(t=>t.ip===ip).length>=5||attempts.length>=40)return send(429,{})
   attempts.push({ip,at:Date.now()})
   const name=typeof body.name==='string'?body.name.trim():''
-  check(/^[a-zA-Z0-9_-]{3,24}$/.test(name)&&typeof body.password==='string'&&body.password.length<=300)
+  if(!/^[a-zA-Z0-9_-]{3,24}$/.test(name)||typeof body.password!=='string'||body.password.length>300)return send(401,{})
+  // one account locks for 15 minutes after 10 failures, from any address
+  const account=createHash('sha256').update('acct:'+name.toLowerCase()).digest('hex').slice(0,20)
+  if(limited('account',account,10,900000))return send(429,{})
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
-  if(!user||!timingSafeEqual(scryptSync(body.password,user.salt,64),user.hash))return send(401,{})
-  if(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp))return send(401,{})
+  // same work and the same answer whether the name exists or not
+  const good=timingSafeEqual(hashPw(body.password,user?.salt||'v2$'+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
+  if(!good||(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp))){hit('account',account);return send(401,{})}
+  if(!user.salt.startsWith('v2$')){
+   const salt=newSalt()
+   if(name===ownerLogin)db.prepare('UPDATE settings SET salt=?,hash=? WHERE id=1').run(salt,hashPw(body.password,salt))
+   else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,hashPw(body.password,salt),name)
+  }
   attempts.pop()
   const id=token()
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
@@ -722,6 +736,7 @@ async function handle(req,res){
   return send(200,{})
  }
  if(path==='/api/cart'){
+  {const ip=ipOf(req);if(limited('cart',ip,60,600000))return send(429,{});hit('cart',ip)}
   check(typeof body.key==='string'&&Array.isArray(body.items))
   check(/^[a-f0-9-]{36}$/.test(body.key))
   const phone=typeof body.phone==='string'&&/^(05[0-9]{8}|\+9715[0-9]{8}|\+96[58][0-9]{8}|\+97[34][0-9]{8})$/.test(body.phone)?body.phone:''
@@ -793,26 +808,26 @@ async function handle(req,res){
   if(body.remove)db.prepare('DELETE FROM staff WHERE name=?').run(body.name)
   else{
    check(['catalog','sales','view'].includes(body.role)&&strong(body.password),'كلمة المرور تحتاج ٨ خانات على الأقل مع رقم ورمز خاص')
-   const salt=token()
-   db.prepare('INSERT OR REPLACE INTO staff VALUES(?,?,?,?)').run(body.name,salt,scryptSync(body.password,salt,64),body.role)
+   const salt=newSalt()
+   db.prepare('INSERT OR REPLACE INTO staff VALUES(?,?,?,?)').run(body.name,salt,hashPw(body.password,salt),body.role)
   }
   for(const [key,value] of sessions)if(value.actor===body.name)sessions.delete(key)
   log(actor,'تحديث حساب '+body.name)
  }else if(path==='/api/password'){
   const account=role==='owner'?config:db.prepare('SELECT * FROM staff WHERE name=?').get(actor)
-  check(typeof body.old==='string'&&timingSafeEqual(scryptSync(body.old,account.salt,64),account.hash),'كلمة المرور الحالية غير صحيحة')
+  check(typeof body.old==='string'&&timingSafeEqual(hashPw(body.old,account.salt),account.hash),'كلمة المرور الحالية غير صحيحة')
   check(strong(body.password)&&body.old!==body.password,'اختر كلمة جديدة من ٨ خانات على الأقل مع رقم ورمز خاص')
-  const salt=token()
+  const salt=newSalt()
   if(role==='owner'){
    const login=body.newLogin??ownerLogin
    check(typeof login==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(login)&&!db.prepare('SELECT 1 FROM staff WHERE name=?').get(login),'اسم غير متاح')
-   const hash=scryptSync(body.password,salt,64)
+   const hash=hashPw(body.password,salt)
    transaction(()=>{
     put('security','ownerLogin',login)
     db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,hash)
    })
   }
-  else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,scryptSync(body.password,salt,64),actor)
+  else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,hashPw(body.password,salt),actor)
   for(const [key,user] of sessions)if(user.actor===actor||(role==='owner'&&user.role==='owner'))sessions.delete(key)
   res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0')
   log(actor,'تغيير كلمة المرور')
@@ -849,7 +864,7 @@ async function handle(req,res){
   const enabled=!!get('security','otp')
   const session=sessions.get(sid)
   const seed=enabled?masterKey():session.seed
-  check(seed&&validOtp(seed,body.otp)&&typeof body.password==='string'&&timingSafeEqual(scryptSync(body.password,config.salt,64),config.hash),'تحقق من كلمة المرور والرمز')
+  check(seed&&validOtp(seed,body.otp)&&typeof body.password==='string'&&timingSafeEqual(hashPw(body.password,config.salt),config.hash),'تحقق من كلمة المرور والرمز')
   if(enabled)drop('security','otp')
   else put('security','otp',seal(seed.toString('hex')).toString('base64'))
   delete session.seed
