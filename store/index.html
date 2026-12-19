@@ -840,7 +840,12 @@ body:has(#co.co) .fly2{display:none}
 #reviewWall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:16px 0}
 #reviewWall article{padding-block:18px}#reviewWall span{float:left}#reviewWall p{white-space:pre-wrap;line-height:1.8;margin:12px 0 0}
 @media(prefers-reduced-motion:no-preference){#perks details[open] p,#reviewBox[open] form,#reviewWall article{animation:perkIn .28s ease-out both}@keyframes perkIn{from{opacity:0;transform:translateY(7px)}}}
-</style></head>
+</style><style>
+.ftv-card .s-product-card-image,
+.ftv-card:last-child .s-product-card-image { aspect-ratio: 1; }
+.ftv-art .ftv-plan-cover { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
 <body>
 <style>#spl{position:fixed;inset:0;z-index:2147483646;background:#0A0912;display:grid;place-items:center;overflow:hidden;}#spl.exit{animation:splOut .6s cubic-bezier(.7,0,.3,1) 0s forwards}
 #spl .lk{position:relative;width:340px;height:160px}
@@ -1749,8 +1754,19 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
   {t:'سنة + ٣ أشهر مجانًا',sh:'تدفع سنة، وتاخذ ١٥ شهر: ٣ أشهر هدية فوق باقة السنة، بكل القنوات والمباريات والمكتبة.',
    d:'باقة السنة مع ٣ أشهر مجانًا: ١٥ شهر من فشار TV بدفعة وحدة. القنوات المباشرة، وبثوث المباريات لموسم كامل وأكثر، ومكتبة الأفلام والمسلسلات كاملة، على جوالك وتلفزيونك وApple TV وأندرويد. اشترك مرة وحدة، وانسَ التجديد ١٥ شهر.',k:['tt3032476','tt0306414','tt11126994']}];
  const mp=FTV.plans[0]?.price;
- const art=(i,big)=>{const x=FTV.plans[i],ps=D[i].k.map(k=>{if(/^tt\d/.test(k))return (window.ASSETS&&window.ASSETS['library/'+k+'.webp'])||CONFIG.assets+'/library/'+k+'.webp?v=art122';for(const p of P){const sh=p.shows.find(y=>y.s===k);if(sh)return AS(p.id+'/'+k+'-poster.jpg')}return AS(k+'-poster.jpg')}).filter(Boolean);
-  const n=(x.m||i+1),L=big?'':'loading="lazy" ',G=['#DAFF55','#7FE7FF','#B9A4FF','#FFC861','#FF8FB1'][i%5];return `<span class="ftv-art" style="--g:${G}"><span class="bgp"><img alt="" ${L}src="${ps[0]}"></span><span class="fan">${[1,2,0].map(j=>ps[j]?`<img class="f${j}" alt="" ${L}src="${ps[j]}">`:'').join('')}</span><span class="lg">${LOGO}فشار TV</span><span class="du"><b>${x.du?x.du[0]:fa(n)}</b><small>${x.du?x.du[1]:n===1?'شهر':n<=10?'أشهر':'شهر'}</small></span></span>`};
+ const planImages = {
+   1: '1-months.webp',
+   3: '3-months.webp',
+   6: '6-months.webp',
+   12: '12-months.webp',
+   15: '15-months.webp',
+ };
+ const art = (i, big) => {
+   const image = planImages[FTV.plans[i].m];
+   if (!image) return '<span class="ftv-art" aria-hidden="true"></span>';
+   const loading = big ? '' : ' loading="lazy"';
+   return `<span class="ftv-art"><img class="ftv-plan-cover" alt="" width="1080" height="1080"${loading} src="/assets/ftv/plans/${image}"></span>`;
+ };
  const old=i=>{const x=FTV.plans[i];return mp!=null&&x.price!=null&&x.m>1?mp*x.m:null};
  const pmo=i=>{const x=FTV.plans[i];return x.price!=null&&x.m?Math.round(x.price/x.m*10)/10:null};
  const BEST=FTV.plans.findIndex(x=>x.m===12);const GIFT=FTV.plans.findIndex(x=>x.m===15);const TT=i=>'<bdi>فشار TV</bdi> – '+D[i].t;
