@@ -33,7 +33,7 @@ async function unpack(result){
  return gunzipSync(Buffer.concat([decipher.update(b.subarray(28)),decipher.final()]))
 }
 const options={access,addRandomSuffix:false,contentType:'application/octet-stream'}
-async function run(path,req,body){
+async function run(path,req,body,raw,memo){
  const dir=mkdtempSync('/tmp/fushar-'),db=dir+'/main',folder=db+'.backups'
  try{
   const current=await get(file,{access,useCache:false})
@@ -45,7 +45,7 @@ async function run(path,req,body){
   const original=current?await unpack(current):null
   if(original)writeFileSync(db,original)
   mkdirSync(folder)
-  const cloud={uploadImage,vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[]}
+  const cloud={uploadImage,vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[],memo}
   if(path==='/api/data'||path.startsWith('/backup/')){
    const {blobs}=await list({prefix:'fushar/backups/'})
    cloud.backups=blobs.map(b=>b.pathname.split('/').pop()).sort().reverse()
@@ -55,12 +55,13 @@ async function run(path,req,body){
    }
   }
   const app=createApp(db,cloud)
-  const input=Object.assign(Readable.from([JSON.stringify(body)]),{url:path,headers:req.headers,method:req.method})
+  const input=Object.assign(Readable.from([raw??JSON.stringify(body)]),{url:path,headers:req.headers,method:req.method})
   let code,headers,value
   const response={setHeader(k,v){this.extra[k]=v},extra:{},writeHead(c,h){code=c;headers={...h,...this.extra}},end(v){value=v}}
   try{await app.handle(input,response)}finally{app.finish()}
   const next=readFileSync(db)
-  if((code<400||path==='/api/login')&&!next.equals(original||Buffer.alloc(0))){
+  // rate-limit counters must persist even when the request is refused
+  if((code<400||['/api/login','/api/quote','/api/order','/api/claim'].includes(path))&&!next.equals(original||Buffer.alloc(0))){
    if(current&&!current.blob.etag)throw Error("Missing storage revision")
    await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
    await cloud.after?.()
@@ -70,6 +71,19 @@ async function run(path,req,body){
   }
   return [code,headers,value]
  }finally{rmSync(dir,{recursive:true,force:true})}
+}
+// Used by api/payhook.mjs, which needs the exact raw body to check the gateway signature.
+export async function execute(route,headers,raw){
+ if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return [503,{'Content-Type':'application/json'},'{}']
+ const memo=new Map()
+ for(let i=0;i<4;i++){
+  try{return await run(route,{method:'POST',headers},{},raw,memo)}
+  catch(e){
+   if(e instanceof BlobPreconditionFailedError&&i<3){await new Promise(r=>setTimeout(r,60+Math.random()*200));continue}
+   console.error('Storage operation failed',e.name,e.code)
+   return [503,{'Content-Type':'application/json'},'{}']
+  }
+ }
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
@@ -95,9 +109,12 @@ export default async function handler(req,res){
   res.statusCode=204
   return res.end()
  }
+ // one memo per incoming request: a retry after a storage conflict reuses alerts and provider
+ // results already obtained, so nothing is sent or bought twice
+ const memo=new Map()
  for(let i=0;i<4;i++){
   try{
-   let [code,headers,value]=await run(route,req,body)
+   let [code,headers,value]=await run(route,req,body,undefined,memo)
    if(headers['Content-Type']?.startsWith('text/html')&&code===200){
     const nonce=randomBytes(18).toString('base64')
     value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')

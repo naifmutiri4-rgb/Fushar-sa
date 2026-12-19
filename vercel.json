@@ -36,7 +36,7 @@
       "destination": "/api/panel?route=/admin"
     },
     {
-      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|receipt|review|record|refund|revoke|staff|status|unit|units|visit|notifytest|resend|purgetests|providerretry)",
+      "source": "/api/:op(backup|cancel|cart|data|enroll|image|import|login|logout|order|otp|password|prices|product|quote|review|record|refund|revoke|staff|status|unit|units|visit|notifytest|resend|purgetests|providerretry|claim|reveal|replace|relink|unlink)",
       "destination": "/api/panel?route=/api/:op"
     },
     {
@@ -60,5 +60,50 @@
     "api/panel.mjs": {
       "includeFiles": "{admin/**,store/index.html,index.html,offline.html,storefront.zip}"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/pages/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: blob:; img-src 'self' data:; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/(terms|privacy|refund)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: blob:; img-src 'self' data:; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        }
+      ]
+    }
+  ]
 }

@@ -425,6 +425,7 @@ a.waMini{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;b
 .state.on{color:#7BE495}.state.off{color:#FFC76A}
 .sendlog{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}.sendlog th,.sendlog td{padding:10px 8px;border-bottom:1px solid #ffffff14;text-align:start;vertical-align:middle}.sendlog th{color:#CAC3FC;font-weight:600;font-size:14px}.sendlog .bad{color:#FF9B8A}.sendlog .good{color:#7BE495}.sendlog button{min-height:38px;padding:0 12px;margin:0}
 .logWrap{overflow-x:auto;grid-column:1/-1;width:100%}.sendlog td{white-space:nowrap}#list h3.logHead,#list p.logEmpty{grid-column:1/-1}.testTag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:#FFC76A26;color:#FFC76A;font-size:13px}
+.unitRow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14}.unitRow>span:nth-child(2){display:flex;gap:6px;flex-wrap:wrap}.unitRow button{margin:0;width:auto!important;min-width:76px}.unitVal{grid-column:1/-1;white-space:pre-wrap;text-align:left;background:#0E0C1A;padding:10px;border-radius:10px;font:15px/1.7 monospace;user-select:all;overflow-wrap:anywhere}#linkOut{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#linkOut .linkTxt{overflow-wrap:anywhere;font-size:13px}
 .autoHelp{color:#CAC3FC;font-size:14px;line-height:1.8;margin:4px 0 12px}
 #modal::backdrop{background:#090811BF;backdrop-filter:blur(5px)}
 #modal[open]{animation:risePanel .2s ease-out}
@@ -996,7 +997,38 @@ function editTracking(){
  }
  modal.showModal()
 }
-const AUTO={delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30'}
+const AUTO={delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30'}
+async function secretCall(path,body){
+ const r=await fetch('/api/'+path,{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})
+ if(r.status===401){location.reload();throw Error('انتهت الجلسة')}
+ const j=await r.json().catch(()=>({}))
+ if(!r.ok)throw Error(j.message||(r.status===403?'الصلاحية غير متاحة لهذا الحساب':'تعذّر التنفيذ'))
+ return j
+}
+const UNIT_FIELDS=[['username','اسم المستخدم'],['email','البريد'],['password','كلمة المرور'],['profile','رقم الملف'],['pin','رمز الملف'],['code','الرمز']]
+const unitText=v=>UNIT_FIELDS.filter(([k])=>v[k]).map(([k,l])=>l+': '+v[k]).join('\n')
+async function revealUnit(id,i,b){
+ const box=b.closest('.unitRow').querySelector('.unitVal')
+ const hide=()=>{box.hidden=true;box.textContent='';b.textContent='إظهار'}
+ if(!box.hidden)return hide()
+ try{const {value}=await secretCall('reveal',{id,unit:i,action:'view'});box.textContent=unitText(value);box.hidden=false;b.textContent='إخفاء';setTimeout(hide,60000)}
+ catch(e){alert(e.message)}
+}
+async function copyUnit(id,i,b){
+ try{const {value}=await secretCall('reveal',{id,unit:i,action:'copy'});await navigator.clipboard.writeText(unitText(value));b.textContent='تم النسخ'}
+ catch(e){alert(e.message)}
+}
+async function newLink(id){
+ if(!confirm('الرابط الجديد يبطل الرابط السابق. متابعة؟'))return
+ try{
+  const {link}=await secretCall('relink',{id}),url=location.origin+link,o=data.orders.find(x=>x.id===id)
+  const out=editor.querySelector('#linkOut')
+  out.innerHTML='<bdi dir="ltr" class="linkTxt"></bdi><button type="button">نسخ الرابط</button><a class="waMini" target="_blank" rel="noopener">إرسال بواتساب</a>'
+  out.querySelector('.linkTxt').textContent=url
+  out.querySelector('button').onclick=e=>navigator.clipboard.writeText(url).then(()=>e.target.textContent='تم النسخ')
+  out.querySelector('a').href='https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. رابط استلام طلبك #'+id+' (خاص فيك، لا تشاركه):\n'+url)
+ }catch(e){alert(e.message)}
+}
 function editAutomation(){
  const v={...AUTO,...(data.records.automation?.main||{})},sv=data.server||{}
  const sel=(name,opts)=>'<select name="'+name+'">'+opts.map(([val,label,off])=>'<option value="'+val+'"'+(v[name]===val?' selected':'')+(off?' disabled':'')+'>'+label+'</option>').join('')+'</select>'
@@ -1005,6 +1037,7 @@ function editAutomation(){
   '<div class="autoHelp">لو فشل المزوّد يبقى الطلب «بانتظار التسليم اليدوي» ويوصلك تنبيه فورًا. الدفع والطلب ما يتأثرون.</div>'+
   '<label>تنبيهات تيليجرام'+sel('telegramOn',[['on','مفعّلة'],['off','موقوفة']])+'</label>'+
   '<label>اعتبار السلة متروكة بعد (دقيقة)<input name="cartMinutes" type="number" min="10" max="1440" inputmode="numeric" value="'+escapeText(v.cartMinutes)+'"></label>'+
+  '<label>مدة صلاحية رابط الاستلام (يوم)<input name="claimDays" type="number" min="1" max="365" inputmode="numeric" value="'+escapeText(v.claimDays)+'"></label>'+
   '<label>وضع التجربة'+sel('testMode',[['off','موقوف'],['on','مفعّل']])+'</label>'+
   '<div class="autoHelp">في وضع التجربة: كل الأحداث تُرسل بعلامة test:true وتنبيهات تيليجرام تبدأ بـ «[تجربة]»، ولا يُطلب شيء من المزوّد. افتح المتجر بالرابط <bdi dir="ltr">fushar-sa.com/?test=1</bdi> لتسجيل طلبات تجربة: ما تُرسل للبكسلات وتقدر تحذفها من التقارير بضغطة.</div>'+
   '<button class="active">حفظ</button>'
@@ -1040,7 +1073,9 @@ function integrationsPage(){
   line('Webhook للأتمتة<br><small><bdi dir="ltr">n8n · Make · Zapier</bdi><br><bdi dir="ltr">order.paid · cart.abandoned · stock.low</bdi>'+(hook?'<br>'+(sv.webhookSecret?'موقّع بـ WEBHOOK_SECRET':'غير موقّع: أضف WEBHOOK_SECRET في الخادم'):'')+'</small>',st(hook,'مفعّل','موقوف')+(owner&&hook?button('إرسال حدث تجريبي',"act('notifytest',{channel:'webhook'},'تم إرسال الحدث التجريبي')"):''))+
   line('واتساب الدعم · '+(rec.integration.main?.whatsapp?'<bdi dir="ltr">'+escapeText(rec.integration.main.whatsapp)+'</bdi>':'غير مربوط'),editButton('integration','main','ربط واتساب'))+
   line('التسويق والتحليلات · '+num(TRACKERS.filter(([k])=>t[k+'On']==='on').length)+' من '+num(TRACKERS.length)+' مفعّل',owner?editButton('tracking','main','إعداد الربط'):'')+
-  line('بوابات الدفع','بانتظار حساب التاجر')+
+  line('بوابة الدفع (إشعار موقّع)<br><small>التسليم التلقائي يبدأ فقط بعد إشعار موقّع من البوابة يطابق رقم الطلب والمبلغ والعملة</small>',st(sv.payment,'جاهزة','تحتاج PAYMENT_WEBHOOK_SECRET في الخادم'))+
+  line('تشفير حسابات المخزون',st(sv.stockKey,'AES-256-GCM بمفتاح الخادم','تحتاج STOCK_ENCRYPTION_KEY في الخادم'))+
+  (owner?line('التحقق بخطوتين للمالك<br><small>مطلوب لعرض أو نسخ أو استبدال بيانات الحسابات</small>',st(data.otp,'مفعّل','غير مفعّل')):'')+
   (tests?line('طلبات التجربة · '+num(tests),owner?'<button type="button" class="danger" onclick="if(confirm(\'حذف طلبات التجربة من الطلبات والتقارير؟\'))act(\'purgetests\',{},\'تم حذف طلبات التجربة\')">حذف طلبات التجربة</button>':''):'')+
   '<h3 class="logHead">آخر ٢٠ محاولة إرسال</h3>'+(rows?'<div class="logWrap"><table class="sendlog"><thead><tr><th>الحدث</th><th>القناة</th><th>النتيجة</th><th>الوقت</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="logEmpty">لا توجد محاولات بعد. تظهر هنا كل رسالة تيليجرام أو حدث Webhook مع نتيجته.</p>')
 }
@@ -1476,9 +1511,14 @@ function detail(k){
  modal.onclose=()=>modal.classList.remove('orderPage')
  const s=o.status
  editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+num(x.q)+' — '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p>'+(o.info.mac?'<p><span>MAC (طلب سابق)</span><bdi dir="ltr">'+escapeText(o.info.mac)+'</bdi></p>':''):'')+
- '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+(o.test?'<span class="testTag">تجربة</span>':'')+'</p>'+(o.manual?'<p><span>بانتظار التسليم اليدوي</span><small>'+escapeText(o.manual)+'</small></p>':'')+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
+ '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+(o.test?'<span class="testTag">تجربة</span>':'')+(o.paid?' <small>· مدفوع عبر البوابة</small>':'')+'</p>'+(o.manual?'<p><span>بانتظار التسليم اليدوي</span><small>'+escapeText(o.manual)+'</small></p>':'')+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
  if(data.role==='owner'&&o.manual&&data.server?.provider)editor.innerHTML+=button('إعادة الطلب من المزوّد',`act('providerretry',{id:${o.id}},'تم التسليم عبر المزوّد').then(()=>modal.close())`)
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
+ if((data.role==='owner'||data.role==='sales')&&s!==3){
+  let h='<fieldset class="loginSend"><legend>رابط الاستلام للعميل</legend><small>'+(o.link>Date.now()?'صالح حتى '+new Date(o.link).toLocaleDateString('ar-SA'):'لا يوجد رابط صالح')+' · الرابط يفتح الطلب بدون رقمه، ولا يُحفظ في اللوحة</small><div>'+button('رابط جديد','newLink('+o.id+')')+(o.link>Date.now()&&data.role==='owner'?button('إبطال الرابط',`if(confirm('إبطال رابط الاستلام الحالي؟'))act('unlink',{id:${o.id}},'تم إبطال الرابط').then(()=>modal.close())`):'')+'</div><div id="linkOut"></div></fieldset>'
+  if(o.units?.length)h+='<fieldset class="loginSend"><legend>بيانات الاشتراك'+(s===1?' المسلّمة':' المحجوزة')+'</legend><small>مخفية ومشفّرة. كل عرض أو نسخ يُسجَّل باسمك في سجل العمليات.'+(data.role==='owner'&&!data.otp?' فعّل التحقق بخطوتين أولًا.':'')+'</small>'+o.units.map((sku,i)=>{const [pi,di]=sku.split('-').map(Number);return '<div class="unitRow"><span><bdi>'+(names[pi]||'')+'</bdi> ('+(dur(pi)[di]||'')+') — '+num(i+1)+'</span><span>'+button('إظهار',`revealUnit(${o.id},${i},this)`)+button('نسخ',`copyUnit(${o.id},${i},this)`)+(data.role==='owner'&&s===1?`<button type="button" class="danger" onclick="if(confirm('استبدال هذا الحساب بحساب جديد من المخزون؟ القديم ما يرجع للمخزون.'))act('replace',{id:${o.id},unit:${i}},'تم الاستبدال').then(()=>modal.close())">استبدال</button>`:'')+'</span><div class="unitVal" dir="ltr" hidden></div></div>'}).join('')+'</fieldset>'
+  editor.insertAdjacentHTML('beforeend',h)
+ }
  if(data.role!=='view'){
   const intro='مرحبًا، معك فشار TV. بخصوص طلبك #'+o.id+' ('+o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d]).join('، ')+')'+(o.info?.device?' على جهاز '+o.info.device:'')+'.'
   editor.innerHTML+='<fieldset class="loginSend"><legend>بيانات الدخول من المزوّد</legend><div class="priceInputs"><label>اسم المستخدم<input name="waUser" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label><label>كلمة المرور<input name="waPass" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label></div><small>لا تُحفظ في اللوحة، وتُضاف إلى رسالة الواتساب فقط.</small></fieldset><a class="waBtn" id="waSend" target="_blank" rel="noopener">رسالة التفعيل بواتساب</a>'+button('طباعة الطلب','window.print()')+(a=>a.length?'<h3 class="actLog">سجل النشاط</h3>'+a.map(x=>line(escapeText(x.action),x.time)).join(''):'')(data.audit.filter(x=>x.action.split(' ').includes('#'+o.id)))
@@ -1488,7 +1528,7 @@ function detail(k){
  }
  editor.onsubmit=e=>{
   e.preventDefault()
-  if(confirm(s===2?'هل تحققت من وصول المبلغ؟':'هل سلّمت الاشتراك للعميل؟'))post('status',{id:o.id,status:s})
+  if(confirm(s===2?'هل تحققت من وصول المبلغ؟ التأكيد اليدوي ما يسلّم الاشتراك، التسليم خطوة بعده.':'هل سلّمت الاشتراك للعميل؟'))post('status',{id:o.id,status:s})
  }
  if(!modal.open)modal.showModal()
 }
