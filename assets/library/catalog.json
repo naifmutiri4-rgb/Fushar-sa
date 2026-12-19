@@ -1,0 +1,712 @@
+[
+  {
+    "title": "Breaking Bad",
+    "type": "series",
+    "path": "assets/breakingbad-poster.webp",
+    "imdb": "tt0903747"
+  },
+  {
+    "title": "Stranger Things",
+    "type": "series",
+    "path": "assets/strangerthings-poster.webp"
+  },
+  {
+    "title": "Squid Game",
+    "type": "series",
+    "path": "assets/squidgame-poster.webp"
+  },
+  {
+    "title": "Money Heist",
+    "type": "series",
+    "path": "assets/moneyheist-poster.webp"
+  },
+  {
+    "title": "Wednesday",
+    "type": "series",
+    "path": "assets/wednesday-poster.webp"
+  },
+  {
+    "title": "The Witcher",
+    "type": "series",
+    "path": "assets/witcher-poster.webp"
+  },
+  {
+    "title": "مدرسة الروابي للبنات",
+    "type": "series",
+    "path": "assets/alrawabi-poster.webp"
+  },
+  {
+    "title": "رشاش",
+    "type": "series",
+    "path": "assets/rashash-poster.webp"
+  },
+  {
+    "title": "العاصوف",
+    "type": "series",
+    "path": "assets/alasouf-poster.webp"
+  },
+  {
+    "title": "شارع الأعشى",
+    "type": "series",
+    "path": "assets/alaasha-poster.webp"
+  },
+  {
+    "title": "الهيبة",
+    "type": "series",
+    "path": "assets/alhayba-poster.webp"
+  },
+  {
+    "title": "بطلوع الروح",
+    "type": "series",
+    "path": "assets/btoloualrouh-poster.webp"
+  },
+  {
+    "title": "House of the Dragon",
+    "type": "series",
+    "path": "assets/hotd-poster.webp"
+  },
+  {
+    "title": "Game of Thrones",
+    "type": "series",
+    "path": "assets/got-poster.webp",
+    "imdb": "tt0944947"
+  },
+  {
+    "title": "The Last of Us",
+    "type": "series",
+    "path": "assets/tlou-poster.webp"
+  },
+  {
+    "title": "The Penguin",
+    "type": "series",
+    "path": "assets/penguin-poster.webp"
+  },
+  {
+    "title": "Succession",
+    "type": "series",
+    "path": "assets/succession-poster.webp"
+  },
+  {
+    "title": "أشرف تيك",
+    "type": "series",
+    "path": "assets/eshref-poster.webp"
+  },
+  {
+    "title": "The Boys",
+    "type": "series",
+    "path": "assets/theboys-poster.webp"
+  },
+  {
+    "title": "Reacher",
+    "type": "series",
+    "path": "assets/reacher-poster.webp"
+  },
+  {
+    "title": "Fallout",
+    "type": "series",
+    "path": "assets/fallout-poster.webp"
+  },
+  {
+    "title": "The Rings of Power",
+    "type": "series",
+    "path": "assets/ringsofpower-poster.webp"
+  },
+  {
+    "title": "Invincible",
+    "type": "series",
+    "path": "assets/invincible-poster.webp"
+  },
+  {
+    "title": "Jack Ryan",
+    "type": "series",
+    "path": "assets/jackryan-poster.webp"
+  },
+  {
+    "title": "Planet Earth II",
+    "type": "series",
+    "path": "assets/library/tt5491994.webp",
+    "imdb": "tt5491994"
+  },
+  {
+    "title": "Planet Earth",
+    "type": "series",
+    "path": "assets/library/tt0795176.webp",
+    "imdb": "tt0795176"
+  },
+  {
+    "title": "Band of Brothers",
+    "type": "series",
+    "path": "assets/library/tt0185906.webp",
+    "imdb": "tt0185906"
+  },
+  {
+    "title": "Chernobyl",
+    "type": "series",
+    "path": "assets/library/tt7366338.webp",
+    "imdb": "tt7366338"
+  },
+  {
+    "title": "Avatar: The Last Airbender",
+    "type": "series",
+    "path": "assets/library/tt0417299.webp",
+    "imdb": "tt0417299"
+  },
+  {
+    "title": "The Wire",
+    "type": "series",
+    "path": "assets/library/tt0306414.webp",
+    "imdb": "tt0306414"
+  },
+  {
+    "title": "The Sopranos",
+    "type": "series",
+    "path": "assets/library/tt0141842.webp",
+    "imdb": "tt0141842"
+  },
+  {
+    "title": "Blue Planet II",
+    "type": "series",
+    "path": "assets/library/tt6769208.webp",
+    "imdb": "tt6769208"
+  },
+  {
+    "title": "Cosmos: A Spacetime Odyssey",
+    "type": "series",
+    "path": "assets/library/tt2395695.webp",
+    "imdb": "tt2395695"
+  },
+  {
+    "title": "Cosmos",
+    "type": "series",
+    "path": "assets/library/tt0081846.webp",
+    "imdb": "tt0081846"
+  },
+  {
+    "title": "Our Planet",
+    "type": "series",
+    "path": "assets/library/tt9253866.webp",
+    "imdb": "tt9253866"
+  },
+  {
+    "title": "Bluey",
+    "type": "series",
+    "path": "assets/library/tt7678620.webp",
+    "imdb": "tt7678620"
+  },
+  {
+    "title": "The World at War",
+    "type": "series",
+    "path": "assets/library/tt0071075.webp",
+    "imdb": "tt0071075"
+  },
+  {
+    "title": "Attack on Titan",
+    "type": "series",
+    "path": "assets/library/tt2560140.webp",
+    "imdb": "tt2560140"
+  },
+  {
+    "title": "Fullmetal Alchemist: Brotherhood",
+    "type": "series",
+    "path": "assets/library/tt1355642.webp",
+    "imdb": "tt1355642"
+  },
+  {
+    "title": "Life",
+    "type": "series",
+    "path": "assets/library/tt1533395.webp",
+    "imdb": "tt1533395"
+  },
+  {
+    "title": "The Last Dance",
+    "type": "series",
+    "path": "assets/library/tt8420184.webp",
+    "imdb": "tt8420184"
+  },
+  {
+    "title": "The Twilight Zone",
+    "type": "series",
+    "path": "assets/library/tt0052520.webp",
+    "imdb": "tt0052520"
+  },
+  {
+    "title": "The Vietnam War",
+    "type": "series",
+    "path": "assets/library/tt1877514.webp",
+    "imdb": "tt1877514"
+  },
+  {
+    "title": "Rick and Morty",
+    "type": "series",
+    "path": "assets/library/tt2861424.webp",
+    "imdb": "tt2861424"
+  },
+  {
+    "title": "Sherlock",
+    "type": "series",
+    "path": "assets/library/tt1475582.webp",
+    "imdb": "tt1475582"
+  },
+  {
+    "title": "Batman: The Animated Series",
+    "type": "series",
+    "path": "assets/library/tt0103359.webp",
+    "imdb": "tt0103359"
+  },
+  {
+    "title": "Better Call Saul",
+    "type": "series",
+    "path": "assets/library/tt3032476.webp",
+    "imdb": "tt3032476"
+  },
+  {
+    "title": "The Office",
+    "type": "series",
+    "path": "assets/library/tt0386676.webp",
+    "imdb": "tt0386676"
+  },
+  {
+    "title": "Arcane",
+    "type": "series",
+    "path": "assets/library/tt11126994.webp",
+    "imdb": "tt11126994"
+  },
+  {
+    "title": "Clarkson's Farm",
+    "type": "series",
+    "path": "assets/library/tt10541088.webp",
+    "imdb": "tt10541088"
+  },
+  {
+    "title": "The Blue Planet",
+    "type": "series",
+    "path": "assets/library/tt0296310.webp",
+    "imdb": "tt0296310"
+  },
+  {
+    "title": "Hunter X Hunter",
+    "type": "series",
+    "path": "assets/library/tt2098220.webp",
+    "imdb": "tt2098220"
+  },
+  {
+    "title": "Scam 1992: The Harshad Mehta Story",
+    "type": "series",
+    "path": "assets/library/tt12392504.webp",
+    "imdb": "tt12392504"
+  },
+  {
+    "title": "Frozen Planet",
+    "type": "series",
+    "path": "assets/library/tt2092588.webp",
+    "imdb": "tt2092588"
+  },
+  {
+    "title": "Only Fools and Horses",
+    "type": "series",
+    "path": "assets/library/tt0081912.webp",
+    "imdb": "tt0081912"
+  },
+  {
+    "title": "Human Planet",
+    "type": "series",
+    "path": "assets/library/tt1806234.webp",
+    "imdb": "tt1806234"
+  },
+  {
+    "title": "The Beatles Anthology",
+    "type": "series",
+    "path": "assets/library/tt0111893.webp",
+    "imdb": "tt0111893"
+  },
+  {
+    "title": "Dexter: Resurrection",
+    "type": "series",
+    "path": "assets/library/tt33043892.webp",
+    "imdb": "tt33043892"
+  },
+  {
+    "title": "The Civil War",
+    "type": "series",
+    "path": "assets/library/tt0098769.webp",
+    "imdb": "tt0098769"
+  },
+  {
+    "title": "As If",
+    "type": "series",
+    "path": "assets/library/tt13675832.webp",
+    "imdb": "tt13675832"
+  },
+  {
+    "title": "Firefly",
+    "type": "series",
+    "path": "assets/library/tt0303461.webp",
+    "imdb": "tt0303461"
+  },
+  {
+    "title": "The Pitt",
+    "type": "series",
+    "path": "assets/library/tt31938062.webp",
+    "imdb": "tt31938062"
+  },
+  {
+    "title": "Gravity Falls",
+    "type": "series",
+    "path": "assets/library/tt1865718.webp",
+    "imdb": "tt1865718"
+  },
+  {
+    "title": "Death Note",
+    "type": "series",
+    "path": "assets/library/tt0877057.webp",
+    "imdb": "tt0877057"
+  },
+  {
+    "title": "Taskmaster",
+    "type": "series",
+    "path": "assets/library/tt4934214.webp",
+    "imdb": "tt4934214"
+  },
+  {
+    "title": "Frieren: Beyond Journey's End",
+    "type": "series",
+    "path": "assets/library/tt22248376.webp",
+    "imdb": "tt22248376"
+  },
+  {
+    "title": "Dekalog",
+    "type": "series",
+    "path": "assets/library/tt0092337.webp",
+    "imdb": "tt0092337"
+  },
+  {
+    "title": "The Beatles: Get Back",
+    "type": "series",
+    "path": "assets/library/tt9735318.webp",
+    "imdb": "tt9735318"
+  },
+  {
+    "title": "Seinfeld",
+    "type": "series",
+    "path": "assets/library/tt0098904.webp",
+    "imdb": "tt0098904"
+  },
+  {
+    "title": "Cowboy Bebop",
+    "type": "series",
+    "path": "assets/library/tt0213338.webp",
+    "imdb": "tt0213338"
+  },
+  {
+    "title": "True Detective",
+    "type": "series",
+    "path": "assets/library/tt2356777.webp",
+    "imdb": "tt2356777"
+  },
+  {
+    "title": "Nathan for You",
+    "type": "series",
+    "path": "assets/library/tt2297757.webp",
+    "imdb": "tt2297757"
+  },
+  {
+    "title": "The Shawshank Redemption",
+    "type": "movie",
+    "path": "assets/library/tt0111161.webp",
+    "imdb": "tt0111161"
+  },
+  {
+    "title": "The Godfather",
+    "type": "movie",
+    "path": "assets/library/tt0068646.webp",
+    "imdb": "tt0068646"
+  },
+  {
+    "title": "The Dark Knight",
+    "type": "movie",
+    "path": "assets/library/tt0468569.webp",
+    "imdb": "tt0468569"
+  },
+  {
+    "title": "The Godfather Part II",
+    "type": "movie",
+    "path": "assets/library/tt0071562.webp",
+    "imdb": "tt0071562"
+  },
+  {
+    "title": "The Lord of the Rings: The Return of the King",
+    "type": "movie",
+    "path": "assets/library/tt0167260.webp",
+    "imdb": "tt0167260"
+  },
+  {
+    "title": "12 Angry Men",
+    "type": "movie",
+    "path": "assets/library/tt0050083.webp",
+    "imdb": "tt0050083"
+  },
+  {
+    "title": "Schindler's List",
+    "type": "movie",
+    "path": "assets/library/tt0108052.webp",
+    "imdb": "tt0108052"
+  },
+  {
+    "title": "The Lord of the Rings: The Fellowship of the Ring",
+    "type": "movie",
+    "path": "assets/library/tt0120737.webp",
+    "imdb": "tt0120737"
+  },
+  {
+    "title": "Pulp Fiction",
+    "type": "movie",
+    "path": "assets/library/tt0110912.webp",
+    "imdb": "tt0110912"
+  },
+  {
+    "title": "The Lord of the Rings: The Two Towers",
+    "type": "movie",
+    "path": "assets/library/tt0167261.webp",
+    "imdb": "tt0167261"
+  },
+  {
+    "title": "Forrest Gump",
+    "type": "movie",
+    "path": "assets/library/tt0109830.webp",
+    "imdb": "tt0109830"
+  },
+  {
+    "title": "Fight Club",
+    "type": "movie",
+    "path": "assets/library/tt0137523.webp",
+    "imdb": "tt0137523"
+  },
+  {
+    "title": "Inception",
+    "type": "movie",
+    "path": "assets/library/tt1375666.webp",
+    "imdb": "tt1375666"
+  },
+  {
+    "title": "The Matrix",
+    "type": "movie",
+    "path": "assets/library/tt0133093.webp",
+    "imdb": "tt0133093"
+  },
+  {
+    "title": "Interstellar",
+    "type": "movie",
+    "path": "assets/library/tt0816692.webp",
+    "imdb": "tt0816692"
+  },
+  {
+    "title": "GoodFellas",
+    "type": "movie",
+    "path": "assets/library/tt0099685.webp",
+    "imdb": "tt0099685"
+  },
+  {
+    "title": "One Flew Over the Cuckoo's Nest",
+    "type": "movie",
+    "path": "assets/library/tt0073486.webp",
+    "imdb": "tt0073486"
+  },
+  {
+    "title": "It's a Wonderful Life",
+    "type": "movie",
+    "path": "assets/library/tt0038650.webp",
+    "imdb": "tt0038650"
+  },
+  {
+    "title": "The Silence of the Lambs",
+    "type": "movie",
+    "path": "assets/library/tt0102926.webp",
+    "imdb": "tt0102926"
+  },
+  {
+    "title": "Saving Private Ryan",
+    "type": "movie",
+    "path": "assets/library/tt0120815.webp",
+    "imdb": "tt0120815"
+  },
+  {
+    "title": "The Green Mile",
+    "type": "movie",
+    "path": "assets/library/tt0120689.webp",
+    "imdb": "tt0120689"
+  },
+  {
+    "title": "Terminator 2: Judgment Day",
+    "type": "movie",
+    "path": "assets/library/tt0103064.webp",
+    "imdb": "tt0103064"
+  },
+  {
+    "title": "Back to the Future",
+    "type": "movie",
+    "path": "assets/library/tt0088763.webp",
+    "imdb": "tt0088763"
+  },
+  {
+    "title": "Gladiator",
+    "type": "movie",
+    "path": "assets/library/tt0172495.webp",
+    "imdb": "tt0172495"
+  },
+  {
+    "title": "The Pianist",
+    "type": "movie",
+    "path": "assets/library/tt0253474.webp",
+    "imdb": "tt0253474"
+  },
+  {
+    "title": "Psycho",
+    "type": "movie",
+    "path": "assets/library/tt0054215.webp",
+    "imdb": "tt0054215"
+  },
+  {
+    "title": "The Lion King",
+    "type": "movie",
+    "path": "assets/library/tt0110357.webp",
+    "imdb": "tt0110357"
+  },
+  {
+    "title": "The Departed",
+    "type": "movie",
+    "path": "assets/library/tt0407887.webp",
+    "imdb": "tt0407887"
+  },
+  {
+    "title": "Whiplash",
+    "type": "movie",
+    "path": "assets/library/tt2582802.webp",
+    "imdb": "tt2582802"
+  },
+  {
+    "title": "The Prestige",
+    "type": "movie",
+    "path": "assets/library/tt0482571.webp",
+    "imdb": "tt0482571"
+  },
+  {
+    "title": "American History X",
+    "type": "movie",
+    "path": "assets/library/tt0120586.webp",
+    "imdb": "tt0120586"
+  },
+  {
+    "title": "Casablanca",
+    "type": "movie",
+    "path": "assets/library/tt0034583.webp",
+    "imdb": "tt0034583"
+  },
+  {
+    "title": "The Usual Suspects",
+    "type": "movie",
+    "path": "assets/library/tt0114814.webp",
+    "imdb": "tt0114814"
+  },
+  {
+    "title": "Django Unchained",
+    "type": "movie",
+    "path": "assets/library/tt1853728.webp",
+    "imdb": "tt1853728"
+  },
+  {
+    "title": "Alien",
+    "type": "movie",
+    "path": "assets/library/tt0078748.webp",
+    "imdb": "tt0078748"
+  },
+  {
+    "title": "Rear Window",
+    "type": "movie",
+    "path": "assets/library/tt0047396.webp",
+    "imdb": "tt0047396"
+  },
+  {
+    "title": "Modern Times",
+    "type": "movie",
+    "path": "assets/library/tt0027977.webp",
+    "imdb": "tt0027977"
+  },
+  {
+    "title": "City Lights",
+    "type": "movie",
+    "path": "assets/library/tt0021749.webp",
+    "imdb": "tt0021749"
+  },
+  {
+    "title": "WALL·E",
+    "type": "movie",
+    "path": "assets/library/tt0910970.webp",
+    "imdb": "tt0910970"
+  },
+  {
+    "title": "Apocalypse Now",
+    "type": "movie",
+    "path": "assets/library/tt0078788.webp",
+    "imdb": "tt0078788"
+  },
+  {
+    "title": "Memento",
+    "type": "movie",
+    "path": "assets/library/tt0209144.webp",
+    "imdb": "tt0209144"
+  },
+  {
+    "title": "Avengers: Infinity War",
+    "type": "movie",
+    "path": "assets/library/tt4154756.webp",
+    "imdb": "tt4154756"
+  },
+  {
+    "title": "Raiders of the Lost Ark",
+    "type": "movie",
+    "path": "assets/library/tt0082971.webp",
+    "imdb": "tt0082971"
+  },
+  {
+    "title": "Spider-Man: Into the Spider-Verse",
+    "type": "movie",
+    "path": "assets/library/tt4633694.webp",
+    "imdb": "tt4633694"
+  },
+  {
+    "title": "Witness for the Prosecution",
+    "type": "movie",
+    "path": "assets/library/tt0051201.webp",
+    "imdb": "tt0051201"
+  },
+  {
+    "title": "Paths of Glory",
+    "type": "movie",
+    "path": "assets/library/tt0050825.webp",
+    "imdb": "tt0050825"
+  },
+  {
+    "title": "The Shining",
+    "type": "movie",
+    "path": "assets/library/tt0081505.webp",
+    "imdb": "tt0081505"
+  },
+  {
+    "title": "Inglourious Basterds",
+    "type": "movie",
+    "path": "assets/library/tt0361748.webp",
+    "imdb": "tt0361748"
+  },
+  {
+    "title": "The Great Dictator",
+    "type": "movie",
+    "path": "assets/library/tt0032553.webp",
+    "imdb": "tt0032553"
+  },
+  {
+    "title": "Aliens",
+    "type": "movie",
+    "path": "assets/library/tt0090605.webp",
+    "imdb": "tt0090605"
+  }
+]
