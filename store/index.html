@@ -959,9 +959,9 @@ body:has(#co.co) .fly2{display:none}
 
 <nav><div class="pill">
   <a class="logo" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><span id="storeName">فشار</span></a>
-  <div class="nl"><a href="#shop">المتجر</a><a href="#devices">طريقة التشغيل</a><a href="#mysub">متابعة اشتراكي</a><a href="#faq">الدعم</a></div>
+  <div class="nl"><a href="#shop">المتجر</a><a href="#devices">طريقة التشغيل</a><a href="#faq">الدعم</a></div>
   <button class="acc2" id="accBtn" type="button" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="accI"></span></button><button class="btn sm cart2" id="cartBtn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="cartN">٠</b></button>
-</div><div class="nl2"><a href="#shop">المتجر</a><a href="#devices">التشغيل</a><a href="#mysub">اشتراكي</a><a href="#faq">الدعم</a></div></nav>
+</div><div class="nl2"><a href="#shop">المتجر</a><a href="#devices">التشغيل</a><a href="#faq">الدعم</a></div></nav>
 
 <a class="skip" href="#main">تخطَّ للمحتوى</a>
 <main id="main" tabindex="-1">
@@ -1398,10 +1398,6 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
 </section>
 </div>
 
-<section class="mysub" id="mysub" aria-labelledby="mysubT"><div class="wrap">
- <div class="ms-h"><h2 id="mysubT">متابعة اشتراكي</h2><p>اشتراكاتك اللي طلبتها من هذا الجهاز: حالتها، وبياناتها، وموعد التجديد.</p></div>
- <div class="ms-list" id="msList" aria-live="polite"><div class="ms-sk" aria-hidden="true"></div><div class="ms-sk" aria-hidden="true"></div></div>
-</div></section>
 <section id="reviews" class="wrap">
  <div class="reviewHeading"><div><h2>تقييماتكم</h2><p id="reviewScore"></p></div></div>
  <div id="reviewWall"></div><button class="btn ghost" id="moreReviews" hidden>عرض المزيد</button>
@@ -1537,7 +1533,7 @@ img.logoImg{width:34px;height:34px;object-fit:contain}
  <div class="ft-top">
   <div class="ft-ab"><a class="ft-lg" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><b>فشار</b></a>
    <h3>من نحن</h3><p>فشار متجر سعودي للاشتراكات الرقمية. نوصلك اشتراكك على طول بعد الدفع، ونتابع معك لين يشتغل عندك على كل أجهزتك.</p></div>
-  <div class="ft-col" role="navigation" aria-label="أقسام المتجر"><h3>المتجر</h3><a href="#shop">الباقات</a><a href="#wall">المكتبة</a><a href="#mysub">متابعة اشتراكي</a><a href="#how">طريقة التسليم</a><a href="#devices">طريقة التشغيل</a><a href="#reviews">التقييمات</a><a href="#faq">الأسئلة</a><a href="#deviceOrders" id="ftTrack">متابعة اشتراكي</a></div>
+  <div class="ft-col" role="navigation" aria-label="أقسام المتجر"><h3>المتجر</h3><a href="#shop">الباقات</a><a href="#wall">المكتبة</a><a href="#how">طريقة التسليم</a><a href="#devices">طريقة التشغيل</a><a href="#reviews">التقييمات</a><a href="#faq">الأسئلة</a><a href="#deviceOrders" id="ftTrack">متابعة اشتراكي</a></div>
   <div class="ft-col" role="navigation" aria-label="السياسات"><h3>السياسات</h3><a href="/terms">سياسة الاستخدام</a><a href="/privacy">سياسة الخصوصية</a><a href="/refund">سياسة الاسترجاع والضمان</a></div>
   <div class="ft-col" id="ftCt"><h3>تواصل معنا</h3><a id="ftWa" href="#footer" hidden>واتساب الدعم</a><span class="ft-o">واتساب: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">الإيميل: <span class="ft-ph">يعبّيه نايف</span></span><span class="ft-o">أوقات الدعم: <span class="ft-ph">يعبّيه نايف</span></span></div>
  </div>
@@ -1838,32 +1834,6 @@ if(publicData.contact&&/^\d{8,15}$/.test(String(publicData.contact.whatsapp||'')
   }
  }
 
- {const box=document.getElementById('msList');
-  if(box){let busy=false;
-   const when=t=>t.toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{day:'numeric',month:'long',year:'numeric'});
-   const load=async()=>{if(busy)return;busy=true;let orders=[],ok=true;
-    try{const r=await claimPost({});if(r.ok)orders=(await r.json()).orders||[];else ok=false}catch{ok=false}
-    box.textContent='';busy=false;
-    if(!orders.length){const e=document.createElement('div');e.className='ms-empty';
-     e.innerHTML=ok?'<b>ما فيه اشتراكات على هذا الجهاز</b><p>لو طلبت من جهاز ثاني، افتح رابط الاستلام اللي وصلك ويظهر اشتراكك هنا.</p><a class="btn" href="#shop">تصفح الباقات</a>'
-      :'<b>ما قدرنا نحمّل اشتراكاتك</b><p>تأكد من الاتصال وجرّب مرة ثانية.</p><button type="button" class="btn ghost" data-msr>إعادة المحاولة</button>';
-     box.append(e);return}
-    for(const order of orders){
-     const it=order.items?.[0]||{},plan=(Object.values(CONFIG.plans)[it.id]||[])[it.d]||{},name=P[it.id]?.name||publicData.products?.[it.id]?.name||'فشار TV';
-     const t0=new Date(String(order.created).replace(' ','T')+'Z'),end=new Date(t0);end.setMonth(end.getMonth()+(plan.m||0));
-     const left=Math.ceil((end-Date.now())/864e5),on=order.status===1;
-     const card=document.createElement('article');card.className='ms-card';
-     card.innerHTML='<div class="ms-top"><div><b></b><small></small></div><span class="ms-st'+(on?' ok':'')+'"></span></div>'
-      +(on&&plan.m?'<p class="ms-cd"><span>المتبقي على التجديد</span><b></b><small>حسب تاريخ الطلب</small></p>':'')+'<div class="ms-units"></div>'
-      +(Object.keys(CONFIG.plans)[it.id]==='fushartv'?'<button type="button" class="btn" data-ftvo="'+(+it.d||0)+'">جدّد الاشتراك</button>':'');
-     card.querySelector('.ms-top b').textContent=name+' — '+(plan.d||'');
-     card.querySelector('.ms-top small').textContent='طلب #'+fa(order.id)+' · '+when(t0);
-     card.querySelector('.ms-st').textContent=on?'مفعّل':'قيد التجهيز';
-     const cd=card.querySelector('.ms-cd b');if(cd)cd.textContent=left>0?fa(left)+' يوم · '+when(end):'انتهت المدة';
-     box.append(card);if(on)renderDelivery(card.querySelector('.ms-units'),order,null)}};
-   box.addEventListener('click',e=>{if(e.target.closest('[data-msr]')){box.innerHTML='<div class="ms-sk" aria-hidden="true"></div>';load()}});
-   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'400px 0px'});io.observe(box)}else load()}}
-
 }
 
 // Rank after admin edits without changing the stored index mapping.
@@ -1981,13 +1951,13 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
  const LOGO='<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg>';
  const D=[
   {t:'شهر',sh:'جرّب فشار TV شهر كامل: قنوات مباشرة، ومباريات، وأفلام ومسلسلات على جوالك وتلفزيونك.',
-   d:'باقة الشهر تعطيك فشار TV كامل لمدة ٣٠ يوم: القنوات المباشرة، وبثوث المباريات، ومكتبة الأفلام والمسلسلات، بنفس الجودة والسرعة اللي في الباقات الأطول. مناسبة لو تبي تجرّب الخدمة على أجهزتك قبل ما تختار مدة أطول.',k:['breakingbad','tt0111161','tt7366338']},
-  {t:'٣ أشهر',sh:'٩٠ يوم من البث المباشر والمكتبة كاملة، بسعر أقل لكل شهر من الباقة الشهرية.',
-   d:'ثلاثة أشهر من فشار TV بدون ما تفكّر بالتجديد كل شهر. تغطي جزء كبير من موسم المباريات، وتلحق فيها على المسلسلات الجديدة أول بأول، وتدفع أقل لكل شهر مقارنة بالاشتراك الشهري.',k:['got','tt0068646','tt0141842']},
+   d:'باقة الشهر تعطيك فشار TV كامل لمدة ٣٠ يوم: القنوات المباشرة، وبثوث المباريات، ومكتبة الأفلام والمسلسلات. مناسبة لو تبي تجرّب الخدمة على أجهزتك.',k:['breakingbad','tt0111161','tt7366338']},
+  {t:'٣ أشهر',sh:'٩٠ يوم من البث المباشر والمباريات والمكتبة كاملة.',
+   d:'ثلاثة أشهر من فشار TV بدون ما تفكّر بالتجديد كل شهر. تغطي جزء كبير من موسم المباريات، وتلحق فيها على المسلسلات الجديدة أول بأول.',k:['got','tt0068646','tt0141842']},
   {t:'٦ أشهر',sh:'نص سنة كاملة: قنوات ومباريات وأفلام ومسلسلات، وتحديثات المكتبة مستمرة.',
-   d:'ستة أشهر من فشار TV على كل أجهزتك: جوال، وتلفزيون ذكي، وApple TV، وأندرويد. المكتبة تتحدّث باستمرار، والقنوات والمباريات شغّالة طول المدة، وسعر الشهر فيها أقل من باقة الـ٣ أشهر.',k:['tt2560140','tt0468569','tt0071562']},
-  {t:'١٢ شهر',sh:'سنة كاملة بسعر شهري أقل من الباقات الأقصر. كل القنوات والمباريات والمكتبة، على كل أجهزتك.',
-   d:'باقة باقة السنة في فشار TV: ١٢ شهر من القنوات المباشرة، وكل بثوث المباريات، ومكتبة الأفلام والمسلسلات كاملة، بسعر شهري أقل من الباقات الأقصر. اشترك مرة وحدة، وانسَ التجديد سنة كاملة.',k:['tt1475582','tt0167260','tt0108052']},
+   d:'ستة أشهر من فشار TV على كل أجهزتك: جوال، وتلفزيون ذكي، وApple TV، وأندرويد. المكتبة تتحدّث باستمرار، والقنوات والمباريات شغّالة طول المدة.',k:['tt2560140','tt0468569','tt0071562']},
+  {t:'١٢ شهر',sh:'سنة كاملة: كل القنوات والمباريات والمكتبة، على كل أجهزتك.',
+   d:'باقة السنة في فشار TV: ١٢ شهر من القنوات المباشرة، وكل بثوث المباريات، ومكتبة الأفلام والمسلسلات كاملة. اشترك مرة وحدة، وانسَ التجديد سنة كاملة.',k:['tt1475582','tt0167260','tt0108052']},
   {t:'سنة + ٣ أشهر مجانًا',sh:'تدفع سنة، وتاخذ ١٥ شهر: ٣ أشهر هدية فوق باقة السنة، بكل القنوات والمباريات والمكتبة.',
    d:'باقة السنة مع ٣ أشهر مجانًا: ١٥ شهر من فشار TV بدفعة وحدة. القنوات المباشرة، وبثوث المباريات لموسم كامل وأكثر، ومكتبة الأفلام والمسلسلات كاملة، على جوالك وتلفزيونك وApple TV وأندرويد. اشترك مرة وحدة، وانسَ التجديد ١٥ شهر.',k:['tt3032476','tt0306414','tt11126994']}];
  const stockFor=i=>publicData.availability[Object.keys(CONFIG.plans).indexOf('fushartv')+'-'+i];
@@ -2024,7 +1994,6 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
  const WAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-6a3 3 0 0 0 0 6h6z"/></svg>';
  const APL='<svg viewBox="0 0 17 20" width="15" height="18" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.6-4.1zM11.6 3c.7-.9 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
  sh.innerHTML=`<div class="sh-w"><button type="button" class="sh-x" aria-label="إغلاق">×</button><div class="sh-art"></div><div class="sh-b" tabindex="-1"><div class="sh-k" id="ftvShK"></div><h3 id="ftvShT"></h3><p class="sh-d"></p>
-  <div class="sh-ds" role="radiogroup" aria-label="المدة"><i class="sh-pill" aria-hidden="true"></i>${FTV.plans.map((x,i)=>`<button type="button" role="radio" data-sd="${i}">${x.du?x.du.join(' '):x.d}</button>`).join('')}</div>
   <h4>وش تحصل</h4><ul class="sh-inc"><li><bdi>+٤٨</bdi> ألف قناة مباشرة</li><li>بثوث المباريات مباشرة</li><li><bdi>+٣٣</bdi> ألف فيلم</li><li><bdi>+١٤</bdi> ألف مسلسل</li><li>جودة تصل إلى 8K</li><li>جوال، وتلفزيون، وApple TV، وأندرويد</li></ul>
   <h4>كيف يوصلك</h4><ol class="sh-how"><li>تضيف الباقة للسلة وتدفع من هنا.</li><li>توصلك بيانات الاشتراك وطريقة التشغيل على جهازك.</li><li>تفتح التطبيق وتبدأ تتفرّج.</li></ol></div>
   <section class="sh-buy" aria-label="الشراء"><div class="sh-row"><div class="sh-sel"><small id="ftvShS"></small><div class="sh-price"><span class="s-product-card-sale-price"><b></b> ريال</span><s></s></div></div>
@@ -2032,7 +2001,7 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
    <div class="s-add-product-button-with-apple-pay sh-btns"><button type="button" class="s-add-product-button-main" data-a="add">${CART}أضف للسلة</button><button type="button" class="s-add-product-button-buy-now" data-a="buy">${WAL}اشترِ الآن</button><button type="button" class="sh-ap" data-a="ap" aria-label="ادفع بـ Apple Pay">${APL}Pay</button></div><p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p></section></div>`;
  document.body.appendChild(sh);let si=0,sq=1;
  const fill=()=>{const x=FTV.plans[si];sh.querySelector('.sh-art').innerHTML=art(si,true);sh.querySelector('#ftvShT').innerHTML=TT(si);sh.querySelector('.sh-d').textContent=D[si].d;sh.querySelector('#ftvShK').innerHTML=(si===BEST?'<span class="b">الأوفر</span>':si===GIFT?'<span class="b g">+٣ أشهر هدية</span>':'')+(x.price!=null&&OFF?'<span class="b">خصم '+fa(OFF)+'٪ · '+fa(sale(si))+' ريال بدل '+fa(x.price)+'</span>':'')+(x.price!=null?'<span>'+(x.m>1?'يعادل '+fa(Math.round(sale(si)/x.m*10)/10)+' ريال بالشهر':'جرّب الخدمة شهر')+'</span>':'');
-  sh.querySelectorAll('[data-sd]').forEach((b,j)=>b.setAttribute('aria-checked',j===si));requestAnimationFrame(()=>{const b=sh.querySelector('[data-sd][aria-checked=true]'),pl=sh.querySelector('.sh-pill');if(b&&pl){pl.style.width=b.offsetWidth+'px';pl.style.transform='translateX('+b.offsetLeft+'px)'}});sh.querySelector('#ftvShS').innerHTML=TT(si)+(sq>1?' × '+fa(sq):'');sh.querySelector('.sh-price b').textContent=x.price!=null?fa(x.price*sq):'—';sh.querySelector('.sh-price s').textContent=old(si)?fa(old(si)*sq):'';sh.querySelector('.s-quantity-input-input').value=sq;sh.querySelectorAll('[data-a]').forEach(b=>b.disabled=x.price==null||stockFor(si)===0||sq>(stockFor(si)??9))};
+  sh.querySelectorAll('[data-sd]').forEach((b,j)=>b.setAttribute('aria-checked',j===si));sh.querySelector('#ftvShS').innerHTML=TT(si)+(sq>1?' × '+fa(sq):'');sh.querySelector('.sh-price b').textContent=x.price!=null?fa(x.price*sq):'—';sh.querySelector('.sh-price s').textContent=old(si)?fa(old(si)*sq):'';sh.querySelector('.s-quantity-input-input').value=sq;sh.querySelectorAll('[data-a]').forEach(b=>b.disabled=x.price==null||stockFor(si)===0||sq>(stockFor(si)??9))};
  const addQ=()=>{const x=FTV.plans[si];if(x.price==null||sq>(stockFor(si)??9))return;window.fusharTrack?.('add_to_cart',{value:sale(si)*sq,items:[{item_id:'fushartv-'+si,item_name:'فشار TV '+x.d,price:sale(si),quantity:sq}]});const ex=cart.find(y=>y.id==='fushartv'&&y.d===x.d);if(ex)ex.q=Math.min(9,ex.q+sq);else cart.push({id:'fushartv',name:'فشار TV',c:FTV.c,d:x.d,price:x.price,img:posters(FTV)[0]||'',q:Math.min(9,sq)});render()};
  const openS=i=>{si=i;sq=1;fill();sh.showModal();sh.querySelector('.sh-b').focus({preventScroll:true});sh.scrollTop=0};
  sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.sh-x')){sh.close();return}
@@ -2421,31 +2390,12 @@ nav .pill{background:#131124D9;backdrop-filter:blur(24px) saturate(1.5);-webkit-
 .ftv-card .more,.ftv-card .s-add-product-button-main{min-height:44px}
 .ftv-assure{margin:10px 0 0;font-size:12.5px;color:#B9B4D6;text-align:center}
 @media (max-width:900px){.ftv-g{gap:12px}.ftv-g>.ftv-card{flex-basis:calc((100% - 12px)/2)}}
-.sh-ds{position:relative;display:flex;gap:2px;margin:16px 0 4px;padding:4px;border-radius:14px;background:#0C0A18;box-shadow:inset 0 0 0 1px #F8F7FF1a}
-.sh-ds button{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:#CFCAFC;font:600 14px/1 "THs",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:color .25s}
-.sh-ds button[aria-checked=true]{color:#131124}
-.sh-ds button:focus-visible{outline:2px solid #DAFF55;outline-offset:2px}
-.sh-pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:#DAFF55;transition:transform .35s cubic-bezier(.16,1,.3,1),width .35s cubic-bezier(.16,1,.3,1)}
-.mysub{padding:clamp(56px,8vw,104px) 0}
-.ms-h{margin-bottom:24px}.ms-h h2{margin:0 0 8px;font-size:clamp(28px,3.6vw,44px)}.ms-h p{margin:0;color:#A9A4C9;max-width:34em;text-wrap:pretty}
-.ms-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
-.ms-card,.ms-empty{padding:20px;border-radius:16px;background:#1A1631;box-shadow:inset 0 0 0 1px #F8F7FF1a}
-.ms-top{display:flex;justify-content:space-between;align-items:start;gap:12px}
-.ms-top b{display:block;font-size:17px}.ms-top small{color:#A9A4C9;font-size:13px}
-.ms-st{flex:none;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:700;background:#F5B74F26;color:#F5B74F}.ms-st.ok{background:#19C37D26;color:#3FE09A}
-.ms-cd{display:grid;gap:2px;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:#0C0A18}
-.ms-cd span,.ms-cd small{color:#A9A4C9;font-size:12.5px}.ms-cd b{font-size:18px;color:#DAFF55;font-variant-numeric:tabular-nums}
-.ms-card .btn{margin-top:12px;min-height:44px}
-.ms-empty{text-align:center;grid-column:1/-1}.ms-empty b{font-size:17px}.ms-empty p{color:#A9A4C9;margin:6px auto 14px;max-width:30em}
-.ms-sk{height:150px;border-radius:16px;background:linear-gradient(100deg,#1A1631 30%,#221d3f 50%,#1A1631 70%) 0 0/300% 100%;animation:msk 1.4s linear infinite}
-@keyframes msk{to{background-position:-100% 0}}
 @media (max-width:820px){input,select,textarea{font-size:16px!important}}
-@media (prefers-reduced-motion:reduce){.sh-pill,.sh-ds button{transition:none}.ms-sk{animation:none}}
 </style>
 <div class="tab2" id="tab2" role="navigation" aria-label="التنقل">
 <a href="#top" data-t="top" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
 <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>المتجر</a>
-<a href="#mysub" data-t="mysub"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>اشتراكاتي</a>
+<a href="#wall" data-t="wall"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>المكتبة</a>
 <button type="button" id="tbCart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="tbN" class="z"></b></button>
 </div>
 <script>(()=>{const g=document.getElementById('ftvPk');if(!g)return;const mark=()=>g.querySelectorAll('.ftv-card').forEach(c=>{const b=!!c.querySelector('.ftv-badge:not(.gift)');c.classList.toggle('best',b);if(b&&!c.querySelector('.ftv-assure')){const f=c.querySelector('.s-product-card-content-footer');if(f)f.insertAdjacentHTML('afterend','<p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p>')}});mark();new MutationObserver(mark).observe(g,{childList:true})})()</script>
@@ -2453,7 +2403,7 @@ nav .pill{background:#131124D9;backdrop-filter:blur(24px) saturate(1.5);-webkit-
 t.addEventListener('click',()=>document.getElementById('cartBtn').click());
 const sync=()=>{n.textContent=c.textContent;const z=!c.textContent||c.textContent==='٠';n.classList.toggle('z',z);c.style.visibility=z?'hidden':''};sync();new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true});
 const L=[...document.querySelectorAll('#tab2 a')],set=k=>L.forEach(a=>a.classList.toggle('on',a.dataset.t===k));
-const ids=['shop','mysub'];addEventListener('scroll',()=>{let k='top';const y=innerHeight*.45;for(const id of ids){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();if(r.top<y&&r.bottom>y)k=id}}set(k)},{passive:true});
+const ids=['shop','wall'];addEventListener('scroll',()=>{let k='top';const y=innerHeight*.45;for(const id of ids){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();if(r.top<y&&r.bottom>y)k=id}}set(k)},{passive:true});
 })()</script>
 <div class="toast2" id="toast2" role="status" aria-live="polite"></div>
 <script>(()=>{const RMx=matchMedia('(prefers-reduced-motion: reduce)').matches;
