@@ -2143,7 +2143,7 @@ const add=(id,i,btn)=>{const p=SP.find(p=>p.id===id),x=p.plans[i];if(!x||x.price
  const on=c=>{const n=parseInt(c.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.6?'#131124':'#F8F7FF'};
  const artH=p=>{const im=/^(\/image\/[a-f0-9]{64}|\/assets\/[\w\/-]+\.(webp|jpe?g|png)|https:\/\/[^"'<>\s]+)$/i.test(p.info?.image||'')?p.info.image:'';return im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async">`:`<span>${esc(p.name)}</span>`};
  const from=p=>Math.min(...p.plans.filter(x=>x.price!=null).map(x=>x.price));
- if(sec&&g&&E.length){sec.hidden=false;
+ const AP=publicData.appearance||{};if(sec&&g&&E.length&&AP.moreOn!=='off'){sec.hidden=false;if(typeof AP.moreTitle==='string'&&AP.moreTitle.trim())$('#xpH').textContent=AP.moreTitle.trim();
   g.innerHTML=E.map(p=>`<article class="xp-card" style="--c:${p.c};--on:${on(p.c)}"><div class="xp-art">${artH(p)}</div><div class="xp-b"><h3><bdi>${esc(p.name)}</bdi></h3>${p.info?.description?`<p>${esc(p.info.description)}</p>`:''}<div class="xp-from">يبدأ من <b>${fa(from(p))}</b> ريال</div><button type="button" class="xp-open" data-xp="${p.id}">عرض الباقات</button></div></article>`).join('');
   let cur=null,di=0;
   const fill=()=>{const p=cur,ok=p.plans.map((x,j)=>[x,j]).filter(([x])=>x.price!=null);if(!ok.some(([,j])=>j===di))di=ok[0][1];

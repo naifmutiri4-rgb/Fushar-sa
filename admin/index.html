@@ -1128,7 +1128,7 @@ function customerList(){
 }
 const BRAND={color:'#DAFF55',second:'#AB94FF',bg:'#131124',surface:'#1A1631',text:'#F8F7FF'}
 function editAppearance(){
- const v={...BRAND,font:'thmanyah',banner:'',maintenance:'off',logo:'',...data.records.appearance.main}
+ const v={...BRAND,font:'thmanyah',banner:'',maintenance:'off',logo:'',moreOn:'on',moreTitle:'',...data.records.appearance.main}
  const hex=(name,label)=>`<label>${label}<div class="hexRow"><input type="color" aria-label="${label}" value="${escapeText(v[name])}" oninput="this.nextElementSibling.value=this.value.toUpperCase()"><input name="${name}" dir="ltr" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${escapeText(v[name].toUpperCase())}" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value))this.previousElementSibling.value=this.value"></div></label>`
  editor.innerHTML='<h2>مظهر المتجر</h2><p class="itNote">القيم الحالية هي ألوان هوية فشار. أي لون تغيّره يطبَّق على المتجر بعد الحفظ.</p>'+
   hex('color','اللون الأساسي (الأزرار والتمييز)')+hex('second','اللون الثانوي')+hex('bg','الخلفية')+hex('surface','الأسطح (البطاقات والأسئلة)')+hex('text','النصوص')+
@@ -1136,8 +1136,9 @@ function editAppearance(){
   '<label>خط النصوص<select name="font"><option value="thmanyah">ثمانية (الحالي)</option><option value="alexandria">Alexandria</option></select></label>'+
   '<label class="fileBtn"><span>رفع الشعار</span><small>'+(v.logo?'شعار مرفوع':'PNG بخلفية شفافة، مثل fushar_symbol_lime.png')+'</small><input type="file" accept="image/png,image/webp,image/jpeg" onchange="uploadLogo(this)"></label><input type="hidden" name="logo" value="'+escapeText(v.logo)+'"><img id="logoPrev" alt="معاينة الشعار" style="width:64px;height:64px;object-fit:contain;'+(v.logo?'':'display:none')+'" src="'+escapeText(v.logo)+'"><button type="button" onclick="editor.elements.logo.value=\'\';logoPrev.style.display=\'none\'">إزالة الشعار والرجوع للشعار الأصلي</button>'+
   '<label>إعلان قسم الاشتراكات<input name="banner" maxlength="120" value="'+escapeText(v.banner)+'" placeholder="مثال: خصم ٢٠٪ على باقة السنة حتى نهاية الشهر"><small>يظهر شريطًا بلون الهوية أعلى قسم «اختر باقتك» في المتجر. اتركه فارغًا لإخفائه.</small></label>'+
+  '<fieldset><legend>قسم المنتجات الإضافية</legend><label>عرض القسم<select name="moreOn"><option value="on">ظاهر (يطلع لما يكون فيه منتج متاح)</option><option value="off">مخفي</option></select></label><label>عنوان القسم<input name="moreTitle" maxlength="40" value="'+escapeText(v.moreTitle)+'" placeholder="منتجات أخرى"><small>المنتجات اللي تضيفها وحالتها «متاح» تنعرض فيه تلقائيًا كبطاقات مرتبة.</small></label></fieldset>'+
   '<label>حالة المتجر<select name="maintenance"><option value="off">مفتوح</option><option value="on">صيانة</option></select></label><button class="active">حفظ</button>'
- editor.elements.font.value=v.font;editor.elements.maintenance.value=v.maintenance
+ editor.elements.font.value=v.font;editor.elements.maintenance.value=v.maintenance;editor.elements.moreOn.value=v.moreOn==='off'?'off':'on'
  editor.onsubmit=e=>{
   e.preventDefault()
   const values=Object.fromEntries(new FormData(editor))
