@@ -103,12 +103,12 @@ html.pm #poem cite.v2lit{opacity:1;transform:none}
 .v2pad-d button[aria-current] i{width:26px;background:#DAFF55}
 .v2pad-d button:focus-visible{outline:2px solid #DAFF55;outline-offset:-6px}
 .v2app-l{list-style:none;margin:clamp(30px,4vw,48px) auto 0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,56px)}
-.v2app-l li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.5vw,19px)/1.45 "THd","THs",system-ui;color:#F8F7FF}
+.v2app-l li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.3vw,18px)/1.55 "THs",system-ui,sans-serif;color:#F8F7FF}
 .v2app-l svg{width:34px;height:34px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .v2app-l .s{stroke:#DAFF55;stroke-width:2}.v2app-l .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
 .v2app-l li:nth-child(4n+2) .s,.v2app-l li:nth-child(4n+3) .s{stroke:#AB94FF}
 .v2app-l li:nth-child(4n+2) .f,.v2app-l li:nth-child(4n+3) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
-.v2app-l .t{fill:#DAFF55;font:800 14px/1 "THd","THs",system-ui}
+.v2app-l .t{fill:#DAFF55;font:700 13px/1 "THs",system-ui,sans-serif}
 @media (prefers-reduced-motion:no-preference){
  .v2pad-b{transform:rotateX(14deg) translateY(30px) scale(.96);opacity:.4;transform-origin:50% 100%;transition:transform 1.2s var(--v2-ease),opacity 1s var(--v2-soft)}
  .v2app.in .v2pad-b{transform:none;opacity:1}
@@ -215,7 +215,7 @@ html.v2tab .cbar{display:none!important}
     +'<div class="v2pad-d" role="group" aria-label="الشاشات">'+shots.map((_,i)=>'<button type="button" aria-label="الشاشة '+(i+1)+'"'+(i?'':' aria-current="true"')+'><i></i></button>').join('')+'</div>'
     +'<ul class="v2app-l">'+F.map(f=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+f[1]+'</svg><span></span></li>').join('')+'</ul></div>'
    sec.querySelectorAll('.v2app-l span').forEach((x,i)=>x.textContent=F[i][0])
-   tk.after(sec)
+   {const hf=document.querySelector('main .hf');hf?hf.before(sec):tk.after(sec)}
    const imgs=[...sec.querySelectorAll('.v2pad-s img')],dots=[...sec.querySelectorAll('.v2pad-d button')],pad=sec.querySelector('.v2pad')
    let cur=0,timer=0,seen=false,hold=false
    const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((m,j)=>m.classList.toggle('on',j===cur));dots.forEach((d,j)=>d.toggleAttribute('aria-current',j===cur))}
