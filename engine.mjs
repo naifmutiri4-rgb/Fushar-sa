@@ -355,6 +355,7 @@ function extraRecord(kind,key,v){
   check(/^(0|[1-9]\d{0,2})$/.test(key))
   check(/^\d{1,3}$/.test(key)&&+key<=JSON.parse(settings().prices).length&&v.name?.trim()&&/^#[a-f0-9]{6}$/i.test(v.color)&&['visible','hidden'].includes(v.state)&&Number.isFinite(+v.rank))
   if(v.maxQty)check(/^[1-9]$/.test(v.maxQty),'الحد الأقصى رقم من ١ إلى ٩')
+  if(v.category!==undefined)check(typeof v.category==='string'&&v.category.trim().length>0&&v.category.trim().length<=40&&!/[<>]/.test(v.category),'اسم القسم ٤٠ حرفًا كحد أقصى')
   check(get('product',key)?.state!=='deleted','المنتج محذوف')
   if(v.image&&!/^\/image\/[a-f0-9]{64}$/.test(v.image))check(/^https:\/\/[a-z0-9./_%-]+$/i.test(v.image))
   const plans=JSON.parse(settings().prices)
@@ -859,7 +860,7 @@ async function handle(req,res){
   const displayPrices=prices.map((plan,i)=>gone(products[i])?[]:plan)
   for(const [id,p] of Object.entries(products)){
    if(gone(p))products[id]={name:'غير متاح',state:'hidden',color:'#777777'}
-   else products[id]={name:p.name,description:p.description,color:p.color,rank:p.rank,state:p.state,image:p.image}
+   else products[id]={name:p.name,description:p.description,color:p.color,rank:p.rank,state:p.state,image:p.image,category:p.category}
   }
   const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+JSON.stringify(displayPrices)+'[i]?.[j]??null));'
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
