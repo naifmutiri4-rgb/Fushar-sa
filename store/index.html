@@ -920,7 +920,8 @@ body:has(#co.co) .fly2{display:none}
 /* verse card: brand surface with a soft violet glow from the top */
 .poem blockquote{background:radial-gradient(120% 90% at 50% 0%,#AB94FF2e,transparent 62%),radial-gradient(80% 60% at 50% 110%,#DAFF5512,transparent 70%),#1A1631!important;box-shadow:inset 0 0 0 1px #F8F7FF1a!important}
 /* less empty space between the verse and the packages below it */
-#poem{padding-bottom:0!important}#poem~#shop{padding-top:clamp(28px,4vw,48px)!important}
+/* the card ends inside its own section, so its edge never meets the packages background below */
+#poem{padding-bottom:clamp(22px,3vw,36px)!important}#poem~#shop{padding-top:clamp(20px,3vw,40px)!important}
 </style>
 </head>
 <body>
@@ -951,10 +952,10 @@ body:has(#co.co) .fly2{display:none}
 <script>(()=>{
  const e=document.getElementById('spl'),start=performance.now();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)e.remove();
- const close=()=>{if(e.isConnected){e.classList.add('exit');setTimeout(()=>e.remove(),650)}};
- e.onclick=close;setTimeout(close,5200);
+ const close=()=>{if(e.isConnected){e.classList.add('exit');setTimeout(()=>e.remove(),420)}};
+ e.onclick=close;setTimeout(close,2800);
  const ready=new Set();
- function reveal(img){const url=img.src;const done=()=>{if(img.src!==url||!img.naturalWidth)return;img.classList.remove('failedArt');img.classList.add('decoded');if(img.closest('#pwall')){ready.add(url);if(ready.size===6)setTimeout(close,Math.max(0,2900-performance.now()+start))}};
+ function reveal(img){const url=img.src;const done=()=>{if(img.src!==url||!img.naturalWidth)return;img.classList.remove('failedArt');img.classList.add('decoded');if(img.closest('#pwall')){ready.add(url);if(ready.size===6)setTimeout(close,Math.max(0,1550-performance.now()+start))}};
  if(img.decode)img.decode().then(done,done);else done()}
  document.addEventListener('load',ev=>{if(ev.target instanceof HTMLImageElement)reveal(ev.target)},true);
  document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof HTMLImageElement))return;img.classList.add('failedArt');const u=new URL(img.src,location.href);
@@ -2519,6 +2520,12 @@ h1 em,h2 em,.sv em{color:#DAFF55;font-style:normal}
 #spl .sb{width:130px!important;height:130px!important;margin:-65px 0 0 -65px!important}
 #spl .sb path{transform-box:fill-box;transform-origin:center;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) 1.2s both}
 #spl .sw{font-family:"Alexandria",sans-serif!important;font-weight:800!important;font-size:84px!important}
+/* quicker intro: same steps, about half the time */
+#spl .sb{animation:sbUp .5s cubic-bezier(.2,.85,.25,1) .05s both,sbR .45s cubic-bezier(.65,0,.25,1) .8s forwards!important}
+#spl .sb circle{animation-duration:.35s!important;animation-delay:calc(.3s + var(--i)*50ms)!important}
+#spl .sb path{animation-duration:.35s!important;animation-delay:.6s!important}
+#spl .sw{animation:swIn .4s cubic-bezier(.2,.8,.2,1) 1.1s forwards!important}
+#spl.exit{animation-duration:.4s!important}
 #shopGrid [aria-pressed=true],#picker [aria-pressed=true],.clipBox button[aria-pressed=true]{background:#DAFF55!important;color:#131124!important}
 #ppage .opts button[aria-checked=true]{background:#1E1A3A;box-shadow:inset 0 0 0 2px #DAFF55}
 #ppage .opts button[aria-checked=true] i{background:#DAFF55;color:#131124}
