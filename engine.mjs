@@ -102,7 +102,7 @@ function calculate(items,code,prices){
   check(!gone(get('product',id)),'المنتج غير متاح')
   const limit=+get('product',id)?.maxQty||0
   check(!limit||q<=limit,'الحد الأقصى لهذه الباقة '+String(limit).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x])+' لكل طلب')
-  check(auto(key)?free(key)>=q:!stock||+stock.qty>=q,'الكمية المتاحة لا تكفي. عدّل السلة.')
+  // out of stock no longer blocks the sale: the paid order falls back to manual delivery with an alert
   const offer=get('offer',id)
   const discounts=Object.values(records('bundle')).filter(b=>[b.first,b.second].includes(String(id))&&[b.first,b.second].every(k=>items.some(x=>x.id===+k)))
   const discount=Math.max(...discounts.map(b=>+b.percent),active(offer)?+offer.percent:0,coupon?+coupon.percent:0)
@@ -277,7 +277,8 @@ function reserve(id,lines){
  for(const x of lines){
   if(!x.auto)continue
   const sku=x.id+'-'+x.d
-  check(db.prepare('UPDATE codes SET assigned=? WHERE hash IN (SELECT hash FROM codes WHERE assigned IS NULL AND sku=? ORDER BY rowid LIMIT ?)').run(id,sku,x.q).changes===x.q)
+  // hold what is in stock; a shortfall is delivered manually after payment
+  db.prepare('UPDATE codes SET assigned=? WHERE hash IN (SELECT hash FROM codes WHERE assigned IS NULL AND sku=? ORDER BY rowid LIMIT ?)').run(id,sku,x.q)
  }
  const minutes=Number(get('policy','main')?.minutes||30)
  db.prepare('INSERT INTO holds VALUES(?,?)').run(id,Date.now()+minutes*60000)
@@ -861,7 +862,7 @@ async function handle(req,res){
   const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+JSON.stringify(displayPrices)+'[i]?.[j]??null));'
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
-   const publicData={benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
+   const publicData={prices:displayPrices,benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
    publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
@@ -1044,7 +1045,7 @@ async function handle(req,res){
    for(const line of lines){
     const k=line.id+'-'+line.d
     const stock=get('stock',k)
-    if(stock&&!line.auto)put('stock',k,{...stock,qty:String(+stock.qty-line.q)})
+    if(stock&&!line.auto)put('stock',k,{...stock,qty:String(Math.max(0,+stock.qty-line.q))})
    }
    const id=db.prepare('INSERT INTO orders(token,phone,method,items,total) VALUES(?,?,?,?,?)').run(key,phone,method,JSON.stringify(lines),total).lastInsertRowid
    reserve(id,lines);if(code)put('orderCoupon',id,code)

@@ -80,8 +80,8 @@ try{
  const orders=await Promise.all(Array.from({length:20},(_,i)=>buy(i)))
  assert.equal(orders.filter(x=>x.status===200).length,20)
  const exhausted=await buy(22)
- assert.equal(exhausted.status,400)
- assert.match(exhausted.data.message,/الكمية/)
+ // out of stock no longer blocks the sale: the order is accepted and delivered by hand after payment
+ assert.equal(exhausted.status,200)
  async function pay(order){
   const raw=JSON.stringify({reference:'fushar-'+order,amount:1000,currency:'SAR',status:'paid',payment_id:'campaign-payment-'+order})
   const stamp=String(Math.floor(Date.now()/1000))
