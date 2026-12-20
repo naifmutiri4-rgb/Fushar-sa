@@ -2484,6 +2484,9 @@ html.srj .sr.sr-in{opacity:1;transform:none}
 @media (max-width:900px){.ftv-g>.ftv-card.best:nth-child(odd):last-child{overflow:hidden;box-shadow:inset 0 0 0 2px #DAFF55}.ftv-g>.ftv-card.best:nth-child(odd):last-child>.s-product-card-image{margin:2px 2px 0;width:auto;border-radius:14px 14px 0 0}}
 @media (max-width:760px){nav .pill{background:#0A0912F0!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;box-shadow:0 1px 0 #F8F7FF14!important}.cbar,.cbar.on{display:none!important}}
 .xp-b h3{min-height:2.8em}.xp-b p{min-height:5.1em}@media (max-width:700px){.xp-b p{min-height:3.4em}}
+@media (min-width:1100px){.ftv-g{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:1fr}.ftv-g>.ftv-card:nth-child(n){grid-column:auto!important}}
+@media (max-width:1099px){.ftv-g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:12px!important}.ftv-g>.ftv-card:nth-child(n){grid-column:auto!important;display:flex!important;flex-direction:column}.ftv-g>.ftv-card:nth-child(n)>.s-product-card-image{grid-column:auto;grid-row:auto;height:auto;aspect-ratio:1;width:auto;margin:0;border-radius:16px 16px 0 0}.ftv-g>.ftv-card:nth-child(n)>.s-product-card-image .ftv-art{display:block!important;height:100%}.ftv-g>.ftv-card:nth-child(n)>.s-product-card-image img{height:100%!important;width:100%;aspect-ratio:auto;margin:0}.ftv-g>.ftv-card:nth-child(n)>.s-product-card-content{grid-column:auto;grid-row:auto;flex:1}.ftv-g>.ftv-card.best:nth-child(n)>.s-product-card-image{margin:2px 2px 0;border-radius:14px 14px 0 0}}
+@media (max-width:760px){.ftv-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (max-width:820px){input,select,textarea{font-size:16px!important}}
 </style>
 <div class="tab2" id="tab2" role="navigation" aria-label="التنقل">
@@ -2491,7 +2494,63 @@ html.srj .sr.sr-in{opacity:1;transform:none}
 <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>المتجر</a>
 <a href="#wall" data-t="wall"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>المكتبة</a>
 <button type="button" id="tbCart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="tbN" class="z"></b></button>
+<button type="button" id="tbAcc" class="mobile-bottom-bar__item" aria-haspopup="dialog" aria-expanded="false" aria-controls="acSh"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>حسابي</button>
 </div>
+<dialog id="acSh" class="acs account-sheet bottom-sheet" aria-labelledby="acsT"><div class="acs-in account-sheet__content">
+<div class="acs-hd bottom-sheet__head"><span class="acs-grab" aria-hidden="true"></span><h2 id="acsT">حسابي</h2><button type="button" class="acs-x bottom-sheet__close" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<a class="acs-card account-sheet__login-card" data-acs href="#deviceOrders"><span class="acs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="acs-ct"><b>متابعة اشتراكي</b><small>طلباتي على هذا الجهاز</small></span><svg class="acs-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+<h3 class="acs-st">المتجر</h3><ul class="acs-l account-sheet__list" id="acsStore"></ul>
+<h3 class="acs-st">السياسات</h3><ul class="acs-l account-sheet__list" id="acsPol"></ul>
+<div id="acsCt" hidden><h3 class="acs-st">تواصل معنا</h3><ul class="acs-l account-sheet__contacts" id="acsCtL"></ul></div>
+</div></dialog>
+<style>
+@media (max-width:760px){.tab2{grid-template-columns:repeat(5,1fr)!important}}
+#tbAcc[aria-expanded=true]{color:#AB94FF}
+.acs{padding:0;border:0;margin:auto 0 0;width:100%;max-width:100%;max-height:88dvh;border-radius:24px 24px 0 0;background:#120F22;color:#F8F7FF;box-shadow:0 -30px 80px -30px #000,inset 0 1px 0 #F8F7FF1a;overflow:auto;overscroll-behavior:contain;font-family:"THs",sans-serif}
+.acs::backdrop{background:#06050Dcc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.acs[open]{animation:acsUp .42s cubic-bezier(.2,.85,.25,1)}.acs.out{animation:acsDn .26s cubic-bezier(.6,0,.8,.4) forwards}.acs[open]::backdrop{animation:acsFd .3s ease}
+@keyframes acsUp{from{transform:translateY(100%)}to{transform:none}}@keyframes acsDn{to{transform:translateY(100%)}}@keyframes acsFd{from{opacity:0}}
+@media (min-width:761px){.acs{margin:auto;width:min(440px,calc(100% - 32px));border-radius:24px;max-height:calc(100dvh - 48px)}@keyframes acsUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@keyframes acsDn{to{transform:translateY(24px);opacity:0}}}
+.acs-in{padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.acs-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 10px;background:#120F22}
+.acs-grab{position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:#F8F7FF33}
+.acs-hd h2{margin:0;font:700 20px/1.3 "THd","THs",sans-serif}
+.acs-x{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#1A1631;color:#F8F7FF;cursor:pointer}
+.acs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acs-card{display:flex;align-items:center;gap:12px;margin:6px 0 18px;padding:14px;border-radius:18px;background:radial-gradient(120% 120% at 100% 0%,#AB94FF2e,transparent 60%),#1A1631;box-shadow:inset 0 0 0 1px #F8F7FF1a;color:inherit;text-decoration:none}
+.acs-ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#DAFF55;color:#131124}
+.acs-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.acs-ct b{font:700 16px/1.4 "THd","THs",sans-serif}.acs-ct small{font-size:13px;color:#B9B4D6}
+.acs-ch{flex:none;color:#9D98C7}
+.acs-st{margin:16px 4px 8px;font:700 14px/1.4 "THs",sans-serif;color:#B9B4D6}
+.acs-l{list-style:none;margin:0;padding:0;border-radius:16px;background:#1A1631;box-shadow:inset 0 0 0 1px #F8F7FF14;overflow:hidden}
+.acs-l li+li{border-top:1px solid #F8F7FF12}
+.acs-l a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;color:#F8F7FF;text-decoration:none;font-size:15px}
+.acs-l a:active,.acs-card:active{background:#231E40}
+.acs-l a span{flex:1}.acs-l a .acs-ch{width:18px;height:18px}
+.acs-in>*{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s cubic-bezier(.4,0,.2,1)}
+.acs-in.is-in>*{opacity:1;transform:none}
+.acs-in.is-in>:nth-child(2){transition-delay:70ms}.acs-in.is-in>:nth-child(3),.acs-in.is-in>:nth-child(4){transition-delay:.14s}.acs-in.is-in>:nth-child(5),.acs-in.is-in>:nth-child(6){transition-delay:.21s}.acs-in.is-in>:nth-child(7){transition-delay:.28s}
+@media (prefers-reduced-motion:reduce){.acs[open],.acs.out,.acs[open]::backdrop{animation:none}.acs-in>*{transition:none}}
+</style>
+<script>(()=>{const d=document.getElementById('acSh'),b=document.getElementById('tbAcc');if(!d||!b)return;const box=d.querySelector('.acs-in');
+const ch='<svg class="acs-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fill=(ul,links)=>{ul.innerHTML=links.map(a=>'<li class="account-sheet__list-item"><a data-acs href="'+esc(a.getAttribute('href'))+'"'+(a.target?' target="_blank" rel="noopener"':'')+'><span>'+esc(a.textContent.trim())+'</span>'+ch+'</a></li>').join('')};
+const build=()=>{const cols=[...document.querySelectorAll('#footer .ft-col')];
+ fill(document.getElementById('acsStore'),[...(cols[0]?cols[0].querySelectorAll('a'):[])].filter(a=>a.id!=='ftTrack'));
+ fill(document.getElementById('acsPol'),[...(cols[1]?cols[1].querySelectorAll('a'):[])]);
+ const wa=document.getElementById('ftWa'),ok=wa&&!wa.hidden&&/^https?:/.test(wa.href);document.getElementById('acsCt').hidden=!ok;if(ok)fill(document.getElementById('acsCtL'),[wa])};
+let closing=false;
+const open=()=>{if(d.open)return;build();box.classList.remove('is-in');d.showModal();b.setAttribute('aria-expanded','true');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('is-in')))};
+const close=(after)=>{if(!d.open||closing)return;closing=true;const done=()=>{d.classList.remove('out');d.close();closing=false;if(after)after()};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else{d.classList.add('out');setTimeout(done,240)}};
+d.addEventListener('close',()=>{b.setAttribute('aria-expanded','false');b.focus({preventScroll:true})});
+b.addEventListener('click',()=>d.open?close():open());
+d.querySelector('.acs-x').addEventListener('click',()=>close());
+d.addEventListener('cancel',e=>{e.preventDefault();close()});
+d.addEventListener('click',e=>{if(e.target===d){close();return}const a=e.target.closest('a[data-acs]');if(!a)return;const h=a.getAttribute('href')||'';
+ if(h.startsWith('#')){e.preventDefault();close(()=>{if(h==='#deviceOrders'){const t=document.getElementById('ftTrack');if(t){t.click();return}}const el=document.querySelector(h);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else location.hash=h})}else if(!a.target){e.preventDefault();close(()=>location.href=h)}});
+})()</script>
+
 <script>(()=>{const g=document.getElementById('ftvPk');if(!g)return;const mark=()=>g.querySelectorAll('.ftv-card').forEach(c=>{const b=!!c.querySelector('.ftv-badge:not(.gift)');c.classList.toggle('best',b);if(b&&!c.querySelector('.ftv-assure')){const f=c.querySelector('.s-product-card-content-footer');if(f)f.insertAdjacentHTML('afterend','<p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p>')}});mark();new MutationObserver(mark).observe(g,{childList:true})})()</script>
 <script>(()=>{const t=document.getElementById('tbCart'),n=document.getElementById('tbN'),c=document.getElementById('cartN');
 t.addEventListener('click',()=>document.getElementById('cartBtn').click());
