@@ -62,7 +62,7 @@
   ],
   "functions": {
     "api/panel.mjs": {
-      "includeFiles": "{admin/**,store/index.html,index.html,offline.html,storefront.zip}"
+      "includeFiles": "{admin/**,store/index.html,store/v2.html,index.html,offline.html,storefront.zip}"
     },
     "api/payhook.mjs": {
       "includeFiles": "{store/index.html}"

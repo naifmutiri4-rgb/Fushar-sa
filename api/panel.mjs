@@ -92,10 +92,10 @@ export default async function handler(req,res){
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
  res.setHeader('X-Content-Type-Options','nosniff')
- const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({message}))}
+ const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json;charset=utf-8');res.end(JSON.stringify({message}))}
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
- if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
- if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite|storefront\.zip|index-download\.html)?$/.test(route))return fail(404,'غير موجود')
+ if(typeof route==='string'&&/^\/(admin|api|backup|v2)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
+ if(typeof route!=='string'||!/^\/(?:admin|v2|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite|storefront\.zip|index-download\.html)?$/.test(route))return fail(404,'غير موجود')
  if(req.method!=='GET'&&req.method!=='POST')return fail(405,'طلب غير صالح')
  if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
  if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
