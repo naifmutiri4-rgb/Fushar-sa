@@ -1,36 +1,32 @@
 
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
+import {randomBytes, timingSafeEqual} from 'node:crypto'
 
 import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto'
 import {existsSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs'
 import {fulfill,providerReady} from './provider.mjs'
 import {verifyPayment,paymentReady} from './payment.mjs'
-function strong(value){
- return typeof value==='string'&&Array.from(value).length>=8&&value.length<=300&&/\p{Nd}/u.test(value)&&/[\p{P}\p{S}]/u.test(value)
-}
+import {claimMatchesOrder,mayWritePanel,paymentMatchesOrder,reservationExpired,sessionIsLive} from './workflow-rules.mjs'
+import {bootstrapLogin,bootstrapPassword,hashPw,newSalt,passwordPrefix,strong} from './admin-password.mjs'
 export function createApp(database,cloud){
 const db=new DatabaseSync(database)
 db.exec(`CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, salt TEXT, hash BLOB, prices TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, phone TEXT, method INTEGER, items TEXT, total INTEGER, status INTEGER DEFAULT 2, created TEXT DEFAULT CURRENT_TIMESTAMP)`)
 const token=()=>randomBytes(24).toString('hex')
-// Passwords: scrypt (memory-hard) at OWASP's parameters N=2^17, r=8, p=1. Salts marked v2$ use them;
-// older hashes are upgraded on the next successful login.
-const KDF={N:131072,r:8,p:1,maxmem:160*1024*1024}
-const newSalt=()=>'v2$'+token()
-const hashPw=(password,salt)=>scryptSync(password,salt,64,salt.startsWith('v2$')?KDF:{})
+db.exec('CREATE INDEX IF NOT EXISTS orders_status_created ON orders(status,created); CREATE INDEX IF NOT EXISTS orders_phone_status ON orders(phone,status)')
 const settings=()=>db.prepare('SELECT * FROM settings WHERE id=1').get()
-if(!settings()){
- const password=process.env.ADMIN_PASSWORD
- if(!strong(password)) throw Error('Set ADMIN_PASSWORD with 8+ characters, a number and a special character')
- const salt=newSalt()
- db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,hashPw(password,salt),JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
+const firstSetup=!settings()
+if(firstSetup){
+ if(!/^[a-zA-Z0-9_-]{3,24}$/.test(bootstrapLogin()))throw Error('Invalid administrator login configuration')
+ const {salt,hash}=bootstrapPassword()
+ db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,hash,JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
 }
 const sessions=new Map()
 db.exec('CREATE TABLE IF NOT EXISTS runtime(id INTEGER PRIMARY KEY, value TEXT)')
 const runtime=JSON.parse(db.prepare('SELECT value FROM runtime WHERE id=1').get()?.value||'{}')
 for(const [id,user] of runtime.users||[])if(user.expires>Date.now()){
+ if(user.role==='owner')user.actor='المالك'
  if(user.seed)user.seed=Buffer.from(user.seed.data)
  sessions.set(id,user)
 }
@@ -174,8 +170,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, sku TEXT, secre
 CREATE TABLE IF NOT EXISTS holds(id INTEGER PRIMARY KEY,deadline INTEGER);
 CREATE TABLE IF NOT EXISTS visits(visitor TEXT, day TEXT, last INTEGER, device TEXT, source TEXT, PRIMARY KEY(visitor,day));`)
 try{db.exec('ALTER TABLE codes ADD COLUMN batch TEXT')}catch{}
+db.exec(`CREATE INDEX IF NOT EXISTS codes_sku_assigned ON codes(sku,assigned);
+CREATE INDEX IF NOT EXISTS codes_assigned ON codes(assigned);
+CREATE INDEX IF NOT EXISTS holds_deadline ON holds(deadline);
+CREATE INDEX IF NOT EXISTS sendlog_due ON records(json_extract(v,'$.nextAt')) WHERE kind='sendlog';
+CREATE INDEX IF NOT EXISTS payment_reference ON records(json_extract(v,'$.paymentId')) WHERE kind='payment'`)
 const keyFile=database+'.key'
-if(!cloud&&!existsSync(keyFile)&&(db.prepare('SELECT 1 FROM codes LIMIT 1').get()||get('security','otp')))throw Error('Missing vault key')
+if(!cloud&&!existsSync(keyFile)&&(db.prepare('SELECT 1 FROM codes LIMIT 1').get()||get('security','otp')||get('security','ownerLoginSealed')))throw Error('Missing vault key')
 if(!cloud&&!existsSync(keyFile))writeFileSync(keyFile,randomBytes(32),{flag:'wx',mode:0o600})
 const vaultKey=cloud?cloud.vaultKey:readFileSync(keyFile)
 // Account data (usernames, passwords, codes, profile pins) is sealed with AES-256-GCM.
@@ -204,8 +205,21 @@ if(stockKey){
   for(const row of db.prepare('SELECT hash,secret FROM codes').all())db.prepare('UPDATE codes SET secret=? WHERE hash=?').run(seal(unseal(row.secret)),row.hash)
   const otp=get('security','otp')
   if(otp)put('security','otp',seal(unseal(Buffer.from(otp,'base64'))).toString('base64'))
+  const sealedLogin=get('security','ownerLoginSealed')
+  if(sealedLogin)put('security','ownerLoginSealed',seal(unseal(Buffer.from(sealedLogin,'base64'))).toString('base64'))
   put('migration','stockKey',mark)
   log('النظام','تشفير بيانات المخزون بمفتاح الخادم')
+ })
+}
+if(!get('security','ownerLoginSealed')){
+ const previous=get('security','ownerLogin')
+ const login=previous||(firstSetup?bootstrapLogin():'owner')
+ if(!/^[a-zA-Z0-9_-]{3,24}$/.test(login))throw Error('Invalid administrator login configuration')
+ db.exec('PRAGMA secure_delete=ON')
+ transaction(()=>{
+  put('security','ownerLoginSealed',seal(login).toString('base64'))
+  drop('security','ownerLogin')
+  if(previous)db.prepare("UPDATE audit SET actor='المالك' WHERE actor=?").run(previous)
  })
 }
 const free=sku=>db.prepare('SELECT COUNT(*) AS n FROM codes WHERE sku=? AND assigned IS NULL').get(sku).n
@@ -367,6 +381,7 @@ function extraRecord(kind,key,v){
   }
  }
  if(kind==='automation'){
+  if(v.pauseDelivery)check(['on','off'].includes(v.pauseDelivery))
   check(key==='main'&&['manual','local','api'].includes(v.delivery)&&['on','off'].includes(v.testMode)&&['on','off'].includes(v.telegramOn)&&/^\d{2,4}$/.test(v.cartMinutes)&&+v.cartMinutes>=10&&+v.cartMinutes<=1440,'راجع إعدادات الأتمتة')
   if(v.claimDays)check(/^\d{1,3}$/.test(v.claimDays)&&+v.claimDays>=1&&+v.claimDays<=365,'مدة رابط الاستلام من ١ إلى ٣٦٥ يومًا')
   if(v.delivery==='api')check(providerReady(),'أضف PROVIDER_API_URL و PROVIDER_API_KEY في إعدادات الخادم قبل اختيار API خارجي')
@@ -513,9 +528,16 @@ function masterKey(){return Buffer.from(unseal(Buffer.from(get('security','otp')
 // ---- automation: Telegram alerts, signed webhook, send log, test mode ----
 // Everything here is off until the owner fills the value and switches it on.
 // Secrets (bot token, webhook secret, provider key) are read from the server env only.
-const automation=()=>({delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30',...(get('automation','main')||{})})
+const automation=()=>({delivery:'local',pauseDelivery:'off',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30',...(get('automation','main')||{})})
 const telegramReady=()=>!!(process.env.TELEGRAM_BOT_TOKEN&&/^-?\d{3,20}$|^@\w{4,40}$/.test(process.env.TELEGRAM_CHAT_ID||''))
-const webhookUrl=()=>{const t=get('tracking','main');return t?.webhookOn==='on'&&/^https:\/\//.test(t.webhook||'')?t.webhook:''}
+function webhookUrl(){
+ const t=get('tracking','main')
+ if(t?.webhookOn!=='on'||(process.env.WEBHOOK_SECRET||'').length<32)return ''
+ try{
+  const allowed=new URL(process.env.FUSHAR_WEBHOOK_URL)
+  return allowed.protocol==='https:'&&!allowed.username&&!allowed.password&&!allowed.hash&&new URL(t.webhook).href===allowed.href?allowed.href:''
+ }catch{return ''}
+}
 const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
 const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
 const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
@@ -549,55 +571,84 @@ function telegramText(event,data,test){
 // Queue one event for every channel that is switched on. The event id is stable
 // (order.paid:12), so the same event is never logged or sent twice.
 function emit(event,data,id,{channels=['webhook','telegram'],force=false}={}){
- const test=automation().testMode==='on'||!!data.test
- delete data.test
+ const test=event==='test'||event==='health.check'||!!data.test
+ if((test||automation().testMode==='on')&&!force)return
+ const {test:ignored,...eventData}=data
+ if(event==='cart.abandoned'&&!force&&+eventData.total<+(get('notify','main')?.cartMin||0))return
  for(const channel of channels){
   if(channel==='webhook'&&!webhookUrl())continue
   if(channel==='telegram'&&(!telegramReady()||automation().telegramOn==='off'))continue
   if(channel==='telegram'&&!force&&!notifyAllowed(event,data))continue
   const key=channel+':'+id
   if(!force&&get('sendlog',key))continue
-  const payload={id,event,at:new Date().toISOString(),test,store:'fushar-sa.com',data}
-  put('sendlog',key,{channel,event,id,ok:null,status:'بالانتظار',at:Date.now(),tries:0,payload})
+  const payload={id,event,at:new Date().toISOString(),test,store:'fushar-sa.com',data:eventData}
+  if(event==='order.paid')payload.conversion={
+   transactionId:'fushar-order-'+eventData.order,eventId:id,value:eventData.total,currency:'SAR',
+   ga4:'purchase',tiktok:'CompletePayment'
+  }
+  put('sendlog',key,{channel,event,id,ok:null,status:'بالانتظار',at:Date.now(),nextAt:Date.now(),tries:0,payload})
   queue.push(key)
+  if(cloud)cloud.needsDrain=true
  }
 }
 async function sendOne(key){
  const entry=get('sendlog',key)
  if(!entry)return
- let ok=false,status=''
- const memo=cloud?.memo?.get('send:'+key+':'+entry.tries)
- if(memo){put('sendlog',key,{...entry,...memo,at:Date.now(),tries:entry.tries+1});return}
+ let ok=false,status='',retry=false
  try{
   if(entry.channel==='webhook'){
    const url=webhookUrl()
    if(!url)throw Error('الـ Webhook موقوف')
    const body=JSON.stringify(entry.payload),stamp=String(Math.floor(Date.now()/1000))
    const headers={'Content-Type':'application/json','User-Agent':'fushar-webhook','X-Fushar-Event':entry.event,'X-Fushar-Delivery':entry.id,'X-Fushar-Timestamp':stamp}
-   if(process.env.WEBHOOK_SECRET)headers['X-Fushar-Signature']='sha256='+createHmac('sha256',process.env.WEBHOOK_SECRET).update(stamp+'.'+body).digest('hex')
+   headers['X-Fushar-Signature']='sha256='+createHmac('sha256',process.env.WEBHOOK_SECRET).update(stamp+'.'+body).digest('hex')
    const r=await fetch(url,{method:'POST',headers,body,redirect:'error',signal:AbortSignal.timeout(3000)})
-   ok=r.ok;status=String(r.status)
+   ok=r.ok;status=String(r.status);retry=r.status===429||r.status>=500
   }else{
    if(!telegramReady())throw Error('تيليجرام غير مهيأ على الخادم')
    const r=await fetch('https://api.telegram.org/bot'+process.env.TELEGRAM_BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(3000),
     body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,text:telegramText(entry.event,entry.payload.data,entry.payload.test),disable_web_page_preview:true})})
-   ok=r.ok;status=String(r.status)
+   ok=r.ok;status=String(r.status);retry=r.status===429
   }
- }catch(error){status=error?.name==='TimeoutError'?'انتهت المهلة':error instanceof Error&&/[\u0600-\u06FF]/.test(error.message)?error.message:'تعذّر الاتصال'}
- cloud?.memo?.set('send:'+key+':'+entry.tries,{ok,status})
- put('sendlog',key,{...entry,ok,status,at:Date.now(),tries:entry.tries+1})
+ }catch(error){
+  status=error?.name==='TimeoutError'?'انتهت المهلة':'تعذّر الاتصال'
+  retry=entry.channel==='webhook'&&!!webhookUrl()
+ }
+ const tries=entry.tries+1
+ const now=Date.now()
+ put('sendlog',key,{...entry,ok,status,at:now,tries,nextAt:!ok&&retry&&tries<5?now+15000*2**(tries-1):null})
 }
-// Sends what this request queued. A short timeout per send; errors are only logged,
-// so a slow or broken endpoint never blocks an order.
-async function flush(){
- const keys=queue.splice(0)
- if(keys.length)await Promise.allSettled(keys.map(sendOne))
- const old=db.prepare("SELECT k FROM records WHERE kind='sendlog' ORDER BY json_extract(v,'$.at') DESC LIMIT -1 OFFSET 60").all()
+// A durable lease is written before external delivery. Expired leases are
+// replayable for webhook receivers with stable delivery IDs, not for Telegram.
+async function flush({drain=false,interactive=false}={}){
+ if(cloud?.deferAutomation&&!drain&&!interactive){queue=[];return}
+ const now=Date.now()
+ const keys=new Set(queue.splice(0))
+ if(drain){
+  for(const {k,v} of db.prepare("SELECT k,v FROM records WHERE kind='sendlog' AND json_extract(v,'$.nextAt')<=? ORDER BY json_extract(v,'$.nextAt') LIMIT 20").all(now)){
+   const entry=JSON.parse(v)
+   if(entry.status==='جارٍ الإرسال'&&entry.channel==='telegram'){
+    put('sendlog',k,{...entry,ok:false,status:'نتيجة الإرسال غير مؤكدة',nextAt:null})
+   }else keys.add(k)
+  }
+ }
+ const batch=[]
+ for(const key of [...keys].slice(0,20)){
+  const entry=get('sendlog',key)
+  if(!entry||entry.ok===true||(entry.status==='جارٍ الإرسال'&&entry.nextAt>now))continue
+  put('sendlog',key,{...entry,status:'جارٍ الإرسال',nextAt:now+60000})
+  batch.push(key)
+ }
+ if(batch.length){
+  await cloud?.checkpoint?.()
+  await Promise.allSettled(batch.map(sendOne))
+ }
+ const old=db.prepare("SELECT k FROM records WHERE kind='sendlog' AND json_extract(v,'$.nextAt') IS NULL ORDER BY json_extract(v,'$.at') DESC LIMIT -1 OFFSET 60").all()
  for(const row of old)drop('sendlog',row.k)
 }
 function orderData(id){
  const o=db.prepare('SELECT id,phone,method,items,total FROM orders WHERE id=?').get(id)
- return {order:o.id,phone:o.phone,whatsapp:waLink(o.phone),total:o.total/100,method:['Apple Pay','mada','Visa','Mastercard','STC Pay'][o.method]||String(o.method),items:itemsOf(JSON.parse(o.items)),...(get('testOrder',id)?{test:true}:{})}
+ return {order:o.id,phone:o.phone,whatsapp:waLink(o.phone),total:o.total/100,...(get('orderAttribution',id)?{attribution:get('orderAttribution',id)}:{}),method:['Apple Pay','mada','Visa','Mastercard','STC Pay'][o.method]||String(o.method),items:itemsOf(JSON.parse(o.items)),...(get('testOrder',id)?{test:true}:{})}
 }
 // stock.low fires once when a duration drops to the alert threshold, and again
 // only after it was refilled above it.
@@ -639,21 +690,39 @@ function sweepCarts(){
 }
 // Delivery by the provider API. Runs once per order: a providerJob record guards it,
 // so a page refresh or a repeated request never buys the same order twice.
+function reservedLocally(orderId,lines){
+ return lines.every(line=>!line.auto||db.prepare('SELECT COUNT(*) n FROM codes WHERE assigned=? AND sku=?').get(orderId,line.id+'-'+line.d).n>=line.q)
+}
 async function providerDeliver(id,actor){
  const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
  const job=get('providerJob',id)
- if(!order||order.status!==0||job)return
- const lines=JSON.parse(order.items).filter(x=>!x.auto)
+ const memoKey='provider-run:'+id
+ const lease=cloud?.memo?.get(memoKey)||token()
+ const tries=job?.lease===lease?job.tries||1:(job?.tries||0)+1
+ if(!order||order.status!==0||job?.state==='done'||job?.state==='failed')return
+ if(job?.state==='running'&&job.until>Date.now()&&job.lease!==lease)return
+ if(tries>3){
+  const reason='انتهت محاولات المزود، راجع حالة الطلب قبل التسليم'
+  put('providerJob',id,{state:'failed',at:Date.now(),reason,tries:tries-1})
+  emit('delivery.manual',{...orderData(id),reason},'delivery.manual:'+id)
+  return
+ }
+ const items=JSON.parse(order.items)
+ const lines=items.filter(x=>!x.auto)
  const wanted=lines.map(x=>({sku:x.id+'-'+x.d,product:x.id,duration:x.d,months:monthsOf(x.id,x.d),qty:x.q}))
- put('providerJob',id,{state:'running',at:Date.now()})
+ put('providerJob',id,{state:'running',at:Date.now(),until:Date.now()+60000,lease,tries})
+ await cloud?.checkpoint?.()
+ cloud?.memo?.set(memoKey,lease)
  let reason=''
- if(automation().testMode==='on')reason='وضع التجربة مفعّل، لم يُطلب من المزود'
+ if(automation().pauseDelivery==='on')reason='التسليم التلقائي موقوف'
+ else if(get('testOrder',id)||automation().testMode==='on')reason='وضع التجربة مفعّل، لم يُطلب من المزود'
+ else if(!reservedLocally(id,items))reason='المخزون المحجوز غير كافٍ'
  else if(!providerReady())reason='المزود غير مهيأ على الخادم'
  else try{
   const codes=cloud?.memo?.get('provider:'+id)||await fulfill(id,wanted)
   cloud?.memo?.set('provider:'+id,codes)
   transaction(()=>{
-   check(db.prepare('SELECT status FROM orders WHERE id=?').get(id)?.status===0)
+   check(db.prepare('SELECT status FROM orders WHERE id=?').get(id)?.status===0&&reservedLocally(id,items))
    codes.forEach((c,n)=>{
     const value=c.login?JSON.stringify(c.login):c.code
     const hash=createHmac('sha256',vaultKey).update('provider:'+id+':'+n+':'+value).digest('hex')
@@ -666,7 +735,14 @@ async function providerDeliver(id,actor){
    log(actor,'تسليم عبر المزود #'+id)
   })
   return
- }catch(error){reason=/[\u0600-\u06FF]/.test(error?.message||'')?error.message:error?.name==='TimeoutError'?'انتهت مهلة المزود':'تعذّر الاتصال بالمزود'}
+ }catch(error){
+  const transient=error?.retryable===true||error?.name==='TimeoutError'||error instanceof TypeError
+  if(transient&&tries<3){
+   put('providerJob',id,{state:'running',at:Date.now(),until:Date.now()+30000*2**(tries-1),tries})
+   return
+  }
+  reason=error?.name==='TimeoutError'?'انتهت مهلة المزود':'تعذّر التسليم من المزود'
+ }
  put('providerJob',id,{state:'failed',at:Date.now(),reason})
  log('المزود','بانتظار التسليم اليدوي #'+id)
  emit('delivery.manual',{...orderData(id),reason},'delivery.manual:'+id)
@@ -704,7 +780,7 @@ function claimSummary(id){
  const o=db.prepare('SELECT id,status,items,created FROM orders WHERE id=?').get(id)
  if(!o)return null
  const units=o.status===1?db.prepare('SELECT hash,sku FROM codes WHERE assigned=? ORDER BY rowid').all(id).map(r=>{const t=get('actmpl',r.sku)?.text,[pi,di]=r.sku.split('-').map(Number);return {sku:r.sku,kind:get('structured',r.hash)?'account':'code',...(t?{steps:t.replace(/\{product\}/g,productName(pi)).replace(/\{duration\}/g,durationsOf(pi)[di]||'').replace(/\{order\}/g,String(id)).replace(/\{username\}/g,'اسم المستخدم').replace(/\{password\}/g,'كلمة المرور').replace(/\{server\}/g,'السيرفر')}:{})}}):[]
- return {id:o.id,status:o.status,created:o.created,items:JSON.parse(o.items).map(({id,d,q})=>({id,d,q})),units}
+ return {id:o.id,status:o.status,manual:o.status===0&&get('providerJob',o.id)?.state==='failed',created:o.created,items:JSON.parse(o.items).map(({id,d,q})=>({id,d,q})),units}
 }
 function unitValue(id,index){
  const row=db.prepare('SELECT hash,secret FROM codes WHERE assigned=? ORDER BY rowid LIMIT 1 OFFSET ?').get(id,index)
@@ -713,26 +789,42 @@ function unitValue(id,index){
 }
 function payOrder(p){
  const order=db.prepare('SELECT id,status,items,total FROM orders WHERE id=?').get(p.order)
- const problem=reason=>{log('بوابة الدفع','تنبيه دفع · طلب #'+p.order);emit('payment.problem',{order:p.order,reason},'payment.problem:'+p.order+':'+p.paymentId);return {code:200,body:{received:true}}}
+ const problem=reason=>{log('بوابة الدفع','تنبيه دفع · طلب #'+p.order);emit('payment.problem',{order:p.order,reason,test:!!get('testOrder',p.order)},'payment.problem:'+p.order+':'+p.paymentId);return {code:200,body:{received:true}}}
  if(!order)return problem('دفعة لطلب غير موجود')
  if(p.status!=='paid')return {code:200,body:{ignored:true}}
  if(p.currency!=='SAR'||p.amount!==order.total)return problem('المبلغ أو العملة لا يطابق الطلب، لم يُسلّم شيء')
+ const bound=db.prepare("SELECT k FROM records WHERE kind='payment' AND json_extract(v,'$.paymentId')=? AND k<>? LIMIT 1").get(p.paymentId,String(order.id))
+ if(!paymentMatchesOrder(bound?Number(bound.k):null,order.id))return problem('معرّف الدفعة مرتبط بطلب آخر')
  const done=get('payment',order.id)
- if(done)return done.paymentId===p.paymentId?{code:200,body:{duplicate:true}}:problem('دفعة ثانية لنفس الطلب، راجع البوابة واسترد المكرر')
+ if(done)return done.paymentId===p.paymentId?{code:200,body:{duplicate:true},provider:order.status===0&&automation().delivery==='api'&&automation().pauseDelivery!=='on'&&automation().testMode!=='on'&&providerReady()}:problem('دفعة ثانية لنفس الطلب، راجع البوابة واسترد المكرر')
  put('payment',order.id,{paymentId:p.paymentId,amount:p.amount,at:Date.now()})
+ const hold=order.status===2?db.prepare('SELECT deadline FROM holds WHERE id=?').get(order.id):null
+ if(hold&&reservationExpired(hold.deadline,Date.now())){
+  cancel(order.id,'انتهاء الحجز')
+  return problem('وصل الدفع بعد انتهاء الحجز، تواصل مع العميل')
+ }
  if(order.status===3)return problem('وصل الدفع بعد إلغاء الطلب، تواصل مع العميل')
  if(order.status!==2){log('بوابة الدفع','تأكيد دفع · طلب #'+order.id);return {code:200,body:{received:true}}}
  db.prepare('UPDATE orders SET status=0 WHERE id=? AND status=2').run(order.id)
  db.prepare('DELETE FROM holds WHERE id=?').run(order.id)
  const items=JSON.parse(order.items)
- if(automation().delivery==='local'&&items.every(x=>x.auto)){
+ const a=automation()
+ const reserved=reservedLocally(order.id,items)
+ const allLocal=items.every(x=>x.auto)
+ const mayDeliver=a.pauseDelivery!=='on'&&a.testMode!=='on'&&!get('testOrder',order.id)
+ if(mayDeliver&&a.delivery!=='manual'&&allLocal&&reserved){
   db.prepare('UPDATE orders SET status=1 WHERE id=?').run(order.id)
   deliver(order.id)
+ }
+ if(!mayDeliver||a.delivery==='manual'||!reserved||(!allLocal&&(a.delivery==='local'||!providerReady()))){
+  const reason=!mayDeliver?'التسليم التلقائي موقوف':!reserved||a.delivery==='local'?'المخزون المحجوز غير كافٍ':'التسليم اليدوي مطلوب'
+  put('providerJob',order.id,{state:'failed',at:Date.now(),reason})
+  emit('delivery.manual',{...orderData(order.id),reason},'delivery.manual:'+order.id)
  }
  log('بوابة الدفع','تأكيد دفع · طلب #'+order.id)
  emit('order.paid',orderData(order.id),'order.paid:'+order.id)
  watchStock(items.map(x=>x.id+'-'+x.d))
- return {code:200,body:{received:true},provider:automation().delivery==='api'}
+ return {code:200,body:{received:true},provider:mayDeliver&&a.delivery==='api'&&!allLocal&&reserved&&providerReady()}
 }
 async function handle(req,res){
  const path=req.url.split('?')[0]
@@ -744,14 +836,14 @@ async function handle(req,res){
  try{
  const sid=req.headers.cookie?.match(/(?:^|; *)fushar=([a-f0-9]+)/)?.[1]
  const now=Date.now(),session=sessions.get(sid)
- const live=!!session&&session.expires>now&&(session.seen||0)>now-3600000
+ const live=!!session&&sessionIsLive(session.expires,session.seen||0,now)
  if(session&&!live)sessions.delete(sid)
  if(live&&now-session.seen>300000)session.seen=now
  const {actor,role,expires}=live?session:{}
  const authorized=live
  try{applySchedules()}catch(e){console.error('schedules',e.message)}
  const config=settings()
- const ownerLogin=get("security","ownerLogin")||"owner"
+ const ownerLogin=unseal(Buffer.from(get('security','ownerLoginSealed'),'base64'))
  const prices=JSON.parse(config.prices)
  if(req.method==='GET'){
   if(/^\/image\/[a-f0-9]{64}$/.test(path)){
@@ -774,7 +866,7 @@ async function handle(req,res){
    const publicData={benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
-   publicData.tracking=Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]]))
+   publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
    markup=markup.replace('const SP=P.map',patch+'const SP=P.map')
@@ -804,13 +896,17 @@ async function handle(req,res){
   if(!cloud&&path==='/admin'){res.writeHead(302,{Location:'/admin/'});return res.end()}
   if(path==='/admin/'||path==='/admin')return file(authorized?'admin/index.html':'admin/login.html','text/html;charset=utf-8')
   if(path==='/api/data'&&!authorized)return send(401,{})
-  if(path==='/api/tick'){
+  if(path==='/api/tick'||path==='/api/drain'){
    const secret=process.env.CRON_SECRET||''
    const got=String(req.headers.authorization||'')
    if(secret.length<16||got.length!==secret.length+7||!timingSafeEqual(Buffer.from(got),Buffer.from('Bearer '+secret)))return send(404,{})
-   expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)}
-   autoBackup('مجدول')
-   await flush()
+   expire();sweepCarts()
+   if(path==='/api/tick'){sweepTickets();try{reportTick()}catch{console.error('Scheduled report failed')}autoBackup('مجدول')}
+   if(providerReady()&&automation().delivery==='api'&&automation().pauseDelivery!=='on'&&automation().testMode!=='on'){
+    const pending=db.prepare("SELECT o.id FROM orders o JOIN records p ON p.kind='payment' AND p.k=CAST(o.id AS TEXT) LEFT JOIN records j ON j.kind='providerJob' AND j.k=p.k WHERE o.status=0 AND (j.k IS NULL OR (json_extract(j.v,'$.state')='running' AND coalesce(json_extract(j.v,'$.until'),0)<=?)) ORDER BY o.id LIMIT 2").all(Date.now())
+    for(const {id} of pending)await providerDeliver(id,'استعادة التسليم')
+   }
+   await flush({drain:true})
    return send(200,{ok:true})
   }
   if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)};if(role==='owner')autoBackup('مجدول');await flush();return send(200,adminData(role,actor,prices,sid))}
@@ -833,7 +929,10 @@ async function handle(req,res){
   const payment=verifyPayment(req.headers,raw)
   if(!payment)return send(401,{})
   const result=transaction(()=>payOrder(payment))
-  if(result.provider)await providerDeliver(payment.order,'بوابة الدفع')
+  if(result.provider){
+   if(cloud?.deferAutomation)cloud.needsDrain=true
+   else await providerDeliver(payment.order,'بوابة الدفع')
+  }
   await flush()
   return send(result.code,result.body)
  }
@@ -865,9 +964,9 @@ async function handle(req,res){
   if(limited('account',account,10,900000))return send(429,{})
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   // same work and the same answer whether the name exists or not
-  const good=timingSafeEqual(hashPw(body.password,user?.salt||'v2$'+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
+  const good=timingSafeEqual(hashPw(body.password,user?.salt||passwordPrefix+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
   if(!good||(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp)&&!useRecovery(body.otp))){hit('account',account);return send(401,{})}
-  if(!user.salt.startsWith('v2$')){
+  if(!user.salt.startsWith(passwordPrefix)){
    const salt=newSalt()
    if(name===ownerLogin)db.prepare('UPDATE settings SET salt=?,hash=? WHERE id=1').run(salt,hashPw(body.password,salt))
    else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,hashPw(body.password,salt),name)
@@ -875,11 +974,12 @@ async function handle(req,res){
   attempts.pop()
   const id=token()
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
-  sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now()})
-  log(name,'دخول')
+  const sessionActor=user.role?name:'المالك'
+  sessions.set(id,{actor:sessionActor,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now()})
+  log(sessionActor,'دخول')
   {const ua=String(req.headers['user-agent']||''),os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac OS X/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'غير معروف',br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'متصفح آخر'
    const country=/^[A-Z]{2}$/.test(String(req.headers['x-vercel-ip-country']||''))?String(req.headers['x-vercel-ip-country']):''
-   emit('login.new',{actor:name,role:({owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'})[user.role||'owner']||'موظف',device:br+' · '+os,country},'login.new:'+name+':'+Date.now())
+   emit('login.new',{actor:sessionActor,role:({owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'})[user.role||'owner']||'موظف',device:br+' · '+os,country},'login.new:'+sessionActor+':'+Date.now())
    Object.assign(sessions.get(id),{device:br+' · '+os,country,since:Date.now()})
    await flush()}
   res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=28800')
@@ -902,7 +1002,7 @@ async function handle(req,res){
   if(direct&&!jar.includes(body.token))res.setHeader('Set-Cookie',jarCookie([...jar,body.token]))
   if(body.unit!==undefined){
    check(Number.isInteger(body.id)&&Number.isInteger(body.unit)&&body.unit>=0&&['view','copy'].includes(body.action))
-   if(!found.some(c=>c.id===body.id)){hit('claimFail',ip);return send(404,{message:'غير موجود'})}
+   if(!found.some(c=>claimMatchesOrder(c.id,body.id))){hit('claimFail',ip);return send(404,{message:'غير موجود'})}
    if(limited('reveal',ip,40,600000))return send(429,{message:'محاولات كثيرة، حاول بعد ١٠ دقائق'})
    hit('reveal',ip)
    check(db.prepare('SELECT status FROM orders WHERE id=?').get(body.id)?.status===1,'الطلب لم يُسلّم بعد')
@@ -943,6 +1043,7 @@ async function handle(req,res){
    if(limited('coupon',ip,8,600000))return send(429,{message:'محاولات كثيرة للكوبون، حاول بعد ١٠ دقائق'})
    if(!active(get('coupon',code))){hit('coupon',ip);return send(400,{message:'الكوبون غير صالح أو انتهت مدته'})}
   }
+  expire()
   if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
   if(limited('order',ip,10,600000))return send(429,{message:'طلبات كثيرة من نفس الجهاز، حاول بعد ١٠ دقائق'})
   hit('order',ip)
@@ -960,9 +1061,19 @@ async function handle(req,res){
    const id=db.prepare('INSERT INTO orders(token,phone,method,items,total) VALUES(?,?,?,?,?)').run(key,phone,method,JSON.stringify(lines),total).lastInsertRowid
    reserve(id,lines);if(code)put('orderCoupon',id,code)
    const device=typeof body.device==='string'?body.device.trim().slice(0,30):'',mac=typeof body.mac==='string'?body.mac.trim().slice(0,40):''
-   if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))put('orderInfo',id,{device,mac})
+   const customerName=typeof body.customerName==='string'?body.customerName.trim().slice(0,80):''
+   const orderInfo={}
+   if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))Object.assign(orderInfo,{device,mac})
+   if(customerName&&/^[\p{L}\p{M} .'-]+$/u.test(customerName))orderInfo.customerName=customerName
+   if(Object.keys(orderInfo).length)put('orderInfo',id,orderInfo)
    drop('cart',key)
-   if(body.test===true&&automation().testMode==='on')put('testOrder',id,true)
+   if(automation().testMode==='on')put('testOrder',id,true)
+   const attribution={}
+   for(const k of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','ttclid','gclid']){
+    const v=body.attribution?.[k]
+    if(typeof v==='string'&&v.length<=180&&/^[\p{L}\p{N} ._~:+/-]+$/u.test(v))attribution[k]=v
+   }
+   if(Object.keys(attribution).length)put('orderAttribution',id,attribution)
    log('المتجر','طلب جديد #'+id+(code?' · '+code:''))
    emit('order.created',orderData(id),'order.created:'+id)
    watchStock(lines.map(x=>x.id+'-'+x.d))
@@ -974,7 +1085,7 @@ async function handle(req,res){
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
  if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
- if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image','/api/rank','/api/dupproduct'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind)))))return send(403,{})
+ if(!mayWritePanel(role,path,body.kind))return send(403,{})
  expire()
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
@@ -1006,7 +1117,7 @@ async function handle(req,res){
    check(typeof login==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(login)&&!db.prepare('SELECT 1 FROM staff WHERE name=?').get(login),'اسم غير متاح')
    const hash=hashPw(body.password,salt)
    transaction(()=>{
-    put('security','ownerLogin',login)
+    put('security','ownerLoginSealed',seal(login).toString('base64'))
     db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,hash)
    })
   }
@@ -1108,7 +1219,7 @@ async function handle(req,res){
   if(automation().telegramOn==='off'&&out.telegram.ok)out.telegram.status+=' · التنبيهات موقوفة من الإعدادات'
   const hook=webhookUrl()
   if(!hook)out.webhook={ok:false,status:'موقوف أو بدون رابط'}
-  else{const id='health:'+Date.now();emit('health.check',{message:'فحص الربط من لوحة فشار',test:true},id,{channels:['webhook'],force:true});await flush();const e=get('sendlog','webhook:'+id);out.webhook={ok:!!e?.ok,status:e?.ok?'استلم الحدث ('+e.status+')':'فشل: '+(e?.status||'غير معروف')}}
+  else{const id='health:'+Date.now();emit('health.check',{message:'فحص الربط من لوحة فشار',test:true},id,{channels:['webhook'],force:true});await flush({interactive:true});const e=get('sendlog','webhook:'+id);out.webhook={ok:!!e?.ok,status:e?.ok?'استلم الحدث ('+e.status+')':'فشل: '+(e?.status||'غير معروف')}}
   if(!providerReady())out.provider={ok:false,status:automation().delivery==='api'?'غير مهيأ: أضف PROVIDER_API_URL و PROVIDER_API_KEY':'غير مستخدم (التسليم من المخزون المحلي)',idle:automation().delivery!=='api'}
   else{const r=await probe(new URL(process.env.PROVIDER_API_URL).origin+'/',{method:'HEAD'});out.provider={ok:r.ok,status:r.ok?'الخادم يرد ('+r.status+') · الفحص ما يرسل المفتاح ولا يشتري':'لا يرد: '+r.status}}
   out.payment={ok:paymentReady(),status:paymentReady()?'سر توقيع الإشعارات مضبوط':'غير مهيأ: تأكيد الدفع يدوي'}
@@ -1200,6 +1311,7 @@ async function handle(req,res){
   return send(200,report)
  }else if(path==='/api/refund'){
   transaction(()=>{
+   check(get('providerJob',body.id)?.state!=='running','التسليم الخارجي قيد المعالجة')
    const how=body.method===undefined?null:body.method
    if(how!==null)check(['transfer','wallet'].includes(how)&&typeof body.ref==='string'&&/^[\w-]{0,40}$/.test(body.ref)&&/^\d{1,6}(\.\d{1,2})?$/.test(String(body.amount??'')),'راجع طريقة الاسترداد والرقم المرجعي والمبلغ')
    check(db.prepare('UPDATE orders SET status=4 WHERE id=? AND status IN(0,1)').run(body.id).changes,'تحقق من حالة الطلب')
@@ -1211,6 +1323,7 @@ async function handle(req,res){
   await flush()
  }else if(path==='/api/status'){
   transaction(()=>{
+   check(get('providerJob',body.id)?.state!=='running','التسليم الخارجي قيد المعالجة')
    check([0,2].includes(body.status)&&db.prepare('UPDATE orders SET status=? WHERE id=? AND status=?').run(body.status===2?0:1,body.id,body.status).changes,'تم تعديل الطلب. حدّث الصفحة')
    db.prepare('DELETE FROM holds WHERE id=?').run(body.id)
    const items=JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items)
@@ -1268,20 +1381,22 @@ async function handle(req,res){
   const id='test:'+Date.now()
   emit('test',{message:'حدث تجريبي من لوحة فشار',test:true},id,{channels:[body.channel],force:true})
   if(body.channel==='telegram'&&automation().telegramOn==='off')return send(400,{message:'فعّل تنبيهات تيليجرام أولًا'})
-  await flush()
+  await flush({interactive:true})
   const entry=get('sendlog',body.channel+':'+id)
   log(actor,'اختبار الإرسال · '+(body.channel==='telegram'?'تيليجرام':'Webhook'))
   if(!entry?.ok)return send(400,{message:'فشل الإرسال: '+(entry?.status||'تحقق من الإعداد')})
  }else if(path==='/api/resend'){
   check(typeof body.key==='string'&&get('sendlog',body.key),'المحاولة غير موجودة')
+  const prior=get('sendlog',body.key)
+  check(prior.ok!==true&&prior.status!=='جارٍ الإرسال','المحاولة أُرسلت أو ما زالت قيد التنفيذ')
   queue.push(body.key)
-  await flush()
+  await flush({interactive:true})
   const entry=get('sendlog',body.key)
   log(actor,'إعادة إرسال · '+entry.event)
   if(!entry.ok)return send(400,{message:'فشل الإرسال مرة أخرى: '+entry.status})
  }else if(path==='/api/purgetests'){
   transaction(()=>{
-   const ids=Object.keys(records('testOrder')).map(Number)
+   const ids=Object.keys(records('testOrder')).map(Number).filter(id=>get('providerJob',id)?.state!=='running')
    for(const id of ids){
     const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
     if(order&&[0,1,2,4].includes(order.status))for(const x of JSON.parse(order.items)){
@@ -1291,7 +1406,7 @@ async function handle(req,res){
     if(order&&order.status!==1)db.prepare('UPDATE codes SET assigned=NULL WHERE assigned=?').run(id)
     db.prepare('DELETE FROM orders WHERE id=?').run(id)
     db.prepare('DELETE FROM holds WHERE id=?').run(id)
-    db.prepare("DELETE FROM records WHERE (kind IN ('delivery','orderInfo','orderCoupon','testOrder','providerJob','claimOf','payment') AND k=?) OR (kind='expiry' AND k LIKE ?)").run(String(id),id+'-%')
+    db.prepare("DELETE FROM records WHERE (kind IN ('delivery','orderInfo','orderAttribution','orderCoupon','testOrder','providerJob','claimOf','payment') AND k=?) OR (kind='expiry' AND k LIKE ?)").run(String(id),id+'-%')
    }
    log(actor,'حذف طلبات التجربة · '+ids.length)
   })
@@ -1304,7 +1419,7 @@ async function handle(req,res){
  }else return send(404,{})
  await flush()
  send(200,{})
- }catch(error){send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
+ }catch(error){if(error===cloud?.checkpointError)throw error;send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
 }
 return {handle,finish(){
  const value=JSON.stringify({users:[...sessions],attempts,limits})

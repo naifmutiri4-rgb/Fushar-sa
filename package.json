@@ -6,10 +6,13 @@
     "node": "24.x"
   },
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test": "node test/admin-credentials.mjs && node test/formal-workflows.mjs",
+    "test:campaign": "node test/campaign-load.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "4.0.5",
     "qrcode": "^1.5.4"
   },
   "overrides": {

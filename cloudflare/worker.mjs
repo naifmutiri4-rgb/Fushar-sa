@@ -15,7 +15,7 @@ export default {
   }
   if(!['GET','HEAD','POST'].includes(request.method))return new Response(null,{status:405})
   const headers=new Headers(request.headers)
-  if(request.method==='POST'){
+  if(request.method==='POST'&&u.pathname!=='/api/payhook'){
    if(headers.get('origin')!==u.origin || headers.get('x-fushar')!=='1')return new Response(null,{status:403})
    const limit=u.pathname==='/api/login'?env.LOGIN_LIMIT:u.pathname==='/api/order'?env.ORDER_LIMIT:null
    if(limit){
