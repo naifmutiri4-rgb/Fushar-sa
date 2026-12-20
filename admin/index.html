@@ -142,6 +142,39 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .rsRow{display:flex;flex-wrap:wrap;gap:8px}
 .rsRow select,.rsRow button{min-height:44px}
 @media (max-width:640px){.hcRow{grid-template-columns:1fr auto}.hcRow small{grid-column:1/-1}}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:6px;border:1px solid #ffffff38;background:#ffffff0d;font:600 12px/1.6 inherit;text-align:center}
+.kbdHint{margin:10px 2px 0}
+.codeRes{display:grid;gap:4px}
+.keys{display:grid;gap:2px;margin:8px 0 12px}
+.keyRow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff12}
+#undoToast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:92vw;z-index:60;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;padding-inline-start:18px;border-radius:14px;background:#F8F7FF;color:#131124;font-weight:700;box-shadow:0 12px 40px #0009;overflow:hidden}
+#undoToast button{min-height:40px;padding:0 16px;border-radius:10px;background:#131124;color:#DAFF55;border:0;font-weight:700}
+#undoToast i{position:absolute;inset-inline-start:0;bottom:0;height:3px;width:100%;margin:0;border-radius:0;background:#AB94FF;transform-origin:right;animation:undoBar linear forwards}
+@keyframes undoBar{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#undoToast i{animation:none}}
+.auFilter{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px 12px;align-items:end;margin-bottom:8px}
+.auFilter label{display:grid;gap:4px;font-size:13px;color:#AEABC4}
+.auFilter input,.auFilter select{min-height:44px}
+.auRef{grid-column:span 2}
+.auBtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.auBtns button{min-height:44px;padding:0 18px}
+.rcList{columns:2;gap:24px;padding-inline-start:22px;font-size:18px;line-height:2}
+.rcList code{font:600 18px ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.bkHist{display:flex;align-items:flex-end;gap:6px;height:72px;padding:6px 0 10px;border-bottom:1px solid #ffffff12;margin-bottom:6px}
+.bk{flex:1;max-width:28px;display:flex;align-items:flex-end;height:100%}
+.bk i{display:block;width:100%;margin:0;border-radius:6px 6px 2px 2px;background:#AB94FF}
+.clog{padding:10px 0;border-bottom:1px solid #ffffff12}.clog h3{margin:0 0 6px;font-size:17px}.clog small{color:#AEABC4;font-weight:400;margin-inline-start:6px}.clog ul{margin:0;padding-inline-start:20px;line-height:1.9}
+body.compact section,body.compact .ovBox,body.compact .hcBox{padding:12px}
+body.compact .line{padding-block:8px}
+body.compact #stats>*{padding:12px}
+body.compact h1,body.compact .hero h1{font-size:clamp(26px,5vw,40px)}
+body.compact #cinema{display:none}
+@media (max-width:1024px){
+ body.compact table thead{display:none}
+ body.compact table tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid #ffffff14}
+ body.compact table td{border:0!important;padding:2px 0!important}
+ body.compact .auRef{grid-column:1/-1}
+}
 </style>
 <style>
 body{width:100%;padding:0;background:#110F20;font-size:15px}
@@ -1493,29 +1526,6 @@ function sectionAction(){
  const action=controls[page]||(kind&&['＋ إضافة '+(page===2?'منتج':forms[kind][0]),page===2?'edit()':"editRecord('"+kind+"')"])
  return action?'<button id="sectionAction" class="active" onclick="'+action[1]+'">'+action[0]+'</button>':''
 }
-function launcher(){
- launch.innerHTML='<div class="topline"><h2>انتقال سريع</h2><button onclick="launch.close()">إغلاق</button></div><input type="search" autofocus placeholder="ابحث عن قسم، منتج أو طلب"><div id="hits"></div>'
- const q=launch.querySelector('input'),out=launch.querySelector('#hits')
- function lookup(){
-  let html=''
-  const term=norm(q.value)
-  function hit(title,group,cmd){
-   if(norm(title+' '+group).includes(term))html+='<button onclick="launch.close();'+cmd+'"><span>'+escapeText(title)+'</span><small>'+escapeText(group)+' ‹</small></button>'
-  }
-  pages.forEach((n,i)=>{
-   if(!allowed(i))return
-   hit(n,Object.keys(groups).find(g=>groups[g].includes(n))||'الرئيسية','navigate('+i+')')
-  })
-  if(term){
-   names.forEach((n,i)=>live(i)&&hit(data.records.product[i]?.name||n,'المنتجات','findProduct('+i+')'))
-   data.orders.forEach((o,i)=>hit('#'+o.id+' · '+o.phone,states[o.status],'detail('+i+')'))
-  }
-  out.innerHTML=html||'<p>لا توجد نتائج. جرّب كلمة أقصر.</p>'
- }
- q.oninput=lookup
- q.onkeydown=e=>{if(e.key==='Enter')out.querySelector('button')?.click()}
- lookup();launch.showModal();q.focus()
-}
 function findProduct(i){
  navigate(2)
  const q=document.getElementById('catalogQuery')
@@ -2347,6 +2357,206 @@ function reportSchedBox(){
   const html=baseExtra5(name)
   if(name==='التقارير والأرباح'&&data.role==='owner')return reportSchedBox()+html
   return html
+ }
+}
+
+// ===== Library §6: productivity, team, security =====
+// quick search: sections, products, orders, customers, codes
+function launcher(){
+ launch.innerHTML='<div class="topline"><h2>انتقال سريع</h2><button onclick="launch.close()">إغلاق</button></div><input type="search" autofocus placeholder="ابحث عن قسم، منتج، طلب، عميل أو كود" aria-label="بحث سريع"><div id="hits"></div><p class="hint kbdHint">اختصارات: <kbd>/</kbd> البحث · <kbd>G</kbd> ثم <kbd>O</kbd> الطلبات · <kbd>G</kbd> ثم <kbd>I</kbd> المخزون · <kbd>?</kbd> كل الاختصارات</p>'
+ const q=launch.querySelector('input'),out=launch.querySelector('#hits')
+ function lookup(){
+  let html=''
+  const term=norm(q.value),raw=q.value.trim()
+  function hit(title,group,cmd){
+   if(norm(title+' '+group).includes(term))html+='<button onclick="launch.close();'+cmd+'"><span>'+escapeText(title)+'</span><small>'+escapeText(group)+' ‹</small></button>'
+  }
+  pages.forEach((n,i)=>{if(allowed(i))hit(n,Object.keys(groups).find(g=>groups[g].includes(n))||'الرئيسية','navigate('+i+')')})
+  hit('ما الجديد في اللوحة','المساعدة','showChangelog()')
+  hit('اختصارات لوحة المفاتيح','المساعدة','showKeys()')
+  if(term){
+   names.forEach((n,i)=>live(i)&&hit(data.records.product[i]?.name||n,'المنتجات','findProduct('+i+')'))
+   data.orders.forEach((o,i)=>hit('#'+o.id+' · '+o.phone,states[o.status],'detail('+i+')'))
+   if(typeof customer360==='function')[...new Set(data.orders.map(o=>o.phone))].forEach(ph=>hit(ph+' · '+num(data.orders.filter(o=>o.phone===ph).length)+' طلب','العملاء','customer360(\''+String(ph).replace(/[^\d+*]/g,'')+'\')'))
+   if(data.role==='owner'&&raw.length>=3&&!/[<>"'&\\]/.test(raw))html+='<button class="codeHit" onclick="codeSearch(this)" data-q="'+escapeText(raw)+'"><span>بحث في كل الأكواد عن «'+escapeText(raw)+'»</span><small>المخزون · يُسجَّل في سجل العمليات ‹</small></button>'
+  }
+  out.innerHTML=html||'<p>لا توجد نتائج. جرّب كلمة أقصر.</p>'
+ }
+ q.oninput=lookup
+ q.onkeydown=e=>{
+  const all=[...out.querySelectorAll('button')],i=all.indexOf(document.activeElement)
+  if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click()}
+  if(e.key==='ArrowDown'){e.preventDefault();all[0]?.focus()}
+ }
+ out.onkeydown=e=>{
+  const all=[...out.querySelectorAll('button')],i=all.indexOf(document.activeElement)
+  if(e.key==='ArrowDown'){e.preventDefault();all[Math.min(all.length-1,i+1)]?.focus()}
+  if(e.key==='ArrowUp'){e.preventDefault();i<=0?q.focus():all[i-1].focus()}
+ }
+ lookup();launch.showModal();q.focus()
+}
+async function codeSearch(btn){
+ const q=btn.dataset.q;btn.disabled=true;btn.querySelector('span').textContent='جاري البحث…'
+ const r=await fetch('/api/codes',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({sku:'*',q})}),j=await r.json().catch(()=>({}))
+ const box=document.createElement('div');box.className='codeRes'
+ if(!r.ok)box.innerHTML='<p class="pending">'+escapeText(j.message||'تعذّر البحث')+'</p>'
+ else box.innerHTML=(j.rows||[]).slice(0,30).map(x=>'<button onclick="launch.close();codeBrowser(\''+x.sku+'\',\'\',\''+escapeText(q).replace(/'/g,'')+'\')"><span><bdi dir="ltr">'+escapeText(x.label)+'</bdi> · '+escapeText(skuLabel(x.sku))+'</span><small>'+(CODE_STATE[x.state]?.[0]||x.state)+(x.order?' · طلب #'+x.order:'')+' ‹</small></button>').join('')||'<p>ما فيه كود يطابق.</p>'
+ btn.replaceWith(box)
+}
+// keyboard shortcuts
+const GO_KEYS={o:[1,'الطلبات'],i:[6,'المخزون'],p:[2,'المنتجات'],c:[9,'جميع العملاء'],s:[10,'الدعم الفني'],r:[15,'التقارير والأرباح'],h:[0,'نظرة عامة'],a:[18,'سجل العمليات']}
+let gArmed=0
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||modal.open||launch.open)return
+ if(e.target.closest?.('input,textarea,select,[contenteditable]'))return
+ if(e.key==='/'){e.preventDefault();launcher();return}
+ if(e.key==='?'){e.preventDefault();showKeys();return}
+ const k=e.key.toLowerCase()
+ if(k==='g'||k==='ل'){gArmed=Date.now();return}
+ const map={'ه':'o','ح':'i','ض':'p','ؤ':'c','س':'s','ق':'r','ا':'h','ش':'a'}
+ const key=GO_KEYS[k]?k:map[k]
+ if(gArmed&&Date.now()-gArmed<1500&&key&&GO_KEYS[key]){const [n]=GO_KEYS[key];gArmed=0;if(allowed(n)){e.preventDefault();navigate(n)}}
+})
+function showKeys(){
+ editor.onsubmit=e=>e.preventDefault()
+ editor.innerHTML='<h2>اختصارات لوحة المفاتيح</h2><div class="keys">'+[['<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> أو <kbd>/</kbd>','البحث السريع (أقسام، طلبات، عملاء، أكواد)'],['<kbd>?</kbd>','هذه القائمة'],...Object.entries(GO_KEYS).map(([k,[,n]])=>['<kbd>G</kbd> ثم <kbd>'+k.toUpperCase()+'</kbd>',n]),['<kbd>Esc</kbd>','إغلاق النافذة']].map(([a,b])=>'<div class="keyRow"><span>'+a+'</span><span>'+b+'</span></div>').join('')+'</div><p class="hint">الاختصارات تشتغل خارج خانات الكتابة. مع لوحة المفاتيح العربية: ل ثم ه للطلبات، ول ثم ح للمخزون.</p><button type="button" onclick="modal.close()">تم</button>'
+ modal.showModal()
+}
+// compact cards for phone and iPad
+function setCompact(on){lsSet('fa-compact',on);document.body.classList.toggle('compact',on);document.querySelectorAll('.cmpBtn').forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'العرض العادي':'عرض مضغوط'})}
+{
+ const baseWorkbar6=workbar
+ workbar=function(...a){
+  const r=baseWorkbar6.apply(this,a)
+  const top=desk.querySelector('.topline')
+  if(top&&!top.querySelector('.cmpBtn'))top.insertAdjacentHTML('beforeend','<button type="button" class="cmpBtn" aria-pressed="'+!!lsGet('fa-compact',false)+'" onclick="setCompact(!document.body.classList.contains(\'compact\'))">'+(lsGet('fa-compact',false)?'العرض العادي':'عرض مضغوط')+'</button>')
+  return r
+ }
+ document.body.classList.toggle('compact',lsGet('fa-compact',false)===true)
+}
+// undo for 5 seconds before a record is really deleted
+const pendingErase=new Map()
+function undoToast(){
+ let t=document.getElementById('undoToast')
+ if(!pendingErase.size){t?.remove();return}
+ if(!t){t=document.createElement('div');t.id='undoToast';t.setAttribute('role','status');document.body.append(t)}
+ const [id,p]=[...pendingErase].at(-1)
+ t.innerHTML='<span>تم حذف '+escapeText(p.label)+(pendingErase.size>1?' (+'+num(pendingErase.size-1)+')':'')+'</span><button type="button" onclick="undoErase(\''+id+'\')">تراجع</button><i style="animation-duration:'+Math.max(0,p.due-Date.now())+'ms"></i>'
+}
+function commitErase(id,keep){
+ const p=pendingErase.get(id);if(!p)return
+ clearTimeout(p.timer);pendingErase.delete(id);undoToast()
+ return fetch('/api/record',{method:'POST',headers:{'X-Fushar':'1'},keepalive:!!keep,body:JSON.stringify({kind:p.kind,key:p.key,remove:true})}).then(r=>{if(!r.ok)alert('تعذّر حذف السجل، رجع كما كان');if(!keep)load()}).catch(()=>{})
+}
+function undoErase(id){
+ const p=pendingErase.get(id);if(!p)return
+ clearTimeout(p.timer);pendingErase.delete(id)
+ ;(data.records[p.kind]||(data.records[p.kind]={}))[p.key]=p.value
+ undoToast();render();notice('تم التراجع عن الحذف')
+}
+{
+ const baseErase6=erase
+ erase=function(kind,key){
+  const value=data.records[kind]?.[key]
+  if(kind==='staff'||kind==='product'||value===undefined)return baseErase6(kind,key)
+  const id=kind+':'+key
+  if(pendingErase.has(id))return
+  delete data.records[kind][key]
+  if(modal.open)modal.close()
+  const label=({coupon:'الكوبون',offer:'العرض',ticket:'التذكرة',note:'الملاحظة',alert:'التذكير',expense:'المصروف',psched:'جدولة السعر',template:'القالب',review:'التقييم',benefit:'الميزة',bundle:'الباقة',supplier:'المورد',affiliate:'المسوّق',reward:'النقاط',campaign:'الحملة'})[kind]||'السجل'
+  pendingErase.set(id,{kind,key,value,label,due:Date.now()+5000,timer:setTimeout(()=>commitErase(id),5000)})
+  undoToast();render()
+ }
+ addEventListener('pagehide',()=>{for(const id of [...pendingErase.keys()])commitErase(id,true)})
+}
+// audit log with filters; long tokens are masked
+const AUDIT_TYPES=[['security','الدخول والأمان',/دخول|جلس|التحقق|كلمة المرور|استرداد|خروج|موظف/],['orders','الطلبات والمدفوعات',/طلب|استرد|دفع|استبدال|تسليم|سلة|رابط/],['stock','المخزون والأكواد',/مخزون|أكواد|ملف|استيراد|رمز|حساب/],['catalog','المنتجات والأسعار',/منتج|سعر|عرض|كوبون|ترتيب|باقة/],['settings','الإعدادات والربط',/إعداد|ربط|تنبيه|مظهر|واجهة|اختبار|فحص|نسخ|تقرير|جدولة|أتمتة/]]
+const maskSecrets=t=>String(t).replace(/[A-Za-z0-9+/=_-]{24,}/g,m=>m.slice(0,4)+'••••')
+let AF=lsGet('fa-audit-filter',{})
+function auditRows(){
+ return data.audit.filter(x=>{
+  const d=dayKey(new Date(x.time.replace(' ','T')+'Z')),txt=auditText(x.action)
+  if(AF.who&&x.actor!==AF.who)return false
+  if(AF.type){const t=AUDIT_TYPES.find(y=>y[0]===AF.type);if(t&&!t[2].test(txt))return false}
+  if(AF.from&&d<AF.from)return false
+  if(AF.to&&d>AF.to)return false
+  if(AF.ref&&!norm(txt+' '+actorText(x.actor)).includes(norm(AF.ref)))return false
+  return true
+ })
+}
+function auditSet(f){AF=Object.fromEntries(Object.entries(Object.fromEntries(new FormData(f))).filter(([,v])=>v));lsSet('fa-audit-filter',AF);render()}
+function auditPage(){
+ const who=[...new Set(data.audit.map(x=>x.actor))],rows=auditRows()
+ const sel=(n,opts,label)=>'<label>'+label+'<select name="'+n+'"><option value="">الكل</option>'+opts.map(([v,t])=>'<option value="'+escapeText(v)+'"'+(AF[n]===v?' selected':'')+'>'+escapeText(t)+'</option>').join('')+'</select></label>'
+ return '<form class="auFilter" onsubmit="event.preventDefault();auditSet(this)" onchange="auditSet(this)">'+sel('who',who.map(w=>[w,actorText(w)]),'الموظف')+sel('type',AUDIT_TYPES.map(([k,t])=>[k,t]),'النوع')+
+  '<label>من<input type="date" name="from" value="'+escapeText(AF.from||'')+'"></label><label>إلى<input type="date" name="to" value="'+escapeText(AF.to||'')+'"></label><label class="auRef">المرجع أو النص<input type="search" name="ref" placeholder="#12 أو اسم الكوبون" value="'+escapeText(AF.ref||'')+'"></label>'+
+  '<div class="auBtns"><button>تطبيق</button><button type="button" onclick="AF={};lsSet(\'fa-audit-filter\',{});render()">مسح</button><button type="button" onclick="csvFile(\'audit.csv\',[[\'الوقت\',\'الموظف\',\'العملية\'],...auditRows().map(x=>[x.time,actorText(x.actor),maskSecrets(auditText(x.action))])])">تصدير CSV</button></div></form>'+
+  '<p class="hint">'+num(rows.length)+' من آخر '+num(data.audit.length)+' عملية. أي نص طويل يشبه مفتاحًا أو رمزًا يظهر مختصرًا.</p>'+
+  (rows.map(x=>line(escapeText(actorText(x.actor))+' · '+escapeText(maskSecrets(auditText(x.action))),new Date(x.time.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}))).join('')||'<p>ما فيه عمليات تطابق الفلتر.</p>')
+}
+// sessions + recovery codes
+const ROLE_AR={owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'}
+const ago=t=>{if(!t)return '—';const m=Math.round((Date.now()-t)/60000);return m<1?'الآن':m<60?'قبل '+num(m)+' د':m<1440?'قبل '+num(Math.round(m/60))+' س':'قبل '+num(Math.round(m/1440))+' يوم'}
+function sessionsBox(){
+ const rows=(data.devices||[]).slice().sort((a,b)=>b.current-a.current||b.seen-a.seen)
+ return '<section class="hcBox"><div class="ovHead"><h3>الجلسات المفتوحة</h3><div class="ovTools"><button type="button" onclick="if(confirm(\'تسجيل خروج كل الجلسات الأخرى؟\'))post(\'revoke\',{})">إنهاء الجلسات الأخرى</button><button type="button" class="danger" onclick="revokeAll()">إلغاء كل الجلسات</button></div></div><div class="tableWrap"><table class="cpTable"><thead><tr><th>الحساب</th><th>الجهاز والمتصفح</th><th>الدولة</th><th>بدأت</th><th>آخر نشاط</th><th></th></tr></thead><tbody>'+
+  rows.map(s=>'<tr><td><b>'+escapeText(actorText(s.name))+'</b><br><small>'+(ROLE_AR[s.role]||'')+(s.current?' · <span class="ok">جلستك الحالية</span>':'')+'</small></td><td>'+escapeText(s.device||'غير معروف (جلسة قديمة)')+'</td><td>'+escapeText(s.country||'—')+'</td><td><small>'+(s.since?new Date(s.since).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}):'—')+'</small></td><td><small>'+ago(s.seen)+'</small></td><td>'+(s.current?'':'<button type="button" class="danger" onclick="if(confirm(\'إنهاء هذه الجلسة؟\'))act(\'revoke\',{fp:\''+s.fp+'\'},\'تم إنهاء الجلسة\')">إنهاء</button>')+'</td></tr>').join('')+
+  '</tbody></table></div><p class="hint">الدولة تظهر في النسخة المرفوعة على Vercel فقط.</p></section>'
+}
+async function revokeAll(){
+ if(!confirm('بيتم تسجيل خروج الكل، وأنت منهم. تكمل؟'))return
+ await fetch('/api/revoke',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({all:true})})
+ location.reload()
+}
+function recoveryBox(){
+ if(!data.otp)return '<section class="hcBox"><h3>رموز الاسترداد</h3><p class="hint">فعّل التحقق بخطوتين أولًا، بعدها تقدر تنشئ رموز استرداد تدخل فيها لو ضاع جوالك.</p></section>'
+ const left=data.recoveryLeft||0
+ return '<section class="hcBox"><div class="ovHead"><h3>رموز الاسترداد</h3><button type="button" onclick="makeRecovery()">'+(left?'إنشاء رموز جديدة':'إنشاء رموز الاسترداد')+'</button></div><p>'+(left?'متبقي <b>'+num(left)+'</b> من ٨ رموز. كل رمز يستخدم مرة وحدة مكان رمز التحقق.':'<span class="pending">ما عندك رموز استرداد. لو ضاع جوالك ما تقدر تدخل.</span>')+'</p><p class="hint">إنشاء رموز جديدة يلغي القديمة. احفظها خارج الجوال.</p></section>'
+}
+async function makeRecovery(){
+ const otp=(prompt('اكتب رمز التحقق من تطبيق المصادقة')||'').trim().replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))
+ if(!/^\d{6}$/.test(otp))return
+ const r=await fetch('/api/recovery',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({otp})}),j=await r.json().catch(()=>({}))
+ if(!r.ok)return alert(j.message||'تعذّر إنشاء الرموز')
+ editor.onsubmit=e=>e.preventDefault()
+ editor.innerHTML='<h2>رموز الاسترداد</h2><p class="pinNote"><b>تظهر الآن مرة وحدة فقط.</b> انسخها واحفظها في مكان آمن خارج الجوال.</p><ol class="rcList" dir="ltr">'+j.codes.map(c=>'<li><code>'+c+'</code></li>').join('')+'</ol><div class="dtop"><button type="button" onclick="copyText(\''+j.codes.join('\\n')+'\',this)">نسخ الرموز</button><button type="button" class="active" onclick="modal.close();load()">حفظتها</button></div>'
+ modal.addEventListener('close',()=>{editor.innerHTML=''},{once:true})
+ modal.showModal()
+}
+// backups: schedule, history with sizes, failures
+const fmtSize=b=>b>=1048576?(b/1048576).toLocaleString('ar-SA',{maximumFractionDigits:1})+' م.ب':num(Math.max(1,Math.round(b/1024)))+' ك.ب'
+function backupBox(){
+ const f=data.backupSched||'daily',log=data.backupLog||[],ok=log.filter(x=>x.ok),fails=log.filter(x=>!x.ok),max=Math.max(1,...ok.map(x=>x.size)),last=ok[0]
+ const late=f!=='off'&&(!last||Date.now()-last.at>(f==='weekly'?8:2)*86400000)
+ return '<section class="hcBox"><div class="ovHead"><h3>النسخ التلقائي</h3><div class="rsRow"><select id="bkFreq" aria-label="تكرار النسخ">'+[['daily','يومي'],['weekly','أسبوعي'],['off','موقوف']].map(([k,n])=>'<option value="'+k+'"'+(k===f?' selected':'')+'>'+n+'</option>').join('')+'</select><button type="button" onclick="act(\'record\',{kind:\'backupsched\',key:\'main\',values:{freq:document.getElementById(\'bkFreq\').value}},\'تم حفظ جدولة النسخ\')">حفظ</button></div></div>'+
+  (late?'<p class="pending" role="alert">آخر نسخة ناجحة '+(last?ago(last.at):'غير موجودة')+'. خذ نسخة يدوية الآن.</p>':'')+
+  (fails.length?'<p class="pending">فشلت '+num(fails.length)+' محاولة، آخرها '+ago(fails[0].at)+'. يوصلك تنبيه تيليجرام عند الفشل إذا كان مفعّلًا.</p>':'')+
+  '<p class="hint">النسخة تنشأ تلقائيًا مع المهمة اليومية على Vercel أو عند فتح اللوحة إذا تأخرت. على التشغيل المحلي تنشأ كل يوم.</p>'+
+  (ok.length?'<div class="bkHist" aria-label="أحجام آخر النسخ">'+ok.slice(0,14).reverse().map(x=>'<div class="bk" title="'+new Date(x.at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+' · '+fmtSize(x.size)+'"><i style="height:'+Math.max(6,Math.round(x.size/max*64))+'px"></i></div>').join('')+'</div>'+
+   log.slice(0,8).map(x=>line(new Date(x.at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+' · '+escapeText(x.trigger||''),x.ok?fmtSize(x.size):'<span class="pending">'+escapeText(x.error||'فشل')+'</span>')).join(''):'<p>ما فيه سجل نسخ بعد.</p>')+'</section>'
+}
+// admin changelog
+const CHANGELOG=[
+ ['2026-12-20','الإنتاجية والأمان',['بحث سريع يشمل العملاء والأكواد، واختصارات لوحة المفاتيح','عرض مضغوط للجوال والآيباد','تراجع خلال ٥ ثواني بعد الحذف','سجل عمليات بفلاتر وتصدير','الجلسات بالجهاز والدولة، وإلغاء كل الجلسات، ورموز استرداد للتحقق بخطوتين','نسخ احتياطي تلقائي مع سجل الأحجام وتنبيه الفشل']],
+ ['2026-12-20','النظرة العامة والربط',['بطاقات مقارنة قابلة للتخصيص','إخفاء الطلبات التجريبية من الأرقام','فحص الكل للربط','اختيار أنواع تنبيهات تيليجرام','تقرير أسبوعي أو شهري']],
+ ['2026-12-20','المنتجات والمظهر والكوبونات',['ترتيب المنتجات بالسحب','نسخ منتج','أسعار مجدولة بتوقيت الرياض','قوالب ألوان ومعاينة جوال وكمبيوتر قبل الحفظ','إحصائيات الكوبونات ورابط يعبّي الكوبون تلقائيًا']],
+ ['2026-12-19','العملاء والدعم والسلات',['ملف العميل الكامل والشرائح','ملاحظة مثبتة تظهر فوق طلبات العميل','أولوية التذاكر ومؤقت الرد','تحويل التذكرة لاستبدال أو تعويض','إجراءات سريعة للسلات المتروكة']],
+ ['2026-12-19','المخزون والموردون',['حالة كل كود وبحث آمن','سجل دفعات الاستيراد وتجاهل المكرر','أيام التغطية وحد تنبيه لكل مدة','مقارنة الموردين','قالب خطوات التفعيل']],
+ ['2026-12-19','الطلبات والمدفوعات',['عرض كانبان ودرج سريع','فلاتر محفوظة ووسوم','سبب الاستبدال ومرجع الاسترداد','طباعة ملخص اليوم']]
+]
+function showChangelog(){
+ editor.onsubmit=e=>e.preventDefault()
+ editor.innerHTML='<h2>ما الجديد في اللوحة</h2>'+CHANGELOG.map(([d,t,items])=>'<section class="clog"><h3>'+t+' <small>'+d+'</small></h3><ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul></section>').join('')+'<button type="button" onclick="modal.close()">تم</button>'
+ lsSet('fa-seen-log',CHANGELOG[0][0]+CHANGELOG.length)
+ modal.showModal()
+}
+{
+ const baseExtra6=extra
+ extra=function(name){
+  if(name==='سجل العمليات')return auditPage()
+  if(name==='أمان الحساب'&&data.role==='owner')return line('التحقق بخطوتين للمالك',button(data.otp?'تعطيل':'تفعيل','configureOtp()'))+recoveryBox()+sessionsBox()
+  if(name==='النسخ الاحتياطي')return backupBox()+baseExtra6(name)
+  return baseExtra6(name)
  }
 }
 

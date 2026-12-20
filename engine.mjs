@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
 
 import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto'
-import {existsSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
+import {existsSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs'
 import {fulfill,providerReady} from './provider.mjs'
 import {verifyPayment,paymentReady} from './payment.mjs'
 function strong(value){
@@ -305,9 +305,13 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['notify','reportsched','psched','otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
+const managers=['backupsched','notify','reportsched','psched','otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
+ if(kind==='backupsched'){
+  check(key==='main'&&['daily','weekly','off'].includes(v.freq),'اختر تكرار النسخ')
+  for(const f of Object.keys(v))if(f!=='freq')delete v[f]
+ }
  if(kind==='notify'){
   check(key==='main')
   for(const f of Object.keys(v))check(NOTIFY_KEYS.includes(f)||f==='cartMin','راجع إعدادات التنبيهات')
@@ -422,6 +426,34 @@ function applySchedules(){
  }
  if(changed)db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
 }
+// one-time recovery codes for the owner's 2FA (stored as hashes only)
+const recoveryHash=c=>createHash('sha256').update('fushar-recovery:'+c).digest('hex')
+function useRecovery(input){
+ const c=typeof input==='string'?input.toUpperCase().replace(/[\s-]/g,''):''
+ if(!/^[A-Z2-9]{10}$/.test(c))return false
+ const rec=get('security','recovery'),h=recoveryHash(c)
+ if(!rec?.hashes?.includes(h))return false
+ put('security','recovery',{hashes:rec.hashes.filter(x=>x!==h),made:rec.made})
+ log('النظام','دخول برمز استرداد · المتبقي '+(rec.hashes.length-1))
+ return true
+}
+// automatic backups with a size log; a failure is logged and alerted
+function autoBackup(trigger){
+ const freq=get('backupsched','main')?.freq||'daily'
+ if(freq==='off')return
+ const last=Math.max(0,...Object.values(records('backuplog')).filter(x=>x.ok).map(x=>x.at))
+ if(Date.now()-last<(freq==='weekly'?7:1)*86400000-3600000)return
+ const at=Date.now()
+ try{
+  const file=snapshot(),size=statSync(file).size
+  put('backuplog',String(at),{at,ok:true,size,trigger})
+ }catch(e){
+  put('backuplog',String(at),{at,ok:false,size:0,trigger,error:'تعذّر إنشاء النسخة'})
+  log('النظام','فشل النسخ الاحتياطي التلقائي')
+  emit('backup.failed',{reason:'تعذّر إنشاء النسخة الاحتياطية التلقائية'},'backup.failed:'+at)
+ }
+ for(const row of db.prepare("SELECT k FROM records WHERE kind='backuplog' ORDER BY CAST(k AS INTEGER) DESC LIMIT -1 OFFSET 60").all())drop('backuplog',row.k)
+}
 function adminData(role,actor,prices,sid){
  const owner=role==='owner'
  const fields=owner?[...kinds,...managers]:role==='catalog'?['product']:['product','expiry','delivery',...(role==='sales'?['note','ticket','otag']:[])]
@@ -451,7 +483,10 @@ function adminData(role,actor,prices,sid){
     if(r.b){const y=bs[r.b]||(bs[r.b]={free:0,reserved:0,delivered:0,replaced:0,damaged:0});y[state]++}
    }
    result.stockStats=st;result.batches=Object.entries(records('batch')).map(([id,v])=>({id,...v,stats:bs[id]||{}}))}
-  for(const [key,s] of sessions)if(s.expires>Date.now())result.devices.push({name:s.actor,current:key===sid,expires:s.expires})
+  for(const [key,s] of sessions)if(s.expires>Date.now())result.devices.push({name:s.actor,role:s.role,current:key===sid,expires:s.expires,device:s.device||'',country:s.country||'',since:s.since||0,seen:s.seen||0,fp:createHash('sha256').update(key).digest('hex').slice(0,10)})
+  result.recoveryLeft=(get('security','recovery')?.hashes||[]).length
+  result.backupLog=Object.entries(records('backuplog')).map(([k,v])=>({k,...v})).sort((a,b)=>b.at-a.at).slice(0,30)
+  result.backupSched=get('backupsched','main')?.freq||'daily'
  }
  return result
 }
@@ -483,7 +518,7 @@ const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
 const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
 const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
 const itemsOf=lines=>lines.map(({id,d,q,price})=>({product:id,name:productName(id),duration:durationsOf(id)[d]||String(d),qty:q,...(price!=null?{price}:{})}))
-const EVENT_AR={'login.new':'دخول جديد للوحة','report':'تقرير دوري','health.check':'فحص الربط','ticket.late':'تذكرة دعم متأخرة','order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','payment.problem':'تنبيه دفع','test':'رسالة تجريبية'}
+const EVENT_AR={'backup.failed':'فشل النسخ الاحتياطي','login.new':'دخول جديد للوحة','report':'تقرير دوري','health.check':'فحص الربط','ticket.late':'تذكرة دعم متأخرة','order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','payment.problem':'تنبيه دفع','test':'رسالة تجريبية'}
 let queue=[]
 // which alert types reach Telegram (webhooks always receive every event)
 const NOTIFY_KEYS=['paid','created','cart','stock','login','payfail','ticket','manual']
@@ -504,6 +539,7 @@ function telegramText(event,data,test){
  if(event==='login.new')return head+'\n'+data.actor+' · '+data.role+'\nالجهاز: '+data.device+(data.country?' · الدولة: '+data.country:'')
  if(event==='report')return head+'\n'+data.text
  if(event==='ticket.late')return head+'\n'+data.subject+'\nالأولوية: '+data.priority+' · مفتوحة منذ '+data.minutes+' دقيقة'
+ if(event==='backup.failed')return head+'\n'+data.reason+'\nافتح «النسخ الاحتياطي» في اللوحة وخذ نسخة يدوية.'
  if(event==='payment.problem')return head+' #'+data.order+'\n'+data.reason
  if(event==='delivery.manual')return head+' #'+data.order+'\nالسبب: '+data.reason+'\nسلّم الطلب من لوحة التحكم.'
  return head+'\nالربط يعمل. وقت الإرسال: '+new Date().toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})
@@ -761,10 +797,11 @@ async function handle(req,res){
    const got=String(req.headers.authorization||'')
    if(secret.length<16||got.length!==secret.length+7||!timingSafeEqual(Buffer.from(got),Buffer.from('Bearer '+secret)))return send(404,{})
    expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)}
+   autoBackup('مجدول')
    await flush()
    return send(200,{ok:true})
   }
-  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)};await flush();return send(200,adminData(role,actor,prices,sid))}
+  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)};if(role==='owner')autoBackup('مجدول');await flush();return send(200,adminData(role,actor,prices,sid))}
   if(path.startsWith('/backup/')&&authorized&&role==='owner'){
    const filename=path.split('/').pop()
    check(/^\d+\.sqlite$/.test(filename))
@@ -817,7 +854,7 @@ async function handle(req,res){
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   // same work and the same answer whether the name exists or not
   const good=timingSafeEqual(hashPw(body.password,user?.salt||'v2$'+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
-  if(!good||(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp))){hit('account',account);return send(401,{})}
+  if(!good||(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp)&&!useRecovery(body.otp))){hit('account',account);return send(401,{})}
   if(!user.salt.startsWith('v2$')){
    const salt=newSalt()
    if(name===ownerLogin)db.prepare('UPDATE settings SET salt=?,hash=? WHERE id=1').run(salt,hashPw(body.password,salt))
@@ -831,6 +868,7 @@ async function handle(req,res){
   {const ua=String(req.headers['user-agent']||''),os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac OS X/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'غير معروف',br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'متصفح آخر'
    const country=/^[A-Z]{2}$/.test(String(req.headers['x-vercel-ip-country']||''))?String(req.headers['x-vercel-ip-country']):''
    emit('login.new',{actor:name,role:({owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'})[user.role||'owner']||'موظف',device:br+' · '+os,country},'login.new:'+name+':'+Date.now())
+   Object.assign(sessions.get(id),{device:br+' · '+os,country,since:Date.now()})
    await flush()}
   res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=28800')
   return send(200,{})
@@ -983,7 +1021,7 @@ async function handle(req,res){
   transaction(()=>{
    saveRecord(body,actor)
    if(body.kind==='stock')watchStock([body.key])
-   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب',psched:'جدولة سعر',notify:'التنبيهات',reportsched:'التقارير المجدولة'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
+   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب',psched:'جدولة سعر',notify:'التنبيهات',backupsched:'جدولة النسخ',reportsched:'التقارير المجدولة'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
  }else if(path==='/api/enroll'){
   check(!get('security','otp'))
@@ -1004,11 +1042,30 @@ async function handle(req,res){
   for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
   log(actor,enabled?'تعطيل التحقق الثنائي':'تفعيل التحقق الثنائي')
  }else if(path==='/api/backup'){
-  snapshot()
+  {const at=Date.now(),file=snapshot();put('backuplog',String(at),{at,ok:true,size:statSync(file).size,trigger:'يدوي'})}
   log(actor,'نسخة احتياطية')
  }else if(path==='/api/revoke'){
-  for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
-  log(actor,'إغلاق الجلسات الأخرى')
+  if(typeof body.fp==='string'){
+   check(/^[a-f0-9]{10}$/.test(body.fp))
+   const key=[...sessions.keys()].find(k=>createHash('sha256').update(k).digest('hex').slice(0,10)===body.fp)
+   check(key&&key!==sid,'الجلسة غير موجودة أو هي جلستك الحالية')
+   const who=sessions.get(key).actor;sessions.delete(key)
+   log(actor,'إنهاء جلسة · '+who)
+  }else if(body.all===true){
+   sessions.clear()
+   log(actor,'إلغاء كل الجلسات')
+   res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0')
+  }else{
+   for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
+   log(actor,'إغلاق الجلسات الأخرى')
+  }
+ }else if(path==='/api/recovery'){
+  check(get('security','otp'),'فعّل التحقق بخطوتين أولًا')
+  check(validOtp(masterKey(),body.otp),'رمز التحقق غير صحيح')
+  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',codes=Array.from({length:8},()=>Array.from(randomBytes(10),b=>abc[b%32]).join(''))
+  put('security','recovery',{hashes:codes.map(recoveryHash),made:Date.now()})
+  log(actor,'إنشاء رموز استرداد جديدة')
+  return send(200,{codes:codes.map(c=>c.slice(0,5)+'-'+c.slice(5))})
  }else if(path==='/api/units'){
   check(typeof body.sku==='string'&&/^\d{1,3}-\d$/.test(body.sku))
   const rows=db.prepare('SELECT hash,secret FROM codes WHERE sku=? AND assigned IS NULL ORDER BY rowid').all(body.sku)
@@ -1090,11 +1147,11 @@ async function handle(req,res){
   await flush()
   return send(200,made)
  }else if(path==='/api/codes'){
-  check(typeof body.sku==='string'&&/^(0|[1-9]\d{0,2})-\d$/.test(body.sku))
   const q=typeof body.q==='string'?body.q.trim().toLowerCase():''
+  check(typeof body.sku==='string'&&(/^(0|[1-9]\d{0,2})-\d$/.test(body.sku)||(body.sku==='*'&&q.length>=3)),'اكتب ٣ أحرف على الأقل للبحث في كل الأكواد')
   check(q.length<=60&&(!q||q.length>=2),'اكتب حرفين على الأقل للبحث')
   const mask=t=>t.length<=4?t[0]+'•••':t.slice(0,2)+'•'.repeat(Math.min(6,t.length-4))+t.slice(-2)
-  const rows=db.prepare('SELECT c.hash,c.assigned a,c.secret,c.batch b,o.status s FROM codes c LEFT JOIN orders o ON o.id=c.assigned WHERE c.sku=? ORDER BY c.rowid DESC').all(body.sku)
+  const rows=db.prepare("SELECT c.hash,c.sku,c.assigned a,c.secret,c.batch b,o.status s FROM codes c LEFT JOIN orders o ON o.id=c.assigned WHERE (?='*' OR c.sku=?) ORDER BY c.rowid DESC").all(body.sku,body.sku)
   const out=[]
   for(const r of rows){
    const state=r.a==null?'free':r.a===0?'damaged':r.a<0?'replaced':r.s===1?'delivered':'reserved'
@@ -1102,10 +1159,10 @@ async function handle(req,res){
    let label=''
    if(q){let v=unseal(r.secret).toString();try{const j=JSON.parse(v);v=j.username||j.email||j.code||''}catch{}
     if(!v.toLowerCase().includes(q))continue;label=mask(v)}
-   out.push({fp:r.hash.slice(0,10),state,order:r.a>0?r.a:r.a<0?-r.a:null,batch:r.b||'',label})
+   out.push({fp:r.hash.slice(0,10),sku:r.sku,state,order:r.a>0?r.a:r.a<0?-r.a:null,batch:r.b||'',label})
    if(out.length>=200)break
   }
-  if(q)log(actor,'بحث في الأكواد · '+body.sku)
+  if(q)log(actor,'بحث في الأكواد · '+(body.sku==='*'?'كل المدد':body.sku))
   return send(200,{rows:out})
  }else if(path==='/api/codestate'){
   check(typeof body.fp==='string'&&/^[a-f0-9]{10}$/.test(body.fp)&&['damaged','free'].includes(body.state))
