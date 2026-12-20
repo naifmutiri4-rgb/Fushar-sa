@@ -1293,55 +1293,6 @@ body:has(#co.co) .fly2{display:none}
 @media (prefers-reduced-motion:reduce){.mf{opacity:1;transform:none;transition:none}.mf-bg i{animation:none}}
 </style>
 
-<style>
-.fapp{padding:clamp(64px,9vw,120px) 0 clamp(56px,8vw,104px)}
-.fapp-h{text-align:center;margin-bottom:clamp(30px,4.5vw,56px)}
-.fapp-h h2{margin:0 0 10px;font-size:clamp(32px,4.4vw,56px);line-height:1.25}.fapp-h h2 em{font-style:normal;color:#DAFF55}
-.fapp-h p{margin:0 auto;max-width:30em;color:#A9A4C9;font-size:16px;line-height:1.75}
-.fpad{position:relative;margin:0 auto;width:min(960px,100%);perspective:1600px}
-.fpad::before{content:"";position:absolute;inset:12% 6% -6%;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.55;
- background:radial-gradient(closest-side,rgba(171,148,255,.55),rgba(171,148,255,0)),radial-gradient(closest-side at 70% 60%,rgba(218,255,85,.32),rgba(218,255,85,0))}
-.fpad-b{position:relative;padding:clamp(10px,2.1%,20px);border-radius:clamp(22px,4%,40px);background:linear-gradient(160deg,#2A2840,#0E0D18 45%,#1B1930);
- box-shadow:inset 0 0 0 1px rgba(248,247,255,.16),inset 0 0 0 3px #0A0912,0 50px 90px -40px rgba(0,0,0,.95)}
-.fpad-cam{position:absolute;top:calc(clamp(10px,2.1%,20px)/2);left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#26243A;box-shadow:inset 0 0 0 1.5px #3B3858}
-.fpad-s{position:relative;aspect-ratio:1600/1062;border-radius:clamp(10px,1.8%,18px);overflow:hidden;background:#131124}
-.fpad-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s cubic-bezier(.25,.8,.35,1)}
-.fpad-s img.on{opacity:1}
-.fpad-s::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%)}
-.fpad-d{display:flex;justify-content:center;gap:2px;margin-top:14px}
-.fpad-d button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
-.fpad-d i{display:block;width:8px;height:8px;border-radius:9px;background:rgba(248,247,255,.25);transition:width .4s cubic-bezier(.16,1,.3,1),background .3s}
-.fpad-d button[aria-current] i{width:26px;background:#DAFF55}
-.fpad-d button:focus-visible{outline:2px solid #DAFF55;outline-offset:-6px}
-.fapp-l{list-style:none;margin:clamp(30px,4vw,48px) auto 0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,56px)}
-.fapp-l li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.5vw,19px)/1.45 "THd","THs",system-ui;color:#F8F7FF}
-.fapp-l svg{width:34px;height:34px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fapp-l .s{stroke:#DAFF55;stroke-width:2}.fapp-l .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
-.fapp-l li:nth-child(4n+2) .s,.fapp-l li:nth-child(4n+3) .s{stroke:#AB94FF}
-.fapp-l li:nth-child(4n+2) .f,.fapp-l li:nth-child(4n+3) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
-.fapp-l .t{fill:#DAFF55;font:800 14px/1 "THd","THs",system-ui}
-@media (prefers-reduced-motion:no-preference){
- .fpad-b{transform:rotateX(14deg) translateY(30px) scale(.96);opacity:.4;transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.16,1,.3,1),opacity 1s cubic-bezier(.25,.8,.35,1)}
- .fapp.in .fpad-b{transform:none;opacity:1}
- .fapp-l li{opacity:0;translate:0 10px;transition:opacity .6s cubic-bezier(.25,.8,.35,1),translate .6s cubic-bezier(.16,1,.3,1)}
- .fapp.in .fapp-l li{opacity:1;translate:0 0}
- .fapp.in .fapp-l li:nth-child(n+3){transition-delay:.08s}.fapp.in .fapp-l li:nth-child(n+5){transition-delay:.16s}.fapp.in .fapp-l li:nth-child(n+7){transition-delay:.24s}.fapp.in .fapp-l li:nth-child(n+9){transition-delay:.32s}
-}
-@media (max-width:640px){.fapp-l li{gap:10px;padding:13px 0;font-size:14px;align-items:flex-start}.fapp-l svg{width:26px;height:26px}.fpad-b{padding:8px;border-radius:20px}.fpad-s{border-radius:12px}.fpad-cam{top:4px}}
-</style>
-<section class="fapp" id="why" aria-labelledby="fappT"><div class="wrap">
-<div class="fapp-h"><h2 id="fappT">ليش <em>فشار TV؟</em></h2><p>اللي يميّز اشتراكك معنا، من أول طلب لين تشغّله على جهازك.</p></div>
-<figure class="fpad" aria-label="شاشات من تطبيق فشار TV"><div class="fpad-b"><span class="fpad-cam" aria-hidden="true"></span><div class="fpad-s"><img src="/assets/app/screen-1.webp" alt="الصفحة الرئيسية في تطبيق فشار TV" class="on" decoding="async" width="1600" height="1062"><img src="/assets/app/screen-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"><img src="/assets/app/screen-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"><img src="/assets/app/screen-4.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"></div></div></figure>
-<div class="fpad-d" role="group" aria-label="الشاشات"><button type="button" aria-label="الشاشة 1" aria-current="true"><i></i></button><button type="button" aria-label="الشاشة 2"><i></i></button><button type="button" aria-label="الشاشة 3"><i></i></button><button type="button" aria-label="الشاشة 4"><i></i></button></div>
-<ul class="fapp-l"><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text></svg><span>جودة لين 8K</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/></svg><span>تستلم اشتراكك فورًا</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="6" y="18" width="44" height="32" rx="5"/><path class="s" d="M6 18l40-11 2 7-40 11M16 15l5 6M28 12l5 6M23 31v11l10-5.5z"/></svg><span>مكتبة أفلام ومسلسلات ضخمة</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="f" d="M16 6h24v14a12 12 0 01-24 0z"/><path class="s" d="M16 11H8v3a8 8 0 008 8M40 11h8v3a8 8 0 01-8 8M28 32v9M19 50h18l-2-9H21z"/></svg><span>بثوث مباريات لجميع القنوات العالمية والبطولات الكبرى</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/></svg><span>كل الباقات فيها نفس المحتوى</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/></svg><span>حدد المدة اللي تبيها</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="f" cx="28" cy="44" r="5"/><path class="s" d="M17 34a16 16 0 0122 0M10 26a26 26 0 0136 0M3 18a36 36 0 0150 0"/></svg><span>ثابت ومستقر طول الوقت</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="3" y="9" width="36" height="25" rx="4"/><path class="s" d="M14 44h14M21 34v10"/><rect class="f" x="40" y="18" width="13" height="28" rx="3"/></svg><span>على كل أجهزتك</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/></svg><span>نتابع معك لين يشتغل</span></li></ul>
-</div></section>
-<script>(()=>{const sec=document.getElementById('why');if(!sec)return;const imgs=[...sec.querySelectorAll('.fpad-s img')],dots=[...sec.querySelectorAll('.fpad-d button')],pad=sec.querySelector('.fpad'),rm=matchMedia('(prefers-reduced-motion: reduce)');
-let cur=0,t=0,seen=false,hold=false;
-const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((m,j)=>m.classList.toggle('on',j===cur));dots.forEach((d,j)=>d.toggleAttribute('aria-current',j===cur))};
-const run=()=>{clearInterval(t);if(seen&&!hold&&!rm.matches)t=setInterval(()=>show(cur+1),4200)};
-dots.forEach((d,j)=>d.addEventListener('click',()=>{show(j);run()}));
-pad.addEventListener('pointerenter',()=>{hold=true;run()});pad.addEventListener('pointerleave',()=>{hold=false;run()});
-if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)sec.classList.add('in');run()},{threshold:.3}).observe(pad);else{sec.classList.add('in');seen=true;run()}})()</script>
 <section class="wall" id="wall"><div class="wrap whead"><div class="sv"><h2>وش نشوف <em class="wem">الليلة؟</em></h2></div><div class="wside sv"><p class="lead">عيّنة من أعلى المسلسلات تقييمًا في المكتبة، حسب IMDb. كلها موجودة في فشار TV.</p><a class="wall-all" href="/assets/library/posters.html">كل الأفلام والمسلسلات<span aria-hidden="true">←</span></a></div></div><div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 </section>
 
@@ -1365,6 +1316,55 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
 .barq .lead{max-width:34em}
 </style>
 
+<style>
+.fapp{padding:clamp(64px,9vw,120px) 0 clamp(56px,8vw,104px)}
+.fapp-h{text-align:center;margin-bottom:clamp(30px,4.5vw,56px)}
+.fapp-h h2{margin:0 0 10px;font-size:clamp(32px,4.4vw,56px);line-height:1.25}.fapp-h h2 em{font-style:normal;color:#DAFF55}
+.fapp-h p{margin:0 auto;max-width:30em;color:#A9A4C9;font-size:16px;line-height:1.75}
+.fpad{position:relative;margin:0 auto;width:min(960px,100%);perspective:1600px}
+.fpad::before{content:"";position:absolute;inset:12% 6% -6%;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.55;
+ background:radial-gradient(closest-side,rgba(171,148,255,.55),rgba(171,148,255,0)),radial-gradient(closest-side at 70% 60%,rgba(218,255,85,.32),rgba(218,255,85,0))}
+.fpad-b{position:relative;padding:clamp(10px,2.1%,20px);border-radius:clamp(22px,4%,40px);background:linear-gradient(160deg,#2A2840,#0E0D18 45%,#1B1930);
+ box-shadow:inset 0 0 0 1px rgba(248,247,255,.16),inset 0 0 0 3px #0A0912,0 50px 90px -40px rgba(0,0,0,.95)}
+.fpad-cam{position:absolute;top:calc(clamp(10px,2.1%,20px)/2);left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#26243A;box-shadow:inset 0 0 0 1.5px #3B3858}
+.fpad-s{position:relative;aspect-ratio:1600/1062;border-radius:clamp(10px,1.8%,18px);overflow:hidden;background:#131124}
+.fpad-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s cubic-bezier(.25,.8,.35,1)}
+.fpad-s img.on{opacity:1}
+.fpad-s::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%)}
+.fpad-d{display:flex;justify-content:center;gap:2px;margin-top:14px}
+.fpad-d button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
+.fpad-d i{display:block;width:8px;height:8px;border-radius:9px;background:rgba(248,247,255,.25);transition:width .4s cubic-bezier(.16,1,.3,1),background .3s}
+.fpad-d button[aria-current] i{width:26px;background:#DAFF55}
+.fpad-d button:focus-visible{outline:2px solid #DAFF55;outline-offset:-6px}
+.fapp-l{list-style:none;margin:clamp(30px,4vw,48px) auto 0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,56px)}
+.fapp-l li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.3vw,18px)/1.55 "THs",system-ui,sans-serif;color:#F8F7FF}
+.fapp-l svg{width:34px;height:34px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fapp-l .s{stroke:#DAFF55;stroke-width:2}.fapp-l .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
+.fapp-l li:nth-child(4n+2) .s,.fapp-l li:nth-child(4n+3) .s{stroke:#AB94FF}
+.fapp-l li:nth-child(4n+2) .f,.fapp-l li:nth-child(4n+3) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
+.fapp-l .t{fill:#DAFF55;font:700 13px/1 "THs",system-ui,sans-serif}
+@media (prefers-reduced-motion:no-preference){
+ .fpad-b{transform:rotateX(14deg) translateY(30px) scale(.96);opacity:.4;transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.16,1,.3,1),opacity 1s cubic-bezier(.25,.8,.35,1)}
+ .fapp.in .fpad-b{transform:none;opacity:1}
+ .fapp-l li{opacity:0;translate:0 10px;transition:opacity .6s cubic-bezier(.25,.8,.35,1),translate .6s cubic-bezier(.16,1,.3,1)}
+ .fapp.in .fapp-l li{opacity:1;translate:0 0}
+ .fapp.in .fapp-l li:nth-child(n+3){transition-delay:.08s}.fapp.in .fapp-l li:nth-child(n+5){transition-delay:.16s}.fapp.in .fapp-l li:nth-child(n+7){transition-delay:.24s}.fapp.in .fapp-l li:nth-child(n+9){transition-delay:.32s}
+}
+@media (max-width:640px){.fapp-l li{gap:10px;padding:13px 0;font-size:14px;align-items:flex-start}.fapp-l svg{width:26px;height:26px}.fpad-b{padding:8px;border-radius:20px}.fpad-s{border-radius:12px}.fpad-cam{top:4px}}
+</style>
+<section class="fapp" id="why" aria-labelledby="fappT"><div class="wrap">
+<div class="fapp-h"><h2 id="fappT">ليش <em>فشار TV؟</em></h2><p>اللي يميّز اشتراكك معنا، من أول طلب لين تشغّله على جهازك.</p></div>
+<figure class="fpad" aria-label="شاشات من تطبيق فشار TV"><div class="fpad-b"><span class="fpad-cam" aria-hidden="true"></span><div class="fpad-s"><img src="/assets/app/screen-1.webp" alt="الصفحة الرئيسية في تطبيق فشار TV" class="on" decoding="async" width="1600" height="1062"><img src="/assets/app/screen-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"><img src="/assets/app/screen-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"><img src="/assets/app/screen-4.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"></div></div></figure>
+<div class="fpad-d" role="group" aria-label="الشاشات"><button type="button" aria-label="الشاشة 1" aria-current="true"><i></i></button><button type="button" aria-label="الشاشة 2"><i></i></button><button type="button" aria-label="الشاشة 3"><i></i></button><button type="button" aria-label="الشاشة 4"><i></i></button></div>
+<ul class="fapp-l"><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text></svg><span>جودة لين 8K</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/></svg><span>تستلم اشتراكك فورًا</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="6" y="18" width="44" height="32" rx="5"/><path class="s" d="M6 18l40-11 2 7-40 11M16 15l5 6M28 12l5 6M23 31v11l10-5.5z"/></svg><span>مكتبة أفلام ومسلسلات ضخمة</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="f" d="M16 6h24v14a12 12 0 01-24 0z"/><path class="s" d="M16 11H8v3a8 8 0 008 8M40 11h8v3a8 8 0 01-8 8M28 32v9M19 50h18l-2-9H21z"/></svg><span>بثوث مباريات لجميع القنوات العالمية والبطولات الكبرى</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/></svg><span>كل الباقات فيها نفس المحتوى</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/></svg><span>حدد المدة اللي تبيها</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="f" cx="28" cy="44" r="5"/><path class="s" d="M17 34a16 16 0 0122 0M10 26a26 26 0 0136 0M3 18a36 36 0 0150 0"/></svg><span>ثابت ومستقر طول الوقت</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect class="f" x="3" y="9" width="36" height="25" rx="4"/><path class="s" d="M14 44h14M21 34v10"/><rect class="f" x="40" y="18" width="13" height="28" rx="3"/></svg><span>على كل أجهزتك</span></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/></svg><span>نتابع معك لين يشتغل</span></li></ul>
+</div></section>
+<script>(()=>{const sec=document.getElementById('why');if(!sec)return;const imgs=[...sec.querySelectorAll('.fpad-s img')],dots=[...sec.querySelectorAll('.fpad-d button')],pad=sec.querySelector('.fpad'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+let cur=0,t=0,seen=false,hold=false;
+const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((m,j)=>m.classList.toggle('on',j===cur));dots.forEach((d,j)=>d.toggleAttribute('aria-current',j===cur))};
+const run=()=>{clearInterval(t);if(seen&&!hold&&!rm.matches)t=setInterval(()=>show(cur+1),4200)};
+dots.forEach((d,j)=>d.addEventListener('click',()=>{show(j);run()}));
+pad.addEventListener('pointerenter',()=>{hold=true;run()});pad.addEventListener('pointerleave',()=>{hold=false;run()});
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)sec.classList.add('in');run()},{threshold:.3}).observe(pad);else{sec.classList.add('in');seen=true;run()}})()</script>
 <div class="hf">
  <section class="how" id="how">
   <div class="wrap hwgrid solo"><div class="sv"><h2>طريقة التسليم.</h2><p class="lead">ثلاث خطوات، وتستلم اشتراكك فورًا.</p></div>
