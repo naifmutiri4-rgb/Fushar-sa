@@ -144,12 +144,11 @@ html.v2tab .cbar{display:none!important}
   sec.innerHTML='<div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+'</div></div>'
   sec.querySelectorAll('li span').forEach((s,i)=>s.textContent=F[i%F.length][0])
   drop(why).replaceWith(sec)}
- // selling order: hero, strip, library (what you'll watch), packages, delivery and setup, reviews, questions, the poem, finale
- {const $=id=>document.getElementById(id),hero=document.querySelector('.ohero'),shop=$('shop'),wall=$('wall'),tk=$('show'),poem=$('poem'),fin=document.querySelector('.finale')
+ // selling order: hero, the poem, strip, library (what you'll watch), packages, delivery and setup, reviews, questions, finale
+ {const $=id=>document.getElementById(id),hero=document.querySelector('.ohero'),shop=$('shop'),wall=$('wall'),tk=$('show'),poem=$('poem')
   if(hero&&shop&&wall&&tk){const css=shop.nextElementSibling?.tagName==='STYLE'?shop.nextElementSibling:null
    const after=(ref,...n)=>ref.after(...n.filter(Boolean))
-   after(document.querySelector('.trust')||hero,tk);after(tk,wall);after(wall,shop,css)
-   if(poem&&fin)fin.before(poem)}}
+   after(document.querySelector('.trust')||hero,poem,tk);after(tk,wall);after(wall,shop,css)}}
  // sections: a hairline at the top and a downward reveal for the heading
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v2on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'}):null
  document.querySelectorAll('main>section:not(.trust):not(.poem):not(.v2tk)').forEach(sec=>{
