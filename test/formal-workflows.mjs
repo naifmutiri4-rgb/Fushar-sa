@@ -12,7 +12,7 @@ const paymentSecret='synthetic-fixture-payment-key-27!'
 Object.assign(process.env,{
  ADMIN_PASSWORD:password, ADMIN_SETUP_LOGIN:'', ADMIN_PASSWORD_HASH:'',
  PAYMENT_WEBHOOK_SECRET:paymentSecret, TELEGRAM_BOT_TOKEN:'', WEBHOOK_SECRET:'',
- PROVIDER_API_URL:'https://provider.invalid', PROVIDER_API_KEY:'fixture-only'
+ PROVIDER_API_URL:'https://provider.invalid', PROVIDER_API_KEY:'fixture-only', PROVIDER_IDEMPOTENCY_VERIFIED:'1'
 })
 const dir=mkdtempSync(join(tmpdir(),'fushar-workflows-'))
 const path=join(dir,'fixture.sqlite')
@@ -81,6 +81,28 @@ try{
  failCheckpoint=true
  await assert.rejects(payment(4,'fixture-conflict'),error=>error===conflict)
  assert.deepEqual(calls,['fushar-order-3'])
+
+ failCheckpoint=false
+ cloud.checkpoint=async()=>{}
+ order(5,false)
+ const retriedKeys=[]
+ globalThis.fetch=async(_url,{headers})=>{
+  retriedKeys.push(headers['Idempotency-Key'])
+  return retriedKeys.length===1?new Response(null,{status:503}):Response.json({codes:[{sku:'0-0',code:'fixture-retried-code'}]})
+ }
+ assert.equal((await payment(5,'fixture-retry')).status,200)
+ assert.equal(status(5),0)
+ const job=JSON.parse(db.prepare("SELECT v FROM records WHERE kind='providerJob' AND k='5'").get().v)
+ assert.equal(job.state,'running')
+ assert.equal(job.tries,1)
+ assert.ok(job.until>Date.now())
+ assert.equal((await payment(5,'fixture-retry')).body.duplicate,true)
+ assert.equal(retriedKeys.length,1)
+ cloud.memo.clear()
+ db.prepare("UPDATE records SET v=? WHERE kind='providerJob' AND k='5'").run(JSON.stringify({...job,until:Date.now()-1}))
+ assert.equal((await payment(5,'fixture-retry')).body.duplicate,true)
+ assert.deepEqual(retriedKeys,['fushar-order-5','fushar-order-5'])
+ assert.equal(status(5),1)
 
  const claim='z'.repeat(43)
  const claimKey=createHash('sha256').update('claim:'+claim).digest('hex')

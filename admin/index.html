@@ -1172,7 +1172,7 @@ function editTracking(){
  }
  modal.showModal()
 }
-const AUTO={delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30'}
+const AUTO={delivery:'local',pauseDelivery:'off',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30'}
 async function secretCall(path,body){
  const r=await fetch('/api/'+path,{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify(body)})
  if(r.status===401){location.reload();throw Error('انتهت الجلسة')}
@@ -1193,6 +1193,15 @@ async function copyUnit(id,i,b){
  try{const {value}=await secretCall('reveal',{id,unit:i,action:'copy'});await navigator.clipboard.writeText(unitText(value));b.textContent='تم النسخ'}
  catch(e){alert(e.message)}
 }
+function orderWhatsAppSummary(order){
+ const name=order.info?.customerName
+ const plans=order.items.map((item,index)=>{
+  const end=data.records.expiry?.[order.id+'-'+index]?.end
+  const product=data.records.product[item.id]?.name||names[item.id]
+  return [product,dur(item.id)[item.d],end?'ينتهي في '+end:''].filter(Boolean).join(' · ')
+ })
+ return 'مرحبًا'+(name?' '+name:'')+'، معك فشار TV. طلبك #'+order.id+'\n'+plans.join('\n')
+}
 async function newLink(id){
  if(!confirm('الرابط الجديد يبطل الرابط السابق. متابعة؟'))return
  try{
@@ -1201,7 +1210,7 @@ async function newLink(id){
   out.innerHTML='<bdi dir="ltr" class="linkTxt"></bdi><button type="button">نسخ الرابط</button><a class="waMini" target="_blank" rel="noopener">إرسال بواتساب</a>'
   out.querySelector('.linkTxt').textContent=url
   out.querySelector('button').onclick=e=>navigator.clipboard.writeText(url).then(()=>e.target.textContent='تم النسخ')
-  out.querySelector('a').href='https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. رابط استلام طلبك #'+id+' (خاص فيك، لا تشاركه):\n'+url)
+  out.querySelector('a').href='https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent(orderWhatsAppSummary(o)+'\nبياناتك وخطوات التفعيل داخل رابط الاستلام الخاص:\n'+url)
  }catch(e){alert(e.message)}
 }
 function editAutomation(){
@@ -1210,11 +1219,12 @@ function editAutomation(){
  editor.innerHTML='<h2>إعدادات الأتمتة</h2>'+
   '<label>طريقة التسليم بعد تأكيد الدفع'+sel('delivery',[['manual','يدوي: أنت تسلّم كل طلب'],['local','مخزون محلي: من الرموز المضافة في «المخزون»'],['api','API خارجي: من المزوّد مباشرة'+(sv.provider?'':' (يحتاج إعداد الخادم)'),!sv.provider]])+'</label>'+
   '<div class="autoHelp">لو فشل المزوّد يبقى الطلب «بانتظار التسليم اليدوي» ويوصلك تنبيه فورًا. الدفع والطلب ما يتأثرون.</div>'+
+  '<label>إيقاف التسليم التلقائي'+sel('pauseDelivery',[['off','التسليم يعمل حسب الوضع المحدد'],['on','أوقف التسليم التلقائي واترك المتجر يعمل']])+'</label>'+
   '<label>تنبيهات تيليجرام'+sel('telegramOn',[['on','مفعّلة'],['off','موقوفة']])+'</label>'+
   '<label>اعتبار السلة متروكة بعد (دقيقة)<input name="cartMinutes" type="number" min="10" max="1440" inputmode="numeric" value="'+escapeText(v.cartMinutes)+'"></label>'+
   '<label>مدة صلاحية رابط الاستلام (يوم)<input name="claimDays" type="number" min="1" max="365" inputmode="numeric" value="'+escapeText(v.claimDays)+'"></label>'+
   '<label>وضع التجربة'+sel('testMode',[['off','موقوف'],['on','مفعّل']])+'</label>'+
-  '<div class="autoHelp">في وضع التجربة: كل الأحداث تُرسل بعلامة test:true وتنبيهات تيليجرام تبدأ بـ «[تجربة]»، ولا يُطلب شيء من المزوّد. افتح المتجر بالرابط <bdi dir="ltr">fushar-sa.com/?test=1</bdi> لتسجيل طلبات تجربة: ما تُرسل للبكسلات وتقدر تحذفها من التقارير بضغطة.</div>'+
+  '<div class="autoHelp">في وضع التجربة: جميع الطلبات خلال التجربة تُوسم كتجريبية. تتوقف الرسائل والتسليم التلقائي. زر اختبار الإرسال يرسل رسالة اختبار للوجهة الداخلية.</div>'+
   '<button class="active">حفظ</button>'
  editor.onsubmit=e=>{
   e.preventDefault()
@@ -1663,11 +1673,14 @@ function detail(k){
   editor.insertAdjacentHTML('beforeend',h)
  }
  if(data.role!=='view'){
-  const intro='مرحبًا، معك فشار TV. بخصوص طلبك #'+o.id+' ('+o.items.map(x=>(data.records.product[x.id]?.name||names[x.id])+' · '+dur(x.id)[x.d]).join('، ')+')'+(o.info?.device?' على جهاز '+o.info.device:'')+'.'
-  editor.innerHTML+='<fieldset class="loginSend"><legend>بيانات الدخول من المزوّد</legend><div class="priceInputs"><label>اسم المستخدم<input name="waUser" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label><label>كلمة المرور<input name="waPass" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"></label></div><small>لا تُحفظ في اللوحة، وتُضاف إلى رسالة الواتساب فقط.</small></fieldset><a class="waBtn" id="waSend" target="_blank" rel="noopener">رسالة التفعيل بواتساب</a>'+button('طباعة الطلب','window.print()')+(a=>a.length?'<h3 class="actLog">سجل النشاط</h3>'+a.map(x=>line(escapeText(x.action),x.time)).join(''):'')(data.audit.filter(x=>x.action.split(' ').includes('#'+o.id)))
-  const wa=editor.querySelector('#waSend'),u=editor.elements.waUser,pw=editor.elements.waPass
-  const sync=()=>{const user=u.value.trim(),pass=pw.value.trim();wa.href='https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent(intro+(user||pass?'\nاسم المستخدم: '+user+'\nكلمة المرور: '+pass:''))}
-  u.oninput=pw.oninput=sync;sync()
+  const support=editor.ownerDocument.createElement('a')
+  support.className='ghost'
+  support.target='_blank'
+  support.rel='noopener noreferrer'
+  support.textContent='تواصل مع العميل عبر واتساب'
+  const details=orderWhatsAppSummary(o)
+  support.href='https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent(details+'\nكيف نقدر نساعدك في تفعيل الاشتراك؟')
+  editor.append(support)
  }
  editor.onsubmit=e=>{
   e.preventDefault()
