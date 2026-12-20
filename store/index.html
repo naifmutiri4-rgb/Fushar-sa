@@ -188,6 +188,8 @@ h2{font-family:"THd","THs","Alexandria",sans-serif;font-size:clamp(34px,4.6vw,62
 .slip em{position:absolute;top:-12px;inset-inline-start:16px;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;background:#19C37D;color:#06140d}
 .slip em svg{width:15px;height:15px}
 .scard.on .slip em{animation:in-pop .6s cubic-bezier(.34,1.3,.64,1) .85s both}
+.scard.on .slip b{animation:type .8s steps(8) calc(.45s + var(--k)*160ms) both}
+.slip.rp:not(.on2) div,.slip.rp:not(.on2) em{opacity:0}
 @keyframes in-pop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
 /* ---------- FINALE: edge-to-edge wordmark + magnetic CTA ---------- */
 .finale{position:relative;padding:130px 0 0;text-align:center;overflow:hidden}
@@ -1319,11 +1321,9 @@ body:has(#co.co) .fly2{display:none}
 <style>
 .fapp{padding:clamp(64px,9vw,120px) 0 clamp(56px,8vw,104px)}
 .fapp-h{text-align:center;margin-bottom:clamp(30px,4.5vw,56px)}
-.fapp-h h2{margin:0 0 10px;font-size:clamp(32px,4.4vw,56px);line-height:1.25}.fapp-h h2 em{font-style:normal;color:#DAFF55}
-.fapp-h p{margin:0 auto;max-width:30em;color:#A9A4C9;font-size:16px;line-height:1.75}
+.fapp-h h2{text-wrap:balance;margin:0 0 10px;font-size:clamp(32px,4.4vw,56px);line-height:1.25}.fapp-h h2 em{font-style:normal;color:#DAFF55}
+.fapp-h p{text-wrap:pretty;margin:0 auto;max-width:30em;color:#A9A4C9;font-size:16px;line-height:1.75}
 .fpad{position:relative;margin:0 auto;width:min(960px,100%);perspective:1600px}
-.fpad::before{content:"";position:absolute;inset:12% 6% -6%;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.55;
- background:radial-gradient(closest-side,rgba(171,148,255,.55),rgba(171,148,255,0)),radial-gradient(closest-side at 70% 60%,rgba(218,255,85,.32),rgba(218,255,85,0))}
 .fpad-b{position:relative;padding:clamp(10px,2.1%,20px);border-radius:clamp(22px,4%,40px);background:linear-gradient(160deg,#2A2840,#0E0D18 45%,#1B1930);
  box-shadow:inset 0 0 0 1px rgba(248,247,255,.16),inset 0 0 0 3px #0A0912,0 50px 90px -40px rgba(0,0,0,.95)}
 .fpad-cam{position:absolute;top:calc(clamp(10px,2.1%,20px)/2);left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#26243A;box-shadow:inset 0 0 0 1.5px #3B3858}
@@ -1337,9 +1337,9 @@ body:has(#co.co) .fly2{display:none}
 .fpad-d i{display:block;width:8px;height:8px;border-radius:9px;background:rgba(248,247,255,.25);transition:width .4s cubic-bezier(.16,1,.3,1),background .3s}
 .fpad-d button[aria-current] i{width:26px;background:#DAFF55}
 .fpad-d button:focus-visible{outline:2px solid #DAFF55;outline-offset:-6px}
-.fapp-l{list-style:none;margin:clamp(30px,4vw,48px) auto 0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,56px)}
-.fapp-l li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.3vw,18px)/1.55 "THs",system-ui,sans-serif;color:#F8F7FF}
-.fapp-l svg{width:34px;height:34px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fapp-l{list-style:none;margin:clamp(36px,5vw,56px) auto 0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,5vw,64px);border-top:1px solid rgba(248,247,255,.1)}
+.fapp-l li{display:flex;align-items:center;gap:16px;min-height:76px;padding:14px 0;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.3vw,18px)/1.5 "THs",system-ui,sans-serif;color:#F8F7FF}
+.fapp-l svg{width:44px;height:44px;flex:none;box-sizing:border-box;padding:8px;border-radius:12px;background:rgba(248,247,255,.045);box-shadow:inset 0 0 0 1px rgba(248,247,255,.09);overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fapp-l .s{stroke:#DAFF55;stroke-width:2}.fapp-l .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
 .fapp-l li:nth-child(4n+2) .s,.fapp-l li:nth-child(4n+3) .s{stroke:#AB94FF}
 .fapp-l li:nth-child(4n+2) .f,.fapp-l li:nth-child(4n+3) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
@@ -1347,11 +1347,8 @@ body:has(#co.co) .fly2{display:none}
 @media (prefers-reduced-motion:no-preference){
  .fpad-b{transform:rotateX(14deg) translateY(30px) scale(.96);opacity:.4;transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.16,1,.3,1),opacity 1s cubic-bezier(.25,.8,.35,1)}
  .fapp.in .fpad-b{transform:none;opacity:1}
- .fapp-l li{opacity:0;translate:0 10px;transition:opacity .6s cubic-bezier(.25,.8,.35,1),translate .6s cubic-bezier(.16,1,.3,1)}
- .fapp.in .fapp-l li{opacity:1;translate:0 0}
- .fapp.in .fapp-l li:nth-child(n+3){transition-delay:.08s}.fapp.in .fapp-l li:nth-child(n+5){transition-delay:.16s}.fapp.in .fapp-l li:nth-child(n+7){transition-delay:.24s}.fapp.in .fapp-l li:nth-child(n+9){transition-delay:.32s}
 }
-@media (max-width:640px){.fapp-l li{gap:10px;padding:13px 0;font-size:14px;align-items:flex-start}.fapp-l svg{width:26px;height:26px}.fpad-b{padding:8px;border-radius:20px}.fpad-s{border-radius:12px}.fpad-cam{top:4px}}
+@media (max-width:640px){.fapp-l li{gap:10px;min-height:64px;padding:12px 0;font-size:14px}.fapp-l svg{width:36px;height:36px;padding:6px;border-radius:10px}.fpad-b{padding:8px;border-radius:20px}.fpad-s{border-radius:12px}.fpad-cam{top:4px}}
 </style>
 <section class="fapp" id="why" aria-labelledby="fappT"><div class="wrap">
 <div class="fapp-h"><h2 id="fappT">ليش <em>فشار TV؟</em></h2><p>اللي يميّز اشتراكك معنا، من أول طلب لين تشغّله على جهازك.</p></div>
@@ -1885,6 +1882,8 @@ const ytF=publicData.benefits?.map(b=>[esc(b.title),esc(b.text)])??[
  new IntersectionObserver(es=>es.forEach(e=>pm.classList.toggle('on',e.isIntersecting)),{threshold:.3}).observe(pm)}}
 {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.45});
  document.querySelectorAll('.scard').forEach(c=>io.observe(c))}
+{const sl=document.querySelector('.scard .slip'),c=sl&&sl.closest('.scard');if(c&&!RM&&'IntersectionObserver' in window){sl.classList.add('rp');
+ new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting){c.classList.remove('on');sl.classList.remove('on2')}else if(e.intersectionRatio>=.45){c.classList.add('on');sl.classList.add('on2')}}),{threshold:[0,.45]}).observe(c)}}
 {const v=$('#howv'),b=$('#snd');v.preload='none';{const ld=()=>{if(!v.src){v.poster=AS('how-poster.jpg');v.src=AS('how.mp4')}};if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ld()}},{rootMargin:'500px 0px'});io.observe(v)}else ld()}
  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!RM)v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v);
  b.onclick=()=>{v.muted=!v.muted;b.setAttribute('aria-pressed',!v.muted);b.lastElementChild.textContent=v.muted?'شغّل الصوت':'اكتم الصوت';if(!v.muted){v.currentTime=0}if(v.paused)v.play().catch(()=>{})}}
