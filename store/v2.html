@@ -64,25 +64,48 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
  .v2feats li{font-size:14px}
  .v2rule{height:40px;margin-top:24px}
 }
-/* ===== Why Fushar TV: a numbered ledger, the keyword lights up like the beam ===== */
-.why-l{border-top:0;counter-reset:v2w}
-.why-l::after{content:"";display:block;height:1px;background:var(--v2-hair);opacity:.45}
-.why-r{border-bottom:0;counter-increment:v2w}
-.why-r::before{background:var(--v2-hair)!important;opacity:.35;transform:none!important;transition:opacity .9s var(--v2-ease)}
-.why-r.on::before{opacity:1}
-.why-r::after{content:"٠" counter(v2w,arabic-indic) " / ٠٥";position:absolute;top:clamp(20px,2.6vw,34px);left:0;font:600 12px/1 "THs",system-ui,sans-serif;letter-spacing:.08em;color:#8F8AB8}
-.why-r.on .why-k{color:transparent;-webkit-text-stroke-color:transparent;background:linear-gradient(100deg,#DAFF55 0%,#DAFF55 38%,#FBFFE6 50%,#DAFF55 62%,#DAFF55 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text}
-.why-r:nth-child(even).on .why-k{color:transparent;-webkit-text-stroke-color:transparent;background-image:linear-gradient(100deg,#AB94FF 0%,#AB94FF 38%,#F1EDFF 50%,#AB94FF 62%,#AB94FF 100%)}
-.why-x span{border-radius:999px}
-.why-r.on .why-x span:last-child{box-shadow:0 0 22px rgba(218,255,85,.35)}
-@media (prefers-reduced-motion:no-preference){.why-r.on .why-k{animation:v2sheen 1.5s var(--v2-ease) .15s both}}
-@keyframes v2sheen{from{background-position:100% 0}to{background-position:0 0}}
+/* ===== Why Fushar TV: five features as five channels on one screen ===== */
+.why-l.v2off{display:none}
+.v2ch{display:grid;gap:14px}
+.v2ch-scr{position:relative;min-height:300px;border-radius:26px;overflow:hidden;isolation:isolate;border:1px solid transparent;
+ background:radial-gradient(120% 90% at 85% 0,rgba(171,148,255,.16),transparent 60%) padding-box,radial-gradient(90% 80% at 10% 100%,rgba(218,255,85,.10),transparent 60%) padding-box,linear-gradient(180deg,#17142D,#0E0C1C) padding-box,var(--v2-hair) border-box;
+ box-shadow:0 30px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08)}
+.v2ch-scr::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 70px rgba(0,0,0,.55)}
+.v2ch-p{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:clamp(22px,3vw,36px)}
+.v2ch-p[hidden]{display:none}
+.v2ch-n{position:absolute;top:clamp(18px,2.4vw,26px);right:clamp(22px,3vw,36px);display:inline-flex;align-items:center;gap:8px;font:600 12.5px/1 "THs",system-ui,sans-serif;letter-spacing:.12em;color:#A9A4C9}
+.v2ch-n::before{content:"";width:7px;height:7px;border-radius:50%;background:#DAFF55;box-shadow:0 0 10px #DAFF55}
+.v2ch-k{font:700 clamp(64px,9vw,112px)/1 "THd","THs",system-ui;color:#DAFF55;letter-spacing:-.01em;margin-bottom:4px;text-shadow:0 0 40px rgba(218,255,85,.25)}
+.v2ch-k bdi{direction:ltr;unicode-bidi:isolate}
+.v2ch-p.alt .v2ch-k{color:#AB94FF;text-shadow:0 0 40px rgba(171,148,255,.3)}
+.v2ch-p.alt .v2ch-n::before{background:#AB94FF;box-shadow:0 0 10px #AB94FF}
+.v2ch-p b{font:700 clamp(20px,2vw,26px)/1.35 "THd","THs",system-ui;color:#fff}
+.v2ch-p p{margin:0;color:#CFCAFC;font-size:clamp(14.5px,1.2vw,16px);line-height:1.75;max-width:34em}
+.v2ch-p .why-x{justify-content:flex-start;max-width:none;direction:ltr;margin-top:6px;align-self:flex-end}
+.v2ch-p .why-x span:last-child{background:#DAFF55;color:#131124;box-shadow:0 0 22px rgba(218,255,85,.35)}
+.v2ch-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.v2ch-tabs button{position:relative;overflow:hidden;min-height:52px;padding:0 6px;border-radius:16px;cursor:pointer;font:700 clamp(15px,1.4vw,18px)/1 "THd","THs",system-ui;color:#CFCAFC;
+ border:1px solid rgba(248,247,255,.12);background:rgba(255,255,255,.03);transition:color .3s,background .3s,border-color .3s}
+.v2ch-tabs button bdi{direction:ltr;unicode-bidi:isolate}
+.v2ch-tabs button:hover{color:#fff;border-color:rgba(248,247,255,.24)}
+.v2ch-tabs button[aria-selected=true]{color:#131124;background:#DAFF55;border-color:#DAFF55}
+.v2ch-tabs button.alt[aria-selected=true]{background:#AB94FF;border-color:#AB94FF}
+.v2ch-tabs button:focus-visible{outline:2px solid #DAFF55;outline-offset:3px}
+.v2ch-tabs i{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(19,17,36,.45);transform-origin:right;scale:0 1}
+.v2ch.run .v2ch-tabs button[aria-selected=true] i{animation:v2bar var(--v2ch-t,5s) linear forwards}
+.v2ch.hold .v2ch-tabs i{animation:none!important;scale:0 1}
+@keyframes v2bar{to{scale:1 1}}
+@media (prefers-reduced-motion:no-preference){
+ .v2ch-p.in{animation:v2crt .5s cubic-bezier(.2,.9,.25,1) both}
+ .v2ch-p.in .v2ch-k{animation:v2glow .9s ease-out both}
+}
+@keyframes v2crt{0%{clip-path:inset(49.5% 0 49.5% 0);filter:brightness(2.4)}40%{clip-path:inset(0 0 0 0);filter:brightness(1.5)}100%{clip-path:inset(0 0 0 0);filter:none}}
+@keyframes v2glow{from{opacity:.2;letter-spacing:.06em}to{opacity:1}}
+@media (min-width:981px){.v2ch-scr{min-height:390px}}
 @media (max-width:760px){
- .why-g .why-r{grid-template-columns:104px minmax(0,1fr);column-gap:14px;row-gap:12px;align-items:start;padding:24px 0 38px}
- .why-g .why-k{font-size:clamp(34px,10.5vw,42px);line-height:1.15;justify-self:start;transform:none!important}
- .why-g .why-x{grid-column:1/-1}
- .why-r::after{top:auto;bottom:10px}
- .why-t b{font-size:19px}.why-t p{font-size:14.5px;line-height:1.7}
+ .v2ch-scr{min-height:330px;border-radius:22px}
+ .v2ch-k{font-size:clamp(58px,17vw,76px)}
+ .v2ch-tabs{gap:6px}.v2ch-tabs button{min-height:48px;border-radius:14px;font-size:15px}
 }
 /* ===== Everything you need: glass frame, and on phones each point gets its own keyword tile ===== */
 .mf{border:1px solid transparent;background:linear-gradient(#0D0B1B,#0D0B1B) padding-box,var(--v2-hair) border-box;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
@@ -138,6 +161,31 @@ html.v2tab .cbar{display:none!important}
   const spl=document.getElementById('spl'),go=()=>setTimeout(()=>spl&&spl.isConnected&&spl.click(),Math.max(0,2600-performance.now()))
   video.addEventListener('playing',go,{once:true});video.addEventListener('error',go,{once:true});if(reduce.matches)go()
  }
+
+ // why: the store's five feature rows become five channels on one screen
+ const wl=document.getElementById('whyL')
+ if(wl){const rows=[...wl.querySelectorAll('.why-r')]
+  if(rows.length){const box=document.createElement('div');box.className='v2ch'
+   const scr=document.createElement('div');scr.className='v2ch-scr';const tabs=document.createElement('div');tabs.className='v2ch-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','مميزات فشار TV')
+   const num=i=>'٠'+String(i+1).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
+   const P=rows.map((r,i)=>{const p=document.createElement('div');p.className='v2ch-p'+(i%2?' alt':'');p.id='v2ch'+i;p.setAttribute('role','tabpanel');p.hidden=i>0
+    const n=document.createElement('span');n.className='v2ch-n';n.textContent='قناة '+num(i);n.setAttribute('aria-hidden','true')
+    const k=document.createElement('span');k.className='v2ch-k';k.setAttribute('aria-hidden','true');k.innerHTML=r.querySelector('.why-k').innerHTML
+    p.append(n,k,...r.querySelector('.why-t').cloneNode(true).childNodes);const x=r.querySelector('.why-x');if(x)p.append(x.cloneNode(true))
+    const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.id='v2cht'+i;t.setAttribute('aria-controls',p.id);t.setAttribute('aria-selected',i?'false':'true');t.tabIndex=i?-1:0
+    if(i%2)t.classList.add('alt');t.innerHTML=r.querySelector('.why-k').innerHTML+'<i aria-hidden="true"></i>';t.setAttribute('aria-label',r.querySelector('.why-t b').textContent)
+    p.setAttribute('aria-labelledby',t.id);scr.append(p);tabs.append(t);return [p,t]})
+   box.append(scr,tabs);wl.after(box);wl.classList.add('v2off')
+   let cur=0,timer=null,seen=false,manual=false
+   const show=(i,focus)=>{i=(i+P.length)%P.length;if(i===cur&&!focus)return
+    P.forEach(([p,t],k)=>{const on=k===i;p.hidden=!on;p.classList.toggle('in',on);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1})
+    cur=i;if(focus)P[i][1].focus();restart()}
+   const restart=()=>{clearTimeout(timer);box.classList.remove('run');if(manual||reduce.matches||!seen)return;void box.offsetWidth;box.classList.add('run');timer=setTimeout(()=>show(cur+1),5000)}
+   tabs.addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(!t)return;manual=true;box.classList.add('hold');show([...tabs.children].indexOf(t))})
+   tabs.addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1,Home:-cur,End:P.length-1-cur}[e.key];if(d===undefined)return;e.preventDefault();manual=true;box.classList.add('hold');show(cur+d,true)})
+   box.addEventListener('pointerenter',()=>{clearTimeout(timer);box.classList.add('hold')});box.addEventListener('pointerleave',()=>{if(!manual){box.classList.remove('hold');restart()}})
+   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)restart();else{clearTimeout(timer);box.classList.remove('run')}},{threshold:.4}).observe(box);else{seen=true;restart()}
+  }}
  // phones show the cart in the bottom tab bar, so the floating cart bubble would be a second copy
  const tab=document.getElementById('tab2'),tabSync=()=>document.documentElement.classList.toggle('v2tab',!!tab&&getComputedStyle(tab).display!=='none')
  tabSync();addEventListener('resize',tabSync)
