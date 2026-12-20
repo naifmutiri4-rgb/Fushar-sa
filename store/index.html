@@ -6,6 +6,8 @@
 <title>متجر فشار</title>
 <meta name="description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. باقات شهر و٣ و٦ و١٢ شهر.">
 <link rel="canonical" href="https://fushar-sa.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="فشار"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://fushar-sa.com/"><meta property="og:title" content="متجر فشار"><meta property="og:description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. باقات شهر و٣ و٦ و١٢ شهر."><meta property="og:image" content="https://fushar-sa.com/assets/popcorn.jpg"><meta property="og:image:width" content="900"><meta property="og:image:height" content="900"><meta name="twitter:card" content="summary"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "فشار", "url": "https://fushar-sa.com/", "logo": "https://fushar-sa.com/assets/popcorn.jpg"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "وش الفرق بين الباقات؟", "acceptedAnswer": {"@type": "Answer", "text": "كل الباقات فيها نفس المحتوى: القنوات المباشرة، والمباريات، والمكتبة كاملة بنفس الجودة. الفرق في المدة فقط، وكل ما طالت المدة قلّ سعر الشهر."}}, {"@type": "Question", "name": "على أي أجهزة يشتغل؟", "acceptedAnswer": {"@type": "Answer", "text": "الآيفون (٣ تطبيقات)، وApple TV، وأندرويد على الجوال والتلفزيون، ورابط لسوني وويندوز وماك."}}, {"@type": "Question", "name": "متى يوصلني الاشتراك؟", "acceptedAnswer": {"@type": "Answer", "text": "بعد ما تطلب، توصلك بيانات الدخول (اسم المستخدم وكلمة المرور) وطريقة التشغيل على جهازك."}}, {"@type": "Question", "name": "وش الجودة اللي أحصلها؟", "acceptedAnswer": {"@type": "Answer", "text": "SD وHD وFHD و4K و8K، على حسب جهازك وسرعة النت عندك."}}]}]</script>
+<!-- logo wordmark only: Alexandria subset for the letters of «فشار» -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&text=%D9%81%D8%B4%D8%A7%D8%B1&display=swap">
 <script id="th-font" async src="/admin/fonts.js"></script>
 <style>
 html,body{background:#0C0A18;margin:0}
@@ -920,7 +922,8 @@ body:has(#co.co) .fly2{display:none}
 /* verse card: brand surface with a soft violet glow from the top */
 .poem blockquote{background:radial-gradient(120% 90% at 50% 0%,#AB94FF2e,transparent 62%),radial-gradient(80% 60% at 50% 110%,#DAFF5512,transparent 70%),#1A1631!important;box-shadow:inset 0 0 0 1px #F8F7FF1a!important}
 /* less empty space between the verse and the packages below it */
-#poem{padding-bottom:0!important}#poem~#shop{padding-top:clamp(28px,4vw,48px)!important}
+/* the card ends inside its own section, so its edge never meets the packages background below */
+#poem{padding-bottom:clamp(22px,3vw,36px)!important}#poem~#shop{padding-top:clamp(20px,3vw,40px)!important}
 </style>
 </head>
 <body>
@@ -951,10 +954,10 @@ body:has(#co.co) .fly2{display:none}
 <script>(()=>{
  const e=document.getElementById('spl'),start=performance.now();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)e.remove();
- const close=()=>{if(e.isConnected){e.classList.add('exit');setTimeout(()=>e.remove(),650)}};
- e.onclick=close;setTimeout(close,5200);
+ const close=()=>{if(e.isConnected){e.classList.add('exit');setTimeout(()=>e.remove(),420)}};
+ e.onclick=close;setTimeout(close,2800);
  const ready=new Set();
- function reveal(img){const url=img.src;const done=()=>{if(img.src!==url||!img.naturalWidth)return;img.classList.remove('failedArt');img.classList.add('decoded');if(img.closest('#pwall')){ready.add(url);if(ready.size===6)setTimeout(close,Math.max(0,2900-performance.now()+start))}};
+ function reveal(img){const url=img.src;const done=()=>{if(img.src!==url||!img.naturalWidth)return;img.classList.remove('failedArt');img.classList.add('decoded');if(img.closest('#pwall')){ready.add(url);if(ready.size===6)setTimeout(close,Math.max(0,1550-performance.now()+start))}};
  if(img.decode)img.decode().then(done,done);else done()}
  document.addEventListener('load',ev=>{if(ev.target instanceof HTMLImageElement)reveal(ev.target)},true);
  document.addEventListener('error',ev=>{const img=ev.target;if(!(img instanceof HTMLImageElement))return;img.classList.add('failedArt');const u=new URL(img.src,location.href);
@@ -1379,6 +1382,7 @@ nav .pill{background:#131124D9;backdrop-filter:blur(24px) saturate(1.5);-webkit-
 .xp-add{min-height:48px;width:100%;justify-content:center}
 @media (max-width:700px){.xp-g{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}.xp-b{padding:12px}.xp-b h3{font-size:16px}.xp-b p{-webkit-line-clamp:2}
  .xp-sh{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:24px 24px 0 0}}
+@media (min-width:701px){.xp-groups{display:flex;flex-wrap:wrap;align-items:stretch;column-gap:clamp(24px,3vw,40px)}.xp-grp{flex:0 1 auto;min-width:0;max-width:100%;display:flex;flex-direction:column}.xp-grp .xp-g{display:flex;flex-wrap:wrap;flex:1}.xp-grp .xp-card{width:clamp(250px,22vw,288px)}.xp-grp:not(:has(>.xp-gt))::before{content:"";display:block;height:calc(clamp(18px,2vw,22px)*1.4 + 14px)}}
 </style>
 
 <style>
@@ -2152,7 +2156,7 @@ const add=(id,i,btn)=>{const p=SP.find(p=>p.id===id),x=p.plans[i];if(!x||x.price
  const artH=p=>{const im=/^(\/image\/[a-f0-9]{64}|\/assets\/[\w\/-]+\.(webp|jpe?g|png)|https:\/\/[^"'<>\s]+)$/i.test(p.info?.image||'')?p.info.image:'';return im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async">`:`<span>${esc(p.name)}</span>`};
  const from=p=>Math.min(...p.plans.filter(x=>x.price!=null).map(x=>x.price));
  const AP=publicData.appearance||{};if(sec&&g&&E.length&&AP.moreOn!=='off'){sec.hidden=false;if(typeof AP.moreTitle==='string'&&AP.moreTitle.trim())$('#xpH').textContent=AP.moreTitle.trim();
-  const cardH=p=>`<article class="xp-card" style="--c:${p.c};--on:${on(p.c)}"><div class="xp-art">${artH(p)}</div><div class="xp-b"><h3><bdi>${esc(p.name)}</bdi></h3>${p.info?.description?`<p>${esc(p.info.description)}</p>`:''}<div class="xp-from">يبدأ من <b>${fa(from(p))}</b> ريال</div><button type="button" class="xp-open" data-xp="${p.id}">عرض الباقات</button></div></article>`;
+  const cardH=p=>`<article class="xp-card" style="--c:${p.c};--on:${on(p.c)}"><div class="xp-art">${artH(p)}</div><div class="xp-b"><h3><bdi>${esc(p.name)}</bdi></h3>${p.info?.description?`<p>${esc(p.info.description)}</p>`:'<p aria-hidden="true"></p>'}<div class="xp-from">يبدأ من <b>${fa(from(p))}</b> ريال</div><button type="button" class="xp-open" data-xp="${p.id}">عرض الباقات</button></div></article>`;
   const groups=new Map();E.slice().sort((x,y)=>(+x.info.rank||0)-(+y.info.rank||0)).forEach(p=>{const c=(p.info.category||'').trim();if(!groups.has(c))groups.set(c,[]);groups.get(c).push(p)});
   /* uncategorised products first, then one block per section the owner named in the admin */
   g.innerHTML=[...groups].sort(([a],[b])=>(a?1:0)-(b?1:0)).map(([c,ps])=>`<div class="xp-grp s-products-list">${c?`<h3 class="xp-gt s-block__title"><bdi>${esc(c)}</bdi></h3>`:''}<div class="xp-g">${ps.map(cardH).join('')}</div></div>`).join('');
@@ -2475,6 +2479,11 @@ html.srj .sr.sr-in{opacity:1;transform:none}
 .ftv-card .more,.ftv-card .s-add-product-button-main{min-height:44px}
 .ftv-assure{margin:10px 0 0;font-size:12.5px;color:#B9B4D6;text-align:center}
 @media (max-width:900px){.ftv-g{gap:12px}.ftv-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ftv-g>.ftv-card,.ftv-g>.ftv-card:nth-child(3n+1):nth-last-child(2){grid-column:span 2}.ftv-g>.ftv-card:nth-child(odd):last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.ftv-g>.ftv-card:nth-child(odd):last-child>.ftv-badge{position:absolute;z-index:2}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-image{grid-column:1;grid-row:1;height:100%;aspect-ratio:auto;border-radius:0 16px 16px 0}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-image .ftv-art{display:flex!important;align-items:center;height:100%}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-image img{height:auto!important;aspect-ratio:1;object-fit:contain}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-content{grid-column:2;grid-row:1;min-width:0}}
+@media (max-width:900px){.ftv-g>.ftv-card:nth-child(odd):last-child{grid-column:2/span 2;display:flex;flex-direction:column}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-image{grid-column:auto;grid-row:auto;height:auto;aspect-ratio:1;border-radius:16px 16px 0 0}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-image .ftv-art{display:block!important;height:100%}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-image img{height:100%!important;width:100%;aspect-ratio:auto;margin:0}.ftv-g>.ftv-card:nth-child(odd):last-child>.s-product-card-content{grid-column:auto;grid-row:auto;flex:1}}
+.ftv-card button[data-ftvo]{position:relative}.ftv-card button[data-ftvo]::after{content:"";position:absolute;inset:-12px -4px}
+@media (max-width:900px){.ftv-g>.ftv-card.best:nth-child(odd):last-child{overflow:hidden;box-shadow:inset 0 0 0 2px #DAFF55}.ftv-g>.ftv-card.best:nth-child(odd):last-child>.s-product-card-image{margin:2px 2px 0;width:auto;border-radius:14px 14px 0 0}}
+@media (max-width:760px){nav .pill{background:#0A0912F0!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;box-shadow:0 1px 0 #F8F7FF14!important}.cbar,.cbar.on{display:none!important}}
+.xp-b h3{min-height:2.8em}.xp-b p{min-height:5.1em}@media (max-width:700px){.xp-b p{min-height:3.4em}}
 @media (max-width:820px){input,select,textarea{font-size:16px!important}}
 </style>
 <div class="tab2" id="tab2" role="navigation" aria-label="التنقل">
@@ -2519,6 +2528,13 @@ h1 em,h2 em,.sv em{color:#DAFF55;font-style:normal}
 #spl .sb{width:130px!important;height:130px!important;margin:-65px 0 0 -65px!important}
 #spl .sb path{transform-box:fill-box;transform-origin:center;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) 1.2s both}
 #spl .sw{font-family:"Alexandria",sans-serif!important;font-weight:800!important;font-size:84px!important}
+/* quicker intro: same steps, about half the time */
+#spl .sb{animation:sbUp .45s cubic-bezier(.2,.85,.25,1) 0s both,sbR .45s cubic-bezier(.65,0,.25,1) .75s forwards!important}
+#spl .sb circle{animation-duration:.3s!important;animation-delay:calc(.12s + var(--i)*45ms)!important}
+#spl .sb path{animation:kIn .22s ease-out .5s both!important}
+@keyframes kIn{from{opacity:0}to{opacity:1}}
+#spl .sw{animation:swIn .4s cubic-bezier(.2,.8,.2,1) 1s forwards!important}
+#spl.exit{animation-duration:.4s!important}#spl .sb{animation:sbR .45s cubic-bezier(.65,0,.25,1) .75s forwards!important}#spl .sb circle{transform-origin:50% 50%!important;animation:kPop .3s cubic-bezier(.3,1.35,.5,1) both!important;animation-delay:calc(.14s + var(--i)*45ms)!important}#spl .sb circle:last-child{animation-delay:.04s!important}@keyframes kPop{from{transform:scale(0)}to{transform:none}}
 #shopGrid [aria-pressed=true],#picker [aria-pressed=true],.clipBox button[aria-pressed=true]{background:#DAFF55!important;color:#131124!important}
 #ppage .opts button[aria-checked=true]{background:#1E1A3A;box-shadow:inset 0 0 0 2px #DAFF55}
 #ppage .opts button[aria-checked=true] i{background:#DAFF55;color:#131124}
