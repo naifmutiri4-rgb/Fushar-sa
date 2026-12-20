@@ -64,68 +64,32 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
  .v2feats li{font-size:14px}
  .v2rule{height:40px;margin-top:24px}
 }
-/* ===== Why Fushar TV: a grid of cards, each one shows its feature instead of telling it ===== */
+/* ===== Why Fushar TV: a centered heading between hairlines, then one quiet row of features, each an icon, a title and a line ===== */
 .why-l.v2off{display:none}
-.v2bn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.v2bn-c{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px 16px 18px;border-radius:24px;overflow:hidden;isolation:isolate;border:1px solid transparent;
- background:linear-gradient(180deg,#17142D,#0F0D1E) padding-box,var(--v2-hair) border-box;box-shadow:0 24px 60px -36px rgba(0,0,0,.9)}
-.v2bn-c.w2{grid-column:1/-1}
-.v2bn-c b{font:700 clamp(17px,1.6vw,21px)/1.35 "THd","THs",system-ui;color:#fff}
-.v2bn-c p{margin:0;color:#CFCAFC;font-size:14px;line-height:1.7}
-.v2bn-tag{align-self:flex-start;margin-top:2px;padding:5px 11px;border-radius:999px;font:700 13px/1 "THd","THs",system-ui;color:#131124;background:#DAFF55}
-.v2bn-tag bdi{direction:ltr;unicode-bidi:isolate}
-.v2bn-c.alt .v2bn-tag{background:#AB94FF}
-.v2bn-d{position:relative;height:132px;margin:-2px -2px 6px;border-radius:16px;overflow:hidden;background:#0B0A16;box-shadow:inset 0 0 0 1px rgba(248,247,255,.07)}
-/* 8K: the poster sharpens as the quality climbs */
-.v2q img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;filter:blur(10px) saturate(.7);scale:1.08;transition:filter .55s ease,scale .55s ease}
-.v2q[data-q="1"] img{filter:blur(6px) saturate(.8)}.v2q[data-q="2"] img{filter:blur(3.4px) saturate(.9);scale:1.05}
-.v2q[data-q="3"] img{filter:blur(1.3px);scale:1.02}.v2q[data-q="4"] img{filter:none;scale:1}
-.v2q .why-x{position:absolute;left:10px;bottom:10px;z-index:2;max-width:none;direction:ltr;gap:5px}
-.v2q .why-x span{background:rgba(11,10,22,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;padding:5px 9px;transition:background .3s,color .3s}
-.v2q[data-q="0"] .why-x span:nth-child(1),.v2q[data-q="1"] .why-x span:nth-child(2),.v2q[data-q="2"] .why-x span:nth-child(3),.v2q[data-q="3"] .why-x span:nth-child(4),.v2q[data-q="4"] .why-x span:nth-child(5){background:#DAFF55;color:#131124;box-shadow:0 0 18px rgba(218,255,85,.4)}
-/* instant: the delivery lands like a phone notification */
-.v2nt{display:grid;place-items:center;padding:0 10px}
-.v2nt-b{width:100%;max-width:300px;display:grid;gap:6px;padding:10px 12px;border-radius:16px;background:rgba(248,247,255,.09);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(248,247,255,.12),0 14px 30px -14px #000}
-.v2nt-h span{display:inline-flex;align-items:center;gap:6px}.v2nt-b svg{width:20px;height:20px;border-radius:6px;background:#131124;padding:2px;box-sizing:border-box}
-.v2nt-h{display:flex;justify-content:space-between;font:700 12.5px/1.2 "THs",system-ui;color:#fff}.v2nt-h small{font-weight:500;color:#A9A4C9}
-.v2nt-l{font:500 12px/1.4 "THs",system-ui;color:#CFCAFC;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}.v2nt-l i{font-style:normal;letter-spacing:.2em;color:#DAFF55}
-/* complete: every duration fills the same, because the content is the same */
-.v2cm{display:grid;align-content:center;gap:7px;padding:10px 14px}
-.v2cm div{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;font:600 12px/1 "THs",system-ui;color:#CFCAFC}
-.v2cm i{height:7px;border-radius:9px;background:rgba(248,247,255,.08);overflow:hidden;position:relative}
-.v2cm i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(270deg,#DAFF55,#AB94FF);transform-origin:right;scale:1 1}
-/* 12+3: a year of months, then three more */
-.v2cal{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;align-content:center;padding:12px 14px}
-.v2cal i{aspect-ratio:1;border-radius:9px;background:rgba(248,247,255,.07);box-shadow:inset 0 0 0 1px rgba(248,247,255,.1)}
-.v2cal i.m{background:#DAFF55;box-shadow:none}.v2cal i.x{background:#AB94FF;box-shadow:0 0 16px rgba(171,148,255,.5)}
-/* with you: a support chat that keeps answering */
-.v2cht{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 14px}
-.v2cht span{display:inline-flex;align-items:center;gap:5px;padding:10px 13px;border-radius:16px;max-width:70%}
-.v2cht .q{align-self:flex-start;background:rgba(248,247,255,.1);border-end-start-radius:5px}
-.v2cht .q i{width:6px;height:6px;border-radius:50%;background:#CFCAFC}
-.v2cht .a{align-self:flex-end;background:#DAFF55;border-end-end-radius:5px}
-.v2cht .a svg{width:18px;height:18px;fill:none;stroke:#131124;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.why-h.v2c{display:grid;grid-template-columns:minmax(0,1fr);width:100%;justify-items:center;text-align:center;gap:6px;margin-bottom:clamp(30px,4vw,48px)}
+.why-h.v2c h2{justify-self:stretch;display:flex;align-items:center;width:100%;white-space:nowrap}
+.why-h.v2c h2 em{margin-inline-start:.25em}
+.why-h.v2c h2::before{margin-inline-end:clamp(14px,2vw,26px)}.why-h.v2c h2::after{margin-inline-start:clamp(14px,2vw,26px)}
+.why-h.v2c h2::before,.why-h.v2c h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(248,247,255,0),rgba(248,247,255,.22))}
+.why-h.v2c h2::after{background:linear-gradient(270deg,rgba(248,247,255,0),rgba(248,247,255,.22))}
+.why-h.v2c p{max-width:32em}
+.why-g.v2c{grid-template-columns:1fr}
+.why-g.v2c .app{max-width:720px;width:100%;margin:0 auto;position:relative;top:0}
+.v2ft{list-style:none;margin:0 0 clamp(36px,5vw,64px);padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3vw,40px) clamp(16px,2.4vw,32px)}
+.v2ft li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.v2ft svg{width:56px;height:56px;margin-bottom:8px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.v2ft .s{stroke:#DAFF55;stroke-width:1.7}
+.v2ft .t{fill:#DAFF55;font:800 13px/1 "THd","THs",system-ui;letter-spacing:.02em}
+.v2ft .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:1.7}
+.v2ft li:nth-child(even) .s{stroke:#AB94FF}.v2ft li:nth-child(even) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
+.v2ft b{font:700 clamp(17px,1.5vw,20px)/1.4 "THd","THs",system-ui;color:#fff}
+.v2ft p{margin:0;color:var(--mute,#A9A4C9);font-size:14.5px;line-height:1.75;max-width:22em}
 @media (prefers-reduced-motion:no-preference){
- .v2bn-c{opacity:0;translate:0 14px;transition:opacity .7s var(--v2-soft),translate .7s var(--v2-ease)}
- .v2bn-c.on{opacity:1;translate:0 0}
- .v2nt-b{opacity:0;translate:0 -34px}
- .v2bn-c.on .v2nt-b{animation:v2drop .7s cubic-bezier(.2,1.3,.4,1) .5s forwards}
- .v2cm i::after{scale:0 1}
- .v2bn-c.on .v2cm i::after{animation:v2fill 1.1s var(--v2-ease) forwards}
- .v2bn-c.on .v2cm div:nth-child(2) i::after{animation-delay:.08s}.v2bn-c.on .v2cm div:nth-child(3) i::after{animation-delay:.16s}.v2bn-c.on .v2cm div:nth-child(4) i::after{animation-delay:.24s}.v2bn-c.on .v2cm div:nth-child(5) i::after{animation-delay:.32s}
- .v2cal i.m,.v2cal i.x{scale:.4;opacity:0}
- .v2bn-c.on .v2cal i{animation:v2pop .35s cubic-bezier(.2,1.4,.4,1) calc(var(--k)*70ms + .2s) forwards}
- .v2bn-c.on .v2cal i.x{animation-delay:calc(var(--k)*70ms + .65s)}
- .v2cht .q i{animation:v2type 1.2s ease-in-out infinite}.v2cht .q i:nth-child(2){animation-delay:.15s}.v2cht .q i:nth-child(3){animation-delay:.3s}
- .v2cht .a{opacity:0;scale:.6;transform-origin:left bottom}
- .v2bn-c.on .v2cht .a{animation:v2pop .45s cubic-bezier(.2,1.4,.4,1) 1.1s forwards}
+ .v2ft li{opacity:0;translate:0 12px;transition:opacity .7s var(--v2-soft),translate .7s var(--v2-ease);transition-delay:calc(var(--i)*90ms)}
+ .v2ft.on li{opacity:1;translate:0 0}
 }
-@keyframes v2drop{to{opacity:1;translate:0 0}}
-@keyframes v2fill{to{scale:1 1}}
-@keyframes v2pop{to{scale:1;opacity:1}}
-@keyframes v2type{0%,60%,100%{translate:0 0;opacity:.5}30%{translate:0 -4px;opacity:1}}
-@media (min-width:981px){.v2bn-d{height:150px}.v2bn-c.w2 .v2bn-d{height:200px}}
-@media (max-width:420px){.v2bn{gap:10px}.v2bn-c{padding:10px 10px 14px;border-radius:20px}.v2bn-c:not(.w2) .v2bn-d{height:120px}.v2bn-c b{font-size:16px}.v2bn-c p{font-size:13px;line-height:1.65}.v2cm{padding:8px 10px;gap:6px}.v2cm div{grid-template-columns:46px 1fr;gap:6px;font-size:11px}.v2nt{padding:0 6px}.v2nt-b{padding:8px 9px}.v2nt-l{font-size:11px}.v2cal{gap:5px;padding:10px}}
+@media (max-width:980px){.v2ft{grid-template-columns:repeat(6,minmax(0,1fr))}.v2ft li{grid-column:span 2}.v2ft li:nth-child(4){grid-column:2/span 2}}
+@media (max-width:640px){.v2ft{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 14px}.v2ft li,.v2ft li:nth-child(4){grid-column:span 2}.v2ft li:nth-child(5){grid-column:2/span 2}.v2ft svg{width:48px;height:48px}.v2ft b{font-size:16px}.v2ft p{font-size:13.5px}}
 /* ===== Everything you need: glass frame, and on phones each point gets its own keyword tile ===== */
 .mf{border:1px solid transparent;background:linear-gradient(#0D0B1B,#0D0B1B) padding-box,var(--v2-hair) border-box;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
 .mf-i+.mf-i{border-color:rgba(248,247,255,.09)}
@@ -181,28 +145,23 @@ html.v2tab .cbar{display:none!important}
   video.addEventListener('playing',go,{once:true});video.addEventListener('error',go,{once:true});if(reduce.matches)go()
  }
 
- // why: the five feature rows become a grid of cards, each with a small demo of its point
+ // why: the five feature rows become one centered row of icon, title and line
  const wl=document.getElementById('whyL')
  if(wl){const rows=[...wl.querySelectorAll('.why-r')]
-  if(rows.length===5){const grid=document.createElement('div');grid.className='v2bn'
-   const logo='<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg>'
-   const durs=['شهر','٣ أشهر','٦ أشهر','١٢ شهر','12+3']
-   const demos=[
-    r=>'<div class="v2bn-d v2q" data-q="0"><img alt="" loading="lazy" decoding="async" src="/assets/breakingbad-poster.webp">'+(r.querySelector('.why-x')?.outerHTML||'')+'</div>',
-    ()=>'<div class="v2bn-d v2nt"><div class="v2nt-b"><div class="v2nt-h"><span>'+logo+'فشار</span><small>الآن</small></div><div class="v2nt-l">اسم المستخدم<i>••••</i></div><div class="v2nt-l">كلمة المرور<i>••••</i></div></div></div>',
-    ()=>'<div class="v2bn-d v2cm">'+durs.map(d=>'<div><bdi>'+d+'</bdi><i></i></div>').join('')+'</div>',
-    ()=>'<div class="v2bn-d v2cal">'+Array.from({length:15},(_,k)=>'<i class="'+(k<12?'m':'x')+'" style="--k:'+k+'"></i>').join('')+'</div>',
-    ()=>'<div class="v2bn-d v2cht"><span class="q"><i></i><i></i><i></i></span><span class="a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>']
-   const wide=[true,false,false,false,false]
-   rows.forEach((r,i)=>{const c=document.createElement('article');c.className='v2bn-c'+(wide[i]?' w2':'')+(i%2?' alt':'')
-    c.innerHTML=demos[i](r)+'<span class="v2bn-tag" aria-hidden="true">'+r.querySelector('.why-k').innerHTML+'</span>'
-    c.querySelector('.v2bn-d').setAttribute('aria-hidden','true');c.append(...r.querySelector('.why-t').cloneNode(true).childNodes);grid.append(c)})
-   wl.after(grid);wl.classList.add('v2off')
-   const q=grid.querySelector('.v2q')
-   const climb=()=>{if(!q||q.dataset.run)return;q.dataset.run=1;if(reduce.matches){q.dataset.q=4;return}let n=0;const t=setInterval(()=>{q.dataset.q=++n;if(n>=4)clearInterval(t)},650)}
-   const cards=[...grid.children]
-   if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');if(e.target.contains(q))setTimeout(climb,400);o.unobserve(e.target)}}),{threshold:.35});cards.forEach(c=>o.observe(c))}
-   else{cards.forEach(c=>c.classList.add('on'));if(q)q.dataset.q=4}
+  if(rows.length===5){
+   const ic=[
+    '<rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text>',
+    '<path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/>',
+    '<path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/>',
+    '<rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/>',
+    '<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']
+   const ul=document.createElement('ul');ul.className='v2ft'
+   rows.forEach((r,i)=>{const li=document.createElement('li');li.style.setProperty('--i',i)
+    li.innerHTML='<svg viewBox="0 0 56 56" aria-hidden="true">'+ic[i]+'</svg>';li.append(...r.querySelector('.why-t').cloneNode(true).childNodes);ul.append(li)})
+   const g=wl.closest('.why-g'),h=g&&g.previousElementSibling
+   if(g){g.classList.add('v2c');g.before(ul);if(h&&h.classList.contains('why-h'))h.classList.add('v2c')}else wl.after(ul)
+   wl.classList.add('v2off')
+   if('IntersectionObserver' in window){const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){ul.classList.add('on');o.disconnect()}},{threshold:.25});o.observe(ul)}else ul.classList.add('on')
   }}
  // phones show the cart in the bottom tab bar, so the floating cart bubble would be a second copy
  const tab=document.getElementById('tab2'),tabSync=()=>document.documentElement.classList.toggle('v2tab',!!tab&&getComputedStyle(tab).display!=='none')
