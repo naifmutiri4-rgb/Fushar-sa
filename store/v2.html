@@ -65,7 +65,7 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
  .v2rule{height:40px;margin-top:24px}
 }
 /* ===== Features ticker: the why and "everything you need" sections are gone, their points run as one moving strip ===== */
-.v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;padding-inline-start:max(12px,2vw);border-block:1px solid rgba(248,247,255,.1)}
+.v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;border-block:1px solid rgba(248,247,255,.1)}
 .v2tk-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .v2tk-r{display:flex;width:max-content}
 .v2tk ul{display:flex;align-items:center;list-style:none;margin:0;padding:0;flex:none}
@@ -77,18 +77,12 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
 .v2tk .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
 .v2tk li:nth-child(even) .s{stroke:#AB94FF}.v2tk li:nth-child(even) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
 .v2tk .t{fill:#DAFF55;font:800 14px/1 "THd","THs",system-ui}
-.v2tk-p{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
- background:rgba(19,17,36,.92);border:1px solid rgba(248,247,255,.16);color:#F8F7FF}
-.v2tk .v2tk-p svg{width:14px;height:14px;fill:currentColor;stroke:none}
-.v2tk-p:focus-visible{outline:2px solid #DAFF55;outline-offset:2px}
-.v2tk-p .pl{display:none}.v2tk.paused .v2tk-p .pl{display:block}.v2tk.paused .v2tk-p .pa{display:none}
 @media (prefers-reduced-motion:no-preference){
  .v2tk-r{animation:v2tk 70s linear infinite}
- .v2tk:hover .v2tk-r,.v2tk:focus-within .v2tk-r,.v2tk.paused .v2tk-r{animation-play-state:paused}
 }
 @keyframes v2tk{to{translate:50% 0}}
-@media (prefers-reduced-motion:reduce){.v2tk-v{overflow-x:auto}.v2tk-r>ul+ul,.v2tk-p{display:none}}
-@media (max-width:640px){.v2tk li{font-size:16px;gap:10px}.v2tk li svg{width:28px;height:28px}.v2tk-r{animation-duration:56s}.v2tk-p{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.v2tk-v{overflow-x:auto}.v2tk-r>ul+ul{display:none}}
+@media (max-width:640px){.v2tk li{font-size:16px;gap:10px}.v2tk li svg{width:28px;height:28px}.v2tk-r{animation-duration:56s}}
 /* ===== Everything you need: glass frame, and on phones each point gets its own keyword tile ===== */
 .mf{border:1px solid transparent;background:linear-gradient(#0D0B1B,#0D0B1B) padding-box,var(--v2-hair) border-box;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
 .mf-i+.mf-i{border-color:rgba(248,247,255,.09)}
@@ -147,9 +141,8 @@ html.v2tab .cbar{display:none!important}
    ['نتابع معك لين يشتغل','<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']]
   const list=hide=>'<ul'+(hide?' aria-hidden="true"':'')+'>'+F.map(f=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+f[1]+'</svg><span></span></li>').join('')+'</ul>'
   const sec=document.createElement('section');sec.id='show';sec.className='v2tk';sec.setAttribute('aria-label','مميزات فشار TV')
-  sec.innerHTML='<button type="button" class="v2tk-p" aria-label="إيقاف الشريط" aria-pressed="false"><svg class="pa" viewBox="0 0 14 14"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><svg class="pl" viewBox="0 0 14 14"><path d="M12 7L3 1.5v11z"/></svg></button><div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+'</div></div>'
+  sec.innerHTML='<div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+'</div></div>'
   sec.querySelectorAll('li span').forEach((s,i)=>s.textContent=F[i%F.length][0])
-  const btn=sec.querySelector('.v2tk-p');btn.addEventListener('click',()=>{const on=sec.classList.toggle('paused');btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?'تشغيل الشريط':'إيقاف الشريط')})
   drop(why).replaceWith(sec)}
  // sections: a hairline at the top and a downward reveal for the heading
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v2on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'}):null
