@@ -1735,6 +1735,7 @@ function edit(i=names.length){
  <div class="editLayout"><div>
  <label>اسم المنتج<input name="name" value="${escapeText(model.name)}" required maxlength="60"></label>
  <label>وصف البطاقة<textarea name="description" rows="2" maxlength="250" dir="rtl">${escapeText(model.description)}</textarea></label>
+ <label>القسم في المتجر<input name="category" maxlength="40" list="catList" value="${escapeText(model.category||'')}" placeholder="مثال: باقات رياضية"><small>المنتجات اللي لها نفس القسم تنعرض مع بعض تحت عنوانه. اتركه فارغًا لتظهر في القسم العام.</small></label><datalist id="catList">${[...new Set(Object.values(data.records.product||{}).map(p=>(p.category||'').trim()).filter(Boolean))].map(c=>`<option value="${escapeText(c)}">`).join('')}</datalist>
  <fieldset><legend>الأسعار بالريال</legend><div class="priceInputs">${dur(i).map((d,k)=>`<label>${d}<input type="number" name="price" inputmode="decimal" min="0.01" max="100000" step="0.01" value="${prices[k]??''}" placeholder="${suggested(i)[k]??''}"></label>`).join('')}</div><p class="floorNote" id="floorNote" role="status"></p><small>لإظهار «قريبًا» اترك كل الأسعار فارغة.</small></fieldset>
  <div class="priceInputs"><label>لون البطاقة<input name="color" type="color" value="${model.color}"></label><label>الترتيب<input type="number" name="rank" min="0" value="${model.rank}" required></label>
  <label>الظهور<select name="state"><option value="visible">متاح</option><option value="hidden">مخفي</option></select></label><label>أقصى كمية<input type="number" name="maxQty" inputmode="numeric" min="0" max="9" placeholder="بدون حد" value="${escapeText(model.maxQty||'')}"></label></div></div>
@@ -1768,6 +1769,8 @@ function edit(i=names.length){
   delete values.price
   values.name=values.name.trim()
   values.image=values.image.trim()
+  values.category=(values.category||'').trim()
+  if(!values.category)delete values.category
   const amounts=Array.from(fields.price).filter(x=>x.value).map(x=>x.valueAsNumber)
   const need=dur(i).length
   if(!/^\d?$/.test(values.maxQty||'')){issue.textContent='الحد الأقصى رقم من ١ إلى ٩، أو اتركه فارغًا.';return}
