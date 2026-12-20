@@ -47,6 +47,19 @@ async function run(path,req,body,raw,memo){
   if(original)writeFileSync(db,original)
   mkdirSync(folder)
   const cloud={uploadImage,vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[],memo}
+  let persisted=original
+  let revision=current?.blob.etag
+  async function persist(next){
+   if(next.equals(persisted||Buffer.alloc(0)))return
+   if(persisted&&!revision)throw Error('Missing storage revision')
+   const written=await put(file,pack(next),{...options,...(revision?{allowOverwrite:true,ifMatch:revision.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
+   persisted=next
+   revision=written.etag
+  }
+  cloud.checkpoint=async()=>{
+   try{await persist(readFileSync(db))}
+   catch(error){cloud.checkpointError=error;throw error}
+  }
   if(path==='/api/data'||path.startsWith('/backup/')){
    const {blobs}=await list({prefix:'fushar/backups/'})
    cloud.backups=blobs.map(b=>b.pathname.split('/').pop()).sort().reverse()
@@ -62,9 +75,8 @@ async function run(path,req,body,raw,memo){
   try{await app.handle(input,response)}finally{app.finish()}
   const next=readFileSync(db)
   // rate-limit counters must persist even when the request is refused
-  if((code<400||['/api/login','/api/quote','/api/order','/api/claim'].includes(path))&&!next.equals(original||Buffer.alloc(0))){
-   if(current&&!current.blob.etag)throw Error("Missing storage revision")
-   await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
+  if(code<400||['/api/login','/api/quote','/api/order','/api/claim','/api/providerretry'].includes(path)){
+   await persist(next)
    await cloud.after?.()
   }
   if(code===200)for(const name of readdirSync(folder)){

@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict'
+import {createHash,createHmac,randomBytes} from 'node:crypto'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {Readable} from 'node:stream'
+import {DatabaseSync} from 'node:sqlite'
+import {createApp} from '../engine.mjs'
+
+const password='Workflow-fixture-27!'
+const paymentSecret='synthetic-fixture-payment-key-27!'
+Object.assign(process.env,{
+ ADMIN_PASSWORD:password, ADMIN_SETUP_LOGIN:'', ADMIN_PASSWORD_HASH:'',
+ PAYMENT_WEBHOOK_SECRET:paymentSecret, TELEGRAM_BOT_TOKEN:'', WEBHOOK_SECRET:'',
+ PROVIDER_API_URL:'https://provider.invalid', PROVIDER_API_KEY:'fixture-only'
+})
+const dir=mkdtempSync(join(tmpdir(),'fushar-workflows-'))
+const path=join(dir,'fixture.sqlite')
+const calls=[]
+const committed=[]
+const conflict=new Error('Storage revision changed')
+let failCheckpoint=false
+let db
+let app
+const cloud={vaultKey:randomBytes(32),memo:new Map(),backups:[],async checkpoint(){
+ if(failCheckpoint){cloud.checkpointError=conflict;throw conflict}
+ const running=db.prepare("SELECT k FROM records WHERE kind='providerJob' AND json_extract(v,'$.state')='running'").all()
+ committed.push(...running.map(row=>Number(row.k)))
+}}
+const originalFetch=globalThis.fetch
+const status=id=>db.prepare('SELECT status FROM orders WHERE id=?').get(id).status
+const record=(kind,key,value)=>db.prepare('INSERT OR REPLACE INTO records VALUES(?,?,?)').run(kind,String(key),JSON.stringify(value))
+const order=(id,auto)=>db.prepare('INSERT INTO orders(id,token,phone,method,items,total) VALUES(?,?,?,0,?,100)').run(
+ id,'fixture-order-'+id,'0500000000',JSON.stringify([{id:0,d:0,q:1,price:1,auto}])
+)
+async function request(route,body,{method='POST',cookie='',headers={}}={}){
+ const raw=typeof body==='string'?body:JSON.stringify(body)
+ const req=Object.assign(Readable.from([raw]),{url:'/api/'+route,method,headers:{'x-fushar':'1',cookie,...headers}})
+ let result={}
+ await app.handle(req,{
+  setHeader(key,value){if(key==='Set-Cookie')result.cookie=value.split(';')[0]},
+  writeHead(status){result.status=status},
+  end(value){result.body=JSON.parse(value)}
+ })
+ return result
+}
+function payment(id,paymentId){
+ const body=JSON.stringify({reference:'fushar-'+id,amount:100,currency:'SAR',status:'paid',payment_id:paymentId})
+ const stamp=String(Math.floor(Date.now()/1000))
+ const signature=createHmac('sha256',paymentSecret).update(stamp+'.'+body).digest('hex')
+ return request('payhook',body,{headers:{'x-fushar-pay-timestamp':stamp,'x-fushar-pay-signature':'sha256='+signature}})
+}
+try{
+ app=createApp(path,cloud)
+ db=new DatabaseSync(path)
+ order(1,true)
+ db.prepare('INSERT INTO holds VALUES(?,?)').run(1,Date.now()-1000)
+ db.prepare('INSERT INTO codes(hash,sku,secret,assigned) VALUES(?,?,?,?)').run('fixture-stock','0-0',Buffer.from('unused-fixture'),1)
+ assert.equal((await payment(1,'fixture-late')).status,200)
+ assert.equal(status(1),3)
+ assert.equal(db.prepare("SELECT assigned FROM codes WHERE hash='fixture-stock'").get().assigned,null)
+ assert.ok(db.prepare("SELECT 1 FROM records WHERE kind='payment' AND k='1'").get())
+ order(2,true)
+ assert.equal((await payment(2,'fixture-late')).status,200)
+ assert.equal(status(2),2)
+ assert.equal(db.prepare("SELECT 1 FROM records WHERE kind='payment' AND k='2'").get(),undefined)
+
+ record('automation','main',{delivery:'api',telegramOn:'off'})
+ globalThis.fetch=async(url,{headers})=>{
+  assert.equal(url,'https://provider.invalid')
+  assert.ok(committed.includes(3))
+  calls.push(headers['Idempotency-Key'])
+  return Response.json({codes:[{sku:'0-0',code:'fixture-provider-result'}]})
+ }
+ order(3,false)
+ assert.equal((await payment(3,'fixture-provider')).status,200)
+ assert.equal(status(3),1)
+ assert.equal((await payment(3,'fixture-provider')).body.duplicate,true)
+ assert.deepEqual(calls,['fushar-order-3'])
+ order(4,false)
+ failCheckpoint=true
+ await assert.rejects(payment(4,'fixture-conflict'),error=>error===conflict)
+ assert.deepEqual(calls,['fushar-order-3'])
+
+ const claim='z'.repeat(43)
+ const claimKey=createHash('sha256').update('claim:'+claim).digest('hex')
+ record('claim',claimKey,{id:3,exp:Date.now()+10000})
+ assert.equal((await request('claim',{token:claim,id:2,unit:0,action:'view'})).status,404)
+ assert.equal((await request('claim',{token:claim,id:3,unit:0,action:'view'})).body.value.code,'fixture-provider-result')
+ db.prepare("DELETE FROM records WHERE kind='claim' AND k=?").run(claimKey)
+ assert.equal((await request('claim',{token:claim})).status,404)
+
+ const owner=await request('login',{name:'owner',password})
+ assert.equal(owner.status,200)
+ assert.equal((await request('logout',{}, {cookie:owner.cookie})).status,200)
+ assert.equal((await request('data',{}, {method:'GET',cookie:owner.cookie})).status,401)
+ console.log('PASS: expired reservation, payment binding, provider checkpoint and replay, claim binding and withdrawal, session revocation')
+}finally{
+ globalThis.fetch=originalFetch
+ app?.finish()
+ db?.close()
+ rmSync(dir,{recursive:true,force:true})
+}

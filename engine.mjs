@@ -7,6 +7,7 @@ import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto
 import {existsSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs'
 import {fulfill,providerReady} from './provider.mjs'
 import {verifyPayment,paymentReady} from './payment.mjs'
+import {claimMatchesOrder,mayWritePanel,paymentMatchesOrder,reservationExpired,sessionIsLive} from './workflow-rules.mjs'
 import {bootstrapLogin,bootstrapPassword,hashPw,newSalt,passwordPrefix,strong} from './admin-password.mjs'
 export function createApp(database,cloud){
 const db=new DatabaseSync(database)
@@ -647,10 +648,15 @@ function sweepCarts(){
 async function providerDeliver(id,actor){
  const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
  const job=get('providerJob',id)
- if(!order||order.status!==0||job)return
+ const memoKey='provider-run:'+id
+ const lease=cloud?.memo?.get(memoKey)||token()
+ if(!order||order.status!==0||job?.state==='done'||job?.state==='failed')return
+ if(job?.state==='running'&&job.until>Date.now()&&job.lease!==lease)return
  const lines=JSON.parse(order.items).filter(x=>!x.auto)
  const wanted=lines.map(x=>({sku:x.id+'-'+x.d,product:x.id,duration:x.d,months:monthsOf(x.id,x.d),qty:x.q}))
- put('providerJob',id,{state:'running',at:Date.now()})
+ put('providerJob',id,{state:'running',at:Date.now(),until:Date.now()+60000,lease})
+ await cloud?.checkpoint?.()
+ cloud?.memo?.set(memoKey,lease)
  let reason=''
  if(automation().testMode==='on')reason='وضع التجربة مفعّل، لم يُطلب من المزود'
  else if(!providerReady())reason='المزود غير مهيأ على الخادم'
@@ -722,9 +728,16 @@ function payOrder(p){
  if(!order)return problem('دفعة لطلب غير موجود')
  if(p.status!=='paid')return {code:200,body:{ignored:true}}
  if(p.currency!=='SAR'||p.amount!==order.total)return problem('المبلغ أو العملة لا يطابق الطلب، لم يُسلّم شيء')
+ const bound=db.prepare("SELECT k FROM records WHERE kind='payment' AND json_extract(v,'$.paymentId')=? AND k<>? LIMIT 1").get(p.paymentId,String(order.id))
+ if(!paymentMatchesOrder(bound?Number(bound.k):null,order.id))return problem('معرّف الدفعة مرتبط بطلب آخر')
  const done=get('payment',order.id)
- if(done)return done.paymentId===p.paymentId?{code:200,body:{duplicate:true}}:problem('دفعة ثانية لنفس الطلب، راجع البوابة واسترد المكرر')
+ if(done)return done.paymentId===p.paymentId?{code:200,body:{duplicate:true},provider:order.status===0&&automation().delivery==='api'}:problem('دفعة ثانية لنفس الطلب، راجع البوابة واسترد المكرر')
  put('payment',order.id,{paymentId:p.paymentId,amount:p.amount,at:Date.now()})
+ const hold=order.status===2?db.prepare('SELECT deadline FROM holds WHERE id=?').get(order.id):null
+ if(hold&&reservationExpired(hold.deadline,Date.now())){
+  cancel(order.id,'انتهاء الحجز')
+  return problem('وصل الدفع بعد انتهاء الحجز، تواصل مع العميل')
+ }
  if(order.status===3)return problem('وصل الدفع بعد إلغاء الطلب، تواصل مع العميل')
  if(order.status!==2){log('بوابة الدفع','تأكيد دفع · طلب #'+order.id);return {code:200,body:{received:true}}}
  db.prepare('UPDATE orders SET status=0 WHERE id=? AND status=2').run(order.id)
@@ -749,7 +762,7 @@ async function handle(req,res){
  try{
  const sid=req.headers.cookie?.match(/(?:^|; *)fushar=([a-f0-9]+)/)?.[1]
  const now=Date.now(),session=sessions.get(sid)
- const live=!!session&&session.expires>now&&(session.seen||0)>now-3600000
+ const live=!!session&&sessionIsLive(session.expires,session.seen||0,now)
  if(session&&!live)sessions.delete(sid)
  if(live&&now-session.seen>300000)session.seen=now
  const {actor,role,expires}=live?session:{}
@@ -805,6 +818,10 @@ async function handle(req,res){
    if(secret.length<16||got.length!==secret.length+7||!timingSafeEqual(Buffer.from(got),Buffer.from('Bearer '+secret)))return send(404,{})
    expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)}
    autoBackup('مجدول')
+   if(providerReady()&&automation().delivery==='api'){
+    const pending=db.prepare("SELECT o.id FROM orders o JOIN records p ON p.kind='payment' AND p.k=CAST(o.id AS TEXT) LEFT JOIN records j ON j.kind='providerJob' AND j.k=p.k WHERE o.status=0 AND (j.k IS NULL OR (json_extract(j.v,'$.state')='running' AND coalesce(json_extract(j.v,'$.until'),0)<=?)) ORDER BY o.id LIMIT 2").all(Date.now())
+    for(const {id} of pending)await providerDeliver(id,'استعادة التسليم')
+   }
    await flush()
    return send(200,{ok:true})
   }
@@ -898,7 +915,7 @@ async function handle(req,res){
   if(direct&&!jar.includes(body.token))res.setHeader('Set-Cookie',jarCookie([...jar,body.token]))
   if(body.unit!==undefined){
    check(Number.isInteger(body.id)&&Number.isInteger(body.unit)&&body.unit>=0&&['view','copy'].includes(body.action))
-   if(!found.some(c=>c.id===body.id)){hit('claimFail',ip);return send(404,{message:'غير موجود'})}
+   if(!found.some(c=>claimMatchesOrder(c.id,body.id))){hit('claimFail',ip);return send(404,{message:'غير موجود'})}
    if(limited('reveal',ip,40,600000))return send(429,{message:'محاولات كثيرة، حاول بعد ١٠ دقائق'})
    hit('reveal',ip)
    check(db.prepare('SELECT status FROM orders WHERE id=?').get(body.id)?.status===1,'الطلب لم يُسلّم بعد')
@@ -939,6 +956,7 @@ async function handle(req,res){
    if(limited('coupon',ip,8,600000))return send(429,{message:'محاولات كثيرة للكوبون، حاول بعد ١٠ دقائق'})
    if(!active(get('coupon',code))){hit('coupon',ip);return send(400,{message:'الكوبون غير صالح أو انتهت مدته'})}
   }
+  expire()
   if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
   if(limited('order',ip,10,600000))return send(429,{message:'طلبات كثيرة من نفس الجهاز، حاول بعد ١٠ دقائق'})
   hit('order',ip)
@@ -970,7 +988,7 @@ async function handle(req,res){
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
  if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
- if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image','/api/rank','/api/dupproduct'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind)))))return send(403,{})
+ if(!mayWritePanel(role,path,body.kind))return send(403,{})
  expire()
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
@@ -1196,6 +1214,7 @@ async function handle(req,res){
   return send(200,report)
  }else if(path==='/api/refund'){
   transaction(()=>{
+   check(get('providerJob',body.id)?.state!=='running','التسليم الخارجي قيد المعالجة')
    const how=body.method===undefined?null:body.method
    if(how!==null)check(['transfer','wallet'].includes(how)&&typeof body.ref==='string'&&/^[\w-]{0,40}$/.test(body.ref)&&/^\d{1,6}(\.\d{1,2})?$/.test(String(body.amount??'')),'راجع طريقة الاسترداد والرقم المرجعي والمبلغ')
    check(db.prepare('UPDATE orders SET status=4 WHERE id=? AND status IN(0,1)').run(body.id).changes,'تحقق من حالة الطلب')
@@ -1207,6 +1226,7 @@ async function handle(req,res){
   await flush()
  }else if(path==='/api/status'){
   transaction(()=>{
+   check(get('providerJob',body.id)?.state!=='running','التسليم الخارجي قيد المعالجة')
    check([0,2].includes(body.status)&&db.prepare('UPDATE orders SET status=? WHERE id=? AND status=?').run(body.status===2?0:1,body.id,body.status).changes,'تم تعديل الطلب. حدّث الصفحة')
    db.prepare('DELETE FROM holds WHERE id=?').run(body.id)
    const items=JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items)
@@ -1277,7 +1297,7 @@ async function handle(req,res){
   if(!entry.ok)return send(400,{message:'فشل الإرسال مرة أخرى: '+entry.status})
  }else if(path==='/api/purgetests'){
   transaction(()=>{
-   const ids=Object.keys(records('testOrder')).map(Number)
+   const ids=Object.keys(records('testOrder')).map(Number).filter(id=>get('providerJob',id)?.state!=='running')
    for(const id of ids){
     const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
     if(order&&[0,1,2,4].includes(order.status))for(const x of JSON.parse(order.items)){
@@ -1300,7 +1320,7 @@ async function handle(req,res){
  }else return send(404,{})
  await flush()
  send(200,{})
- }catch(error){send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
+ }catch(error){if(error===cloud?.checkpointError)throw error;send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
 }
 return {handle,finish(){
  const value=JSON.stringify({users:[...sessions],attempts,limits})
