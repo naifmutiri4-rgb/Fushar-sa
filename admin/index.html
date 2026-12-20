@@ -651,6 +651,10 @@ async function post(path,body){
  if(response.status===401)return location.reload()
  if(response.ok&&path==='password'){location.replace('/admin?changed=1');return}
  if(!response.ok)return alert(response.status===403?'الصلاحية غير متاحة لهذا الحساب':(await response.json()).message||'تعذر الحفظ')
+ if(path==='staff'&&!body.remove){
+  const enrollment=await response.json()
+  if(enrollment.secret)prompt('مفتاح التحقق للموظف. سلّمه عبر قناة آمنة منفصلة عن كلمة المرور. يظهر مرة واحدة.',enrollment.secret)
+ }
  modal.close()
  localSearch=''
  await load()
@@ -1654,10 +1658,10 @@ function detail(k){
  modal.onclose=()=>modal.classList.remove('orderPage')
  const s=o.status
  editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+num(x.q)+' — '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p>'+(o.info.mac?'<p><span>MAC (طلب سابق)</span><bdi dir="ltr">'+escapeText(o.info.mac)+'</bdi></p>':''):'')+
- '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+(o.test?'<span class="testTag">تجربة</span>':'')+(o.paid?' <small>· مدفوع عبر البوابة</small>':'')+'</p>'+(o.manual?'<p><span>بانتظار التسليم اليدوي</span><small>'+escapeText(o.manual)+'</small></p>':'')+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
+ '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+(o.test?'<span class="testTag">تجربة</span>':'')+(o.paid?' <small>· مدفوع عبر البوابة</small>':'')+'</p>'+(o.manual?'<p><span>بانتظار التسليم اليدوي</span><small>'+escapeText(o.manual)+'</small></p>':'')+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(data.role!=='owner'||s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
  if(data.role==='owner'&&o.manual&&data.server?.provider)editor.innerHTML+=button('إعادة الطلب من المزوّد',`act('providerretry',{id:${o.id}},'تم التسليم عبر المزوّد').then(()=>modal.close())`)
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
- if((data.role==='owner'||data.role==='sales')&&s!==3){
+ if(data.role==='owner'&&s!==3){
   let h='<fieldset class="loginSend"><legend>رابط الاستلام للعميل</legend><small>'+(o.link>Date.now()?'صالح حتى '+new Date(o.link).toLocaleDateString('ar-SA'):'لا يوجد رابط صالح')+' · الرابط يفتح الطلب بدون رقمه، ولا يُحفظ في اللوحة</small><div>'+button('رابط جديد','newLink('+o.id+')')+(o.link>Date.now()&&data.role==='owner'?button('إبطال الرابط',`if(confirm('إبطال رابط الاستلام الحالي؟'))act('unlink',{id:${o.id}},'تم إبطال الرابط').then(()=>modal.close())`):'')+'</div><div id="linkOut"></div></fieldset>'
   if(o.units?.length)h+='<fieldset class="loginSend"><legend>بيانات الاشتراك'+(s===1?' المسلّمة':' المحجوزة')+'</legend><small>مخفية ومشفّرة. كل عرض أو نسخ يُسجَّل باسمك في سجل العمليات.'+(data.role==='owner'&&!data.otp?' فعّل التحقق بخطوتين أولًا.':'')+'</small>'+o.units.map((sku,i)=>{const [pi,di]=sku.split('-').map(Number);return '<div class="unitRow"><span><bdi>'+(names[pi]||'')+'</bdi> ('+(dur(pi)[di]||'')+') — '+num(i+1)+'</span><span>'+button('إظهار',`revealUnit(${o.id},${i},this)`)+button('نسخ',`copyUnit(${o.id},${i},this)`)+(data.role==='owner'&&s===1?`<button type="button" class="danger" onclick="if(confirm('استبدال هذا الحساب بحساب جديد من المخزون؟ القديم ما يرجع للمخزون.'))act('replace',{id:${o.id},unit:${i}},'تم الاستبدال').then(()=>modal.close())">استبدال</button>`:'')+'</span><div class="unitVal" dir="ltr" hidden></div></div>'}).join('')+'</fieldset>'
   editor.insertAdjacentHTML('beforeend',h)

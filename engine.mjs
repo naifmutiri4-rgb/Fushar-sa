@@ -1,7 +1,7 @@
 
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
+import {argon2Sync, randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
 
 import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto'
 import {existsSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs'
@@ -15,11 +15,16 @@ const db=new DatabaseSync(database)
 db.exec(`CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, salt TEXT, hash BLOB, prices TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, phone TEXT, method INTEGER, items TEXT, total INTEGER, status INTEGER DEFAULT 2, created TEXT DEFAULT CURRENT_TIMESTAMP)`)
 const token=()=>randomBytes(24).toString('hex')
-// Passwords: scrypt (memory-hard) at OWASP's parameters N=2^17, r=8, p=1. Salts marked v2$ use them;
-// older hashes are upgraded on the next successful login.
+// Legacy scrypt hashes remain readable until the account next signs in.
 const KDF={N:131072,r:8,p:1,maxmem:160*1024*1024}
-const newSalt=()=>'v2$'+token()
-const hashPw=(password,salt)=>scryptSync(password,salt,64,salt.startsWith('v2$')?KDF:{})
+const passwordPrefix='v3$'
+const newSalt=()=>passwordPrefix+token()
+function hashPw(password,salt){
+ if(salt.startsWith(passwordPrefix)){
+  return argon2Sync('argon2id',{message:password,nonce:Buffer.from(salt.slice(passwordPrefix.length),'hex'),memory:19456,passes:2,parallelism:1,tagLength:64})
+ }
+ return scryptSync(password,salt,64,salt.startsWith('v2$')?KDF:{})
+}
 const settings=()=>db.prepare('SELECT * FROM settings WHERE id=1').get()
 if(!settings()){
  const password=process.env.ADMIN_PASSWORD
@@ -180,6 +185,7 @@ const vaultKey=cloud?cloud.vaultKey:readFileSync(keyFile)
 // The key is STOCK_ENCRYPTION_KEY from the server env; vaultKey stays only for duplicate
 // checks (HMAC) and to read data sealed before the key was set.
 const stockKey=/^[a-f0-9]{64}$/i.test(process.env.STOCK_ENCRYPTION_KEY||'')?Buffer.from(process.env.STOCK_ENCRYPTION_KEY,'hex'):null
+if(process.env.FUSHAR_REQUIRE_STOCK_KEY==='1'&&!stockKey)throw Error('Stock encryption key unavailable')
 const sealKey=stockKey||vaultKey
 function seal(text){
  const iv=randomBytes(12)
@@ -202,6 +208,9 @@ if(stockKey){
   for(const row of db.prepare('SELECT hash,secret FROM codes').all())db.prepare('UPDATE codes SET secret=? WHERE hash=?').run(seal(unseal(row.secret)),row.hash)
   const otp=get('security','otp')
   if(otp)put('security','otp',seal(unseal(Buffer.from(otp,'base64'))).toString('base64'))
+  for(const [name,secret] of Object.entries(records('staffOtp'))){
+   put('staffOtp',name,seal(unseal(Buffer.from(secret,'base64'))).toString('base64'))
+  }
   put('migration','stockKey',mark)
   log('النظام','تشفير بيانات المخزون بمفتاح الخادم')
  })
@@ -462,7 +471,7 @@ function adminData(role,actor,prices,sid){
  for(const order of orders){
   if(role==='view')order.phone=order.phone.slice(0,2)+'****'+order.phone.slice(-4)
   order.test=!!get('testOrder',order.id);order.units=role==='owner'||role==='sales'?db.prepare('SELECT sku FROM codes WHERE assigned=? ORDER BY rowid').all(order.id).map(r=>r.sku):[];order.paid=owner?!!get('payment',order.id):false;order.link=owner||role==='sales'?(get('claim',get('claimOf',order.id)||'')?.exp||0):0;order.manual=order.status===0?get('providerJob',order.id)?.reason||null:null;order.replaced=role==='owner'||role==='sales'?db.prepare('SELECT COUNT(*) n FROM codes WHERE assigned=?').get(-order.id).n:0;order.refund=owner?get('refundref',order.id):null
-  order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
+  order.coupon=owner?get('orderCoupon',order.id):null;order.info=owner||role==='sales'?get('orderInfo',order.id):null;order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
  }
  const result={prices,role,actor,catalog,slugs,durations:prices.map((_,i)=>durationsOf(i)),orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
@@ -513,7 +522,15 @@ function masterKey(){return Buffer.from(unseal(Buffer.from(get('security','otp')
 // Secrets (bot token, webhook secret, provider key) are read from the server env only.
 const automation=()=>({delivery:'local',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30',...(get('automation','main')||{})})
 const telegramReady=()=>!!(process.env.TELEGRAM_BOT_TOKEN&&/^-?\d{3,20}$|^@\w{4,40}$/.test(process.env.TELEGRAM_CHAT_ID||''))
-const webhookUrl=()=>{const t=get('tracking','main');return t?.webhookOn==='on'&&/^https:\/\//.test(t.webhook||'')?t.webhook:''}
+function webhookUrl(){
+ const tracking=get('tracking','main')
+ if(tracking?.webhookOn!=='on'||(process.env.WEBHOOK_SECRET||'').length<32)return ''
+ try{
+  const configured=new URL(process.env.FUSHAR_WEBHOOK_URL)
+  if(configured.protocol!=='https:'||configured.username||configured.password||configured.hash)return ''
+  return new URL(tracking.webhook).href===configured.href?configured.href:''
+ }catch{return ''}
+}
 const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
 const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
 const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
@@ -572,7 +589,7 @@ async function sendOne(key){
    if(!url)throw Error('الـ Webhook موقوف')
    const body=JSON.stringify(entry.payload),stamp=String(Math.floor(Date.now()/1000))
    const headers={'Content-Type':'application/json','User-Agent':'fushar-webhook','X-Fushar-Event':entry.event,'X-Fushar-Delivery':entry.id,'X-Fushar-Timestamp':stamp}
-   if(process.env.WEBHOOK_SECRET)headers['X-Fushar-Signature']='sha256='+createHmac('sha256',process.env.WEBHOOK_SECRET).update(stamp+'.'+body).digest('hex')
+   headers['X-Fushar-Signature']='sha256='+createHmac('sha256',process.env.WEBHOOK_SECRET).update(stamp+'.'+body).digest('hex')
    const r=await fetch(url,{method:'POST',headers,body,redirect:'error',signal:AbortSignal.timeout(3000)})
    ok=r.ok;status=String(r.status)
   }else{
@@ -640,10 +657,15 @@ function sweepCarts(){
 async function providerDeliver(id,actor){
  const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
  const job=get('providerJob',id)
- if(!order||order.status!==0||job)return
+ const memoKey='provider-run:'+id
+ const lease=cloud?.memo?.get(memoKey)||token()
+ if(!order||order.status!==0||job?.state==='done'||job?.state==='failed')return
+ if(job?.state==='running'&&job.until>Date.now()&&job.lease!==lease)return
  const lines=JSON.parse(order.items).filter(x=>!x.auto)
  const wanted=lines.map(x=>({sku:x.id+'-'+x.d,product:x.id,duration:x.d,months:monthsOf(x.id,x.d),qty:x.q}))
- put('providerJob',id,{state:'running',at:Date.now()})
+ put('providerJob',id,{state:'running',at:Date.now(),until:Date.now()+60000,lease})
+ await cloud?.checkpoint?.()
+ cloud?.memo?.set(memoKey,lease)
  let reason=''
  if(automation().testMode==='on')reason='وضع التجربة مفعّل، لم يُطلب من المزود'
  else if(!providerReady())reason='المزود غير مهيأ على الخادم'
@@ -715,8 +737,10 @@ function payOrder(p){
  if(!order)return problem('دفعة لطلب غير موجود')
  if(p.status!=='paid')return {code:200,body:{ignored:true}}
  if(p.currency!=='SAR'||p.amount!==order.total)return problem('المبلغ أو العملة لا يطابق الطلب، لم يُسلّم شيء')
+ const bound=db.prepare("SELECT k FROM records WHERE kind='payment' AND json_extract(v,'$.paymentId')=? AND k<>? LIMIT 1").get(p.paymentId,String(order.id))
+ if(bound)return problem('معرّف الدفعة مرتبط بطلب آخر')
  const done=get('payment',order.id)
- if(done)return done.paymentId===p.paymentId?{code:200,body:{duplicate:true}}:problem('دفعة ثانية لنفس الطلب، راجع البوابة واسترد المكرر')
+ if(done)return done.paymentId===p.paymentId?{code:200,body:{duplicate:true},provider:order.status===0&&automation().delivery==='api'}:problem('دفعة ثانية لنفس الطلب، راجع البوابة واسترد المكرر')
  put('payment',order.id,{paymentId:p.paymentId,amount:p.amount,at:Date.now()})
  if(order.status===3)return problem('وصل الدفع بعد إلغاء الطلب، تواصل مع العميل')
  if(order.status!==2){log('بوابة الدفع','تأكيد دفع · طلب #'+order.id);return {code:200,body:{received:true}}}
@@ -742,12 +766,13 @@ async function handle(req,res){
  try{
  const sid=req.headers.cookie?.match(/(?:^|; *)fushar=([a-f0-9]+)/)?.[1]
  const now=Date.now(),session=sessions.get(sid)
- const live=!!session&&session.expires>now&&(session.seen||0)>now-3600000
+ const requiresMfa=session?.role==='owner'?process.env.FUSHAR_REQUIRE_OWNER_MFA==='1':process.env.FUSHAR_REQUIRE_STAFF_MFA==='1'
+ const live=!!session&&(!requiresMfa||session.mfa)&&session.expires>now&&(session.seen||0)>now-3600000
  if(session&&!live)sessions.delete(sid)
  if(live&&now-session.seen>300000)session.seen=now
  const {actor,role,expires}=live?session:{}
  const authorized=live
- try{applySchedules()}catch(e){console.error('schedules',e.message)}
+ try{applySchedules()}catch(e){console.error('Scheduled changes failed')}
  const config=settings()
  const ownerLogin=get("security","ownerLogin")||"owner"
  const prices=JSON.parse(config.prices)
@@ -772,7 +797,9 @@ async function handle(req,res){
    const publicData={benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
-   publicData.tracking=Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]]))
+   // Checkout and claims share the storefront document. Third-party JavaScript
+   // must stay disabled until both flows are moved to an isolated origin.
+   publicData.tracking={}
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
    return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
@@ -796,13 +823,17 @@ async function handle(req,res){
    const secret=process.env.CRON_SECRET||''
    const got=String(req.headers.authorization||'')
    if(secret.length<16||got.length!==secret.length+7||!timingSafeEqual(Buffer.from(got),Buffer.from('Bearer '+secret)))return send(404,{})
-   expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)}
+   expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('Scheduled report failed')}
    autoBackup('مجدول')
+   if(providerReady()&&automation().delivery==='api'){
+    const pending=db.prepare("SELECT o.id FROM orders o JOIN records p ON p.kind='payment' AND p.k=CAST(o.id AS TEXT) LEFT JOIN records j ON j.kind='providerJob' AND j.k=p.k WHERE o.status=0 AND (j.k IS NULL OR (json_extract(j.v,'$.state')='running' AND coalesce(json_extract(j.v,'$.until'),0)<=?)) ORDER BY o.id LIMIT 2").all(Date.now())
+    for(const {id} of pending)await providerDeliver(id,'استعادة التسليم')
+   }
    await flush()
    return send(200,{ok:true})
   }
-  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)};if(role==='owner')autoBackup('مجدول');await flush();return send(200,adminData(role,actor,prices,sid))}
-  if(path.startsWith('/backup/')&&authorized&&role==='owner'){
+  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('Scheduled report failed')};if(role==='owner')autoBackup('مجدول');await flush();return send(200,adminData(role,actor,prices,sid))}
+  if(path.startsWith('/backup/')&&authorized&&role==='owner'&&session.mfa&&get('security','otp')){
    const filename=path.split('/').pop()
    check(/^\d+\.sqlite$/.test(filename))
    res.setHeader('Content-Disposition','attachment; filename="fushar-'+filename+'"')
@@ -853,9 +884,16 @@ async function handle(req,res){
   if(limited('account',account,10,900000))return send(429,{})
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   // same work and the same answer whether the name exists or not
-  const good=timingSafeEqual(hashPw(body.password,user?.salt||'v2$'+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
-  if(!good||(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp)&&!useRecovery(body.otp))){hit('account',account);return send(401,{})}
-  if(!user.salt.startsWith('v2$')){
+  const good=timingSafeEqual(hashPw(body.password,user?.salt||passwordPrefix+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
+  const otpEnabled=name===ownerLogin&&!!get('security','otp')
+ const ownerMfaRequired=name===ownerLogin&&process.env.FUSHAR_REQUIRE_OWNER_MFA==='1'
+ if(!good||(ownerMfaRequired&&!otpEnabled)||(otpEnabled&&!validOtp(masterKey(),body.otp)&&!useRecovery(body.otp))){hit('account',account);return send(401,{})}
+  const staffOtp=user.role&&get('staffOtp',name)
+  if(user.role&&(staffOtp?!validOtp(Buffer.from(unseal(Buffer.from(staffOtp,'base64')),'hex'),body.otp):process.env.FUSHAR_REQUIRE_STAFF_MFA==='1')){
+   hit('account',account)
+   return send(401,{})
+  }
+  if(!user.salt.startsWith(passwordPrefix)){
    const salt=newSalt()
    if(name===ownerLogin)db.prepare('UPDATE settings SET salt=?,hash=? WHERE id=1').run(salt,hashPw(body.password,salt))
    else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,hashPw(body.password,salt),name)
@@ -863,7 +901,7 @@ async function handle(req,res){
   attempts.pop()
   const id=token()
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
-  sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now()})
+  sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now(),mfa:otpEnabled||!!staffOtp})
   log(name,'دخول')
   {const ua=String(req.headers['user-agent']||''),os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac OS X/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'غير معروف',br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'متصفح آخر'
    const country=/^[A-Z]{2}$/.test(String(req.headers['x-vercel-ip-country']||''))?String(req.headers['x-vercel-ip-country']):''
@@ -875,6 +913,8 @@ async function handle(req,res){
  }
  if(path==='/api/claim'){
   const ip=ipOf(req)
+  if(limited('claim',ip,180,600000))return send(429,{message:'محاولات كثيرة، حاول بعد ١٠ دقائق'})
+  hit('claim',ip)
   if(limited('claimFail',ip,10,600000))return send(429,{message:'محاولات كثيرة، حاول بعد ١٠ دقائق'})
   const jar=jarOf(req),direct=body.token!==undefined
   const found=[]
@@ -882,7 +922,7 @@ async function handle(req,res){
    const c=readClaim(t)
    if(!c||c.expired){
     if(!direct)continue
-    if(!c)hit('claimFail',ip)
+    hit('claimFail',ip)
     return send(c?410:404,{message:c?'انتهت صلاحية رابط الاستلام. تواصل مع الدعم لرابط جديد.':'رابط الاستلام غير صالح'})
    }
    found.push(c)
@@ -929,15 +969,23 @@ async function handle(req,res){
   const ip=ipOf(req)
   if(code){
    if(limited('coupon',ip,8,600000))return send(429,{message:'محاولات كثيرة للكوبون، حاول بعد ١٠ دقائق'})
-   if(!active(get('coupon',code))){hit('coupon',ip);return send(400,{message:'الكوبون غير صالح أو انتهت مدته'})}
+   hit('coupon',ip)
+   if(!active(get('coupon',code)))return send(400,{message:'الكوبون غير صالح أو انتهت مدته'})
   }
-  if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
+  expire()
+  if(path==='/api/quote'){
+   if(limited('quote',ip,60,600000))return send(429,{message:'محاولات تسعير كثيرة، حاول بعد ١٠ دقائق'})
+   hit('quote',ip)
+   return send(200,{total:calculate(items,code,prices).total})
+  }
   if(limited('order',ip,10,600000))return send(429,{message:'طلبات كثيرة من نفس الجهاز، حاول بعد ١٠ دقائق'})
   hit('order',ip)
   check(typeof phone==='string'&&/^(05[0-9]{8}|\+9715[0-9]{8}|\+96[58][0-9]{8}|\+97[34][0-9]{8})$/.test(phone)&&typeof key==='string'&&/^[-a-f0-9]{36}$/.test(key)&&Number.isInteger(method)&&method>=0&&method<=4)
   const result=transaction(()=>{
    const old=db.prepare('SELECT id,phone FROM orders WHERE token=?').get(key)
    if(old){check(old.phone===phone);return {id:old.id,claim:issueClaim(old.id)}}
+   const pending=db.prepare('SELECT COUNT(*) AS n FROM orders WHERE phone=? AND status=2').get(phone).n
+   check(pending<3,'لهذا الرقم ٣ طلبات بانتظار الدفع. أكمل أحدها أو انتظر انتهاء الحجز.')
    const {lines,total}=calculate(items,code,JSON.parse(settings().prices))
    check(body.cents===total,'تغيّر السعر. أعد حساب الإجمالي')
    for(const line of lines){
@@ -950,7 +998,7 @@ async function handle(req,res){
    const device=typeof body.device==='string'?body.device.trim().slice(0,30):'',mac=typeof body.mac==='string'?body.mac.trim().slice(0,40):''
    if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))put('orderInfo',id,{device,mac})
    drop('cart',key)
-   if(body.test===true&&automation().testMode==='on')put('testOrder',id,true)
+   if(body.test===true&&role==='owner'&&session.mfa&&automation().testMode==='on')put('testOrder',id,true)
    log('المتجر','طلب جديد #'+id+(code?' · '+code:''))
    emit('order.created',orderData(id),'order.created:'+id)
    watchStock(lines.map(x=>x.id+'-'+x.d))
@@ -962,12 +1010,22 @@ async function handle(req,res){
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
  if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
- if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image','/api/rank','/api/dupproduct'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind)))))return send(403,{})
+ if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image','/api/rank','/api/dupproduct'].includes(path))&&!(role==='sales'&&(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind))))return send(403,{})
+ if(['/api/status','/api/reveal','/api/relink','/api/replace','/api/providerretry','/api/exportcodes','/api/refund','/api/unlink','/api/purgetests'].includes(path)
+    &&(role!=='owner'||!session.mfa||!get('security','otp')))return send(403,{message:'سجّل الدخول بحساب المالك مع التحقق بخطوتين'})
  expire()
  if(path==='/api/image'){
-  const jpg=Buffer.from(body.jpg,'base64')
-  const png=jpg[0]===0x89&&jpg[1]===0x50&&jpg[2]===0x4e&&jpg[3]===0x47
-  check((png||jpg[0]===255&&jpg[1]===216&&jpg[2]===255)&&jpg.length<1300000)
+  check(typeof body.jpg==='string'&&body.jpg.length<=1733336&&/^[A-Za-z0-9+/]+={0,2}$/.test(body.jpg))
+  const source=Buffer.from(body.jpg,'base64')
+  const png=source.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))
+  const jpeg=source.subarray(0,3).equals(Buffer.from('ffd8ff','hex'))
+  check(source.length<1300000&&(png||jpeg),'ارفع صورة PNG أو JPEG أصغر من ١٫٣ ميغابايت')
+  const {default:sharp}=await import('sharp')
+  const image=sharp(source,{failOn:'warning',limitInputPixels:8000000}).rotate().resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true})
+  let jpg
+  try{jpg=await (png?image.png():image.jpeg({quality:84})).toBuffer()}
+  catch{return send(400,{message:'الصورة غير صالحة أو أبعادها كبيرة'})}
+  check(jpg.length<1300000,'حجم الصورة بعد المعالجة كبير')
   const key=createHash('sha256').update(jpg).digest('hex')
   const remote=png?null:await cloud?.uploadImage?.(key,jpg)
   if(remote)return send(200,{url:remote})
@@ -976,14 +1034,26 @@ async function handle(req,res){
  }
  if(path==='/api/staff'){
   check(typeof body.name==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(body.name)&&body.name!=='owner'&&body.name!==ownerLogin)
-  if(body.remove)db.prepare('DELETE FROM staff WHERE name=?').run(body.name)
+  check(session.mfa&&get('security','otp'),'سجّل الدخول مع التحقق بخطوتين قبل إدارة الموظفين')
+  let secret
+  if(body.remove)transaction(()=>{
+   db.prepare('DELETE FROM staff WHERE name=?').run(body.name)
+   drop('staffOtp',body.name)
+  })
   else{
    check(['catalog','sales','view'].includes(body.role)&&strong(body.password),'كلمة المرور تحتاج ٨ خانات على الأقل مع رقم ورمز خاص')
    const salt=newSalt()
-   db.prepare('INSERT OR REPLACE INTO staff VALUES(?,?,?,?)').run(body.name,salt,hashPw(body.password,salt),body.role)
+   const seed=randomBytes(20)
+   const passwordHash=hashPw(body.password,salt)
+   transaction(()=>{
+    db.prepare('INSERT OR REPLACE INTO staff VALUES(?,?,?,?)').run(body.name,salt,passwordHash,body.role)
+    put('staffOtp',body.name,seal(seed.toString('hex')).toString('base64'))
+   })
+   secret=base32(seed)
   }
   for(const [key,value] of sessions)if(value.actor===body.name)sessions.delete(key)
   log(actor,'تحديث حساب '+body.name)
+  return send(200,secret?{secret}:{})
  }else if(path==='/api/password'){
   const account=role==='owner'?config:db.prepare('SELECT * FROM staff WHERE name=?').get(actor)
   check(typeof body.old==='string'&&timingSafeEqual(hashPw(body.old,account.salt),account.hash),'كلمة المرور الحالية غير صحيحة')
@@ -1036,10 +1106,14 @@ async function handle(req,res){
   const session=sessions.get(sid)
   const seed=enabled?masterKey():session.seed
   check(seed&&validOtp(seed,body.otp)&&typeof body.password==='string'&&timingSafeEqual(hashPw(body.password,config.salt),config.hash),'تحقق من كلمة المرور والرمز')
-  if(enabled)drop('security','otp')
+  if(enabled){
+   check(process.env.FUSHAR_REQUIRE_OWNER_MFA!=='1','التحقق بخطوتين إلزامي في إعدادات الخادم')
+   drop('security','otp')
+  }
   else put('security','otp',seal(seed.toString('hex')).toString('base64'))
   delete session.seed
-  for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
+  for(const key of sessions.keys())sessions.delete(key)
+  res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0')
   log(actor,enabled?'تعطيل التحقق الثنائي':'تفعيل التحقق الثنائي')
  }else if(path==='/api/backup'){
   {const at=Date.now(),file=snapshot();put('backuplog',String(at),{at,ok:true,size:statSync(file).size,trigger:'يدوي'})}
@@ -1056,7 +1130,8 @@ async function handle(req,res){
    log(actor,'إلغاء كل الجلسات')
    res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0')
   }else{
-   for(const key of sessions.keys())if(key!==sid)sessions.delete(key)
+   for(const key of sessions.keys())sessions.delete(key)
+  res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0')
    log(actor,'إغلاق الجلسات الأخرى')
   }
  }else if(path==='/api/recovery'){
@@ -1188,6 +1263,7 @@ async function handle(req,res){
   return send(200,report)
  }else if(path==='/api/refund'){
   transaction(()=>{
+   check(get('providerJob',body.id)?.state!=='running','التسليم الخارجي قيد المعالجة')
    const how=body.method===undefined?null:body.method
    if(how!==null)check(['transfer','wallet'].includes(how)&&typeof body.ref==='string'&&/^[\w-]{0,40}$/.test(body.ref)&&/^\d{1,6}(\.\d{1,2})?$/.test(String(body.amount??'')),'راجع طريقة الاسترداد والرقم المرجعي والمبلغ')
    check(db.prepare('UPDATE orders SET status=4 WHERE id=? AND status IN(0,1)').run(body.id).changes,'تحقق من حالة الطلب')
@@ -1199,6 +1275,7 @@ async function handle(req,res){
   await flush()
  }else if(path==='/api/status'){
   transaction(()=>{
+   check(get('providerJob',body.id)?.state!=='running','التسليم الخارجي قيد المعالجة')
    check([0,2].includes(body.status)&&db.prepare('UPDATE orders SET status=? WHERE id=? AND status=?').run(body.status===2?0:1,body.id,body.status).changes,'تم تعديل الطلب. حدّث الصفحة')
    db.prepare('DELETE FROM holds WHERE id=?').run(body.id)
    const items=JSON.parse(db.prepare('SELECT items FROM orders WHERE id=?').get(body.id).items)
@@ -1269,7 +1346,7 @@ async function handle(req,res){
   if(!entry.ok)return send(400,{message:'فشل الإرسال مرة أخرى: '+entry.status})
  }else if(path==='/api/purgetests'){
   transaction(()=>{
-   const ids=Object.keys(records('testOrder')).map(Number)
+   const ids=Object.keys(records('testOrder')).map(Number).filter(id=>get('providerJob',id)?.state!=='running')
    for(const id of ids){
     const order=db.prepare('SELECT status,items FROM orders WHERE id=?').get(id)
     if(order&&[0,1,2,4].includes(order.status))for(const x of JSON.parse(order.items)){
@@ -1292,7 +1369,7 @@ async function handle(req,res){
  }else return send(404,{})
  await flush()
  send(200,{})
- }catch(error){send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
+ }catch(error){if(error===cloud?.checkpointError)throw error;send(400,{message:error instanceof RangeError?error.message:'تعذّر حفظ البيانات'})}
 }
 return {handle,finish(){
  const value=JSON.stringify({users:[...sessions],attempts,limits})

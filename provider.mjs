@@ -11,7 +11,7 @@
 //   {"codes":[{"sku":"5-2","username":"...","password":"..."}]}   or   [{"sku":"5-2","code":"..."}]
 // Map these two shapes here if your supplier's API differs; nothing else needs to change.
 
-export const providerReady=()=>!!(process.env.PROVIDER_API_URL&&process.env.PROVIDER_API_KEY&&/^https:\/\//.test(process.env.PROVIDER_API_URL))
+export const providerReady=()=>!!(process.env.PROVIDER_IDEMPOTENCY_VERIFIED==='1'&&process.env.PROVIDER_API_URL&&process.env.PROVIDER_API_KEY&&/^https:\/\//.test(process.env.PROVIDER_API_URL))
 
 export async function fulfill(orderId,items,{timeout=8000}={}){
  if(!providerReady())throw Error('المزود غير مهيأ على الخادم')

@@ -46,6 +46,19 @@ async function run(path,req,body,raw,memo){
   if(original)writeFileSync(db,original)
   mkdirSync(folder)
   const cloud={uploadImage,vaultKey:createHmac('sha256',key).update('inventory').digest(),backups:[],memo}
+  let persisted=original
+  let revision=current?.blob.etag
+  async function persist(next){
+   if(next.equals(persisted||Buffer.alloc(0)))return
+   if(persisted&&!revision)throw Error('Missing storage revision')
+   const written=await put(file,pack(next),{...options,...(revision?{allowOverwrite:true,ifMatch:revision.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
+   persisted=next
+   revision=written.etag
+  }
+  cloud.checkpoint=async()=>{
+   try{await persist(readFileSync(db))}
+   catch(error){cloud.checkpointError=error;throw error}
+  }
   if(path==='/api/data'||path.startsWith('/backup/')){
    const {blobs}=await list({prefix:'fushar/backups/'})
    cloud.backups=blobs.map(b=>b.pathname.split('/').pop()).sort().reverse()
@@ -61,9 +74,8 @@ async function run(path,req,body,raw,memo){
   try{await app.handle(input,response)}finally{app.finish()}
   const next=readFileSync(db)
   // rate-limit counters must persist even when the request is refused
-  if((code<400||['/api/login','/api/quote','/api/order','/api/claim'].includes(path))&&!next.equals(original||Buffer.alloc(0))){
-   if(current&&!current.blob.etag)throw Error("Missing storage revision")
-   await put(file,pack(next),{...options,...(current?{allowOverwrite:true,ifMatch:current.blob.etag.replace(/^W\//,'').replaceAll('"','')}:{allowOverwrite:false})})
+  if(code<400||['/api/login','/api/quote','/api/order','/api/claim','/api/cart','/api/providerretry'].includes(path)){
+   await persist(next)
    await cloud.after?.()
   }
   if(code===200)for(const name of readdirSync(folder)){
@@ -80,7 +92,7 @@ export async function execute(route,headers,raw){
   try{return await run(route,{method:'POST',headers},{},raw,memo)}
   catch(e){
    if(e instanceof BlobPreconditionFailedError&&i<3){await new Promise(r=>setTimeout(r,60+Math.random()*200));continue}
-   console.error('Payment webhook failed',e.name,e.code,e.stack?.split('\n').slice(0,3).join(' | '))
+   console.error('Payment webhook failed')
    return [503,{'Content-Type':'application/json'},'{}']
   }
  }
@@ -97,7 +109,7 @@ export default async function handler(req,res){
  if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
  if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite|storefront\.zip|index-download\.html)?$/.test(route))return fail(404,'غير موجود')
  if(req.method!=='GET'&&req.method!=='POST')return fail(405,'طلب غير صالح')
- if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
+ if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(route!=='/api/verifyupload'&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
  if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
  let body=req.body||{}
  try{if(typeof body==='string'||Buffer.isBuffer(body))body=JSON.parse(String(body))}catch{return fail(400,'بيانات غير صالحة')}
@@ -120,14 +132,14 @@ export default async function handler(req,res){
     value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
     // The static checkout srcdoc inherits the parent page's script policy.
     if(route==='/')value=value.replace(/\\u003cscript(?=[ >])/g,tag=>tag+" nonce='"+nonce+"'")
-    headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"' https://www.googletagmanager.com https://analytics.tiktok.com https://sc-static.net https://connect.facebook.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://analytics.tiktok.com https://analytics-ipv6.tiktokw.us https://tr.snapchat.com https://tr-shadow.snapchat.com https://www.facebook.com https://connect.facebook.net; upgrade-insecure-requests"
+    headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; upgrade-insecure-requests"
    }
    res.statusCode=code
    for(const [k,v] of Object.entries(headers))res.setHeader(k,v)
    return res.end(value)
   }catch(e){
    if(e instanceof BlobPreconditionFailedError&&i<3){await new Promise(r=>setTimeout(r,60+Math.random()*200));continue}
-   console.error('Storage operation failed',e.name,e.code,e.constructor.name,e.stack?.split('\n')[1]?.slice(0,160),e.constructor.name.startsWith('Blob')?e.message.slice(0,130):'')
+   console.error('Storage operation failed')
    return fail(503,'تعذّر الاتصال بالتخزين، أعد المحاولة')
   }
  }
