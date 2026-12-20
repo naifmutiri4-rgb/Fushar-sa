@@ -1,0 +1,99 @@
+<!--V2:HEAD-->
+<meta name="robots" content="noindex">
+<style>
+/* ===== Fushar v2: Neural layer (MotionSites "Neural") over the live store ===== */
+:root{
+ --v2-ease:cubic-bezier(.16,1,.3,1);--v2-soft:cubic-bezier(.25,.8,.35,1);--v2-rise:9px;
+ --v2-hair:linear-gradient(90deg,rgba(218,255,85,.9) 0%,rgba(218,255,85,.22) 18%,rgba(248,247,255,.07) 45%,rgba(248,247,255,.07) 58%,rgba(171,148,255,.26) 82%,rgba(171,148,255,.9) 100%);
+ --v2-card:linear-gradient(180deg,#17142D,#100E1F);
+}
+/* hero: looping light-painting video, recoloured from gold/blue to lime/violet */
+.ohero{background:#07060F;isolation:isolate}
+.ohero .v2art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:0;pointer-events:none;background:#07060F}
+.ohero .v2veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+ radial-gradient(72% 46% at 50% 47%,rgba(12,10,24,.66) 0%,rgba(12,10,24,.34) 55%,rgba(12,10,24,0) 100%),
+ linear-gradient(180deg,rgba(12,10,24,.6) 0%,rgba(12,10,24,0) 20%,rgba(12,10,24,0) 68%,#0C0A18 100%)}
+.ohero .hc{transform:translate(-50%,-50%);width:min(880px,100% - 40px)}
+.ohero h1{font-size:clamp(40px,5.6vw,76px);line-height:1.1;letter-spacing:-.01em;margin-bottom:18px}
+.ohero h1 em{font-style:normal;color:#DAFF55}
+.ohero .sub{color:#CBC7E6;font-size:clamp(16px,1.45vw,20px);line-height:1.6;max-width:34ch}
+.ohero .hbtn{gap:14px 26px;align-items:center;margin-top:30px}
+/* the glass pill: warm lime edge on one side, violet on the other */
+.ohero .btn,.finale .btn.v2g{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 30px;border-radius:999px;color:#F8F7FF!important;font-weight:700;
+ border:1.5px solid transparent;
+ background:linear-gradient(90deg,rgba(218,255,85,.16),rgba(255,255,255,.06) 30%,rgba(255,255,255,.04) 65%,rgba(171,148,255,.14)) padding-box,
+  linear-gradient(rgba(16,13,32,.55),rgba(16,13,32,.55)) padding-box,var(--v2-hair) border-box;
+ -webkit-backdrop-filter:blur(22px) saturate(.6);backdrop-filter:blur(22px) saturate(.6);
+ box-shadow:0 -2px 22px rgba(218,255,85,.16),0 0 34px rgba(171,148,255,.16),inset 0 1px 0 rgba(255,255,255,.22);
+ transition:box-shadow .3s var(--v2-soft),translate .3s var(--v2-soft)}
+.ohero .btn:hover,.finale .btn.v2g:hover{translate:0 -2px;box-shadow:0 -2px 30px rgba(218,255,85,.26),0 0 44px rgba(171,148,255,.24),inset 0 1px 0 rgba(255,255,255,.3)}
+.v2arrow{width:18px;height:12px;flex:none;fill:none;stroke:#DAFF55;stroke-width:1.7;stroke-linecap:square;stroke-linejoin:miter}
+.ohero .hlink{color:#E6E2FB}
+/* feature row with chevrons + the thin rule */
+.v2feats{list-style:none;margin:38px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 34px}
+.v2feats li{display:inline-flex;align-items:center;gap:10px;font:600 15px/1.4 "THs",system-ui,sans-serif;color:#E4E0F8;white-space:nowrap}
+.v2chev{width:9px;height:16px;flex:none;fill:none;stroke:#DAFF55;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v2rule{display:block;width:1px;height:56px;margin:30px auto 0;background:linear-gradient(180deg,rgba(218,255,85,.75),rgba(248,247,255,.85) 52%,rgba(171,148,255,.7));transform-origin:top}
+.trust.v2moved{display:none}
+/* every section opens with the same hairline */
+.v2sec{position:relative}
+.v2sec>.v2rule{position:absolute;top:0;left:50%;margin:0;height:64px;translate:-50% 0;opacity:.8;z-index:2}
+/* cards: glass with the lime-to-violet hairline */
+.s-product-card-entry.ftv-card,.faq details,#how .scard,.dev .dv,.rv,#reviews article{
+ border:1px solid transparent!important;background:var(--v2-card) padding-box,var(--v2-hair) border-box!important;box-shadow:0 24px 60px -34px rgba(0,0,0,.8)!important}
+.faq details[open]{background:linear-gradient(180deg,#1B1735,#110E22) padding-box,linear-gradient(90deg,#DAFF55,rgba(248,247,255,.1) 40%,rgba(171,148,255,.4) 70%,#AB94FF) border-box!important}
+nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,.9),rgba(19,17,36,.9)) padding-box,var(--v2-hair) border-box;-webkit-backdrop-filter:blur(22px) saturate(.6);backdrop-filter:blur(22px) saturate(.6)}
+/* section headings open downward, like the hero lines */
+@media (prefers-reduced-motion:no-preference){
+ .v2wipe{clip-path:inset(-.4em -.2em calc(100% + .4em) -.2em);translate:0 var(--v2-rise);transition:clip-path .95s var(--v2-ease),translate .95s var(--v2-ease)}
+ .v2wipe.v2on{clip-path:inset(-.4em -.2em -.4em -.2em);translate:0 0}
+ .v2sec>.v2rule{scale:1 0;transition:scale .7s var(--v2-ease) .15s}
+ .v2sec.v2on>.v2rule{scale:1 1}
+ html:not(.v2done) .v2feats li{animation:v2lift .6s var(--v2-soft) backwards}
+ html:not(.v2done) .v2feats li:nth-child(1){animation-delay:1.05s}html:not(.v2done) .v2feats li:nth-child(2){animation-delay:1.12s}
+ html:not(.v2done) .v2feats li:nth-child(3){animation-delay:1.19s}html:not(.v2done) .v2feats li:nth-child(4){animation-delay:1.26s}
+ html:not(.v2done) .ohero .v2rule{animation:v2draw .55s var(--v2-ease) 1.34s backwards}
+}
+@keyframes v2lift{from{opacity:0;translate:0 var(--v2-rise)}}
+@keyframes v2draw{from{scale:1 0}}
+@media (max-width:700px){
+ :root{--v2-rise:6px}
+ .ohero .v2veil{background:radial-gradient(130% 40% at 50% 45%,rgba(12,10,24,.6) 0%,rgba(12,10,24,.24) 60%,rgba(12,10,24,0) 100%),linear-gradient(180deg,rgba(12,10,24,.5) 0%,rgba(12,10,24,0) 20%,rgba(12,10,24,0) 62%,#0C0A18 100%)}
+ .ohero h1{font-size:clamp(34px,9.4vw,44px)}
+ .v2feats{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 22px;margin-top:30px}
+ .v2feats li{font-size:14px}
+ .v2rule{height:40px;margin-top:24px}
+}
+@media (prefers-reduced-motion:reduce){.v2wipe,.v2sec>.v2rule{clip-path:none!important;translate:none!important;scale:none!important}}
+</style>
+<!--V2:HERO-->
+<video class="v2art" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="/assets/neural-poster.jpg" src="/assets/neural.mp4"></video><div class="v2veil" aria-hidden="true"></div>
+<!--V2:BODY-->
+<script>(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),hero=document.querySelector('.ohero'),video=hero&&hero.querySelector('.v2art')
+ const arrow='<svg class="v2arrow" viewBox="0 0 16 11" aria-hidden="true"><path d="M16 5.5H1.4M5.7 1.2 1.1 5.5l4.6 4.3"/></svg>'
+ const chev='<svg class="v2chev" viewBox="0 0 11 20" aria-hidden="true"><path d="M9.85 1.15 1.4 10l8.45 8.85"/></svg>'
+ // hero CTA: glass pill with an arrow; features row built from the store's own trust list
+ const cta=hero&&hero.querySelector('.btn');if(cta)cta.insertAdjacentHTML('beforeend',arrow)
+ const trust=document.querySelector('.trust')
+ if(hero&&trust){const items=[...trust.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean)
+  if(items.length){const ul=document.createElement('ul');ul.className='v2feats';ul.setAttribute('aria-label',trust.getAttribute('aria-label')||'')
+   ul.innerHTML=items.map(t=>'<li>'+chev+'<span></span></li>').join('');ul.querySelectorAll('span').forEach((s,i)=>s.textContent=items[i])
+   hero.querySelector('.hc').append(ul);ul.insertAdjacentHTML('afterend','<span class="v2rule" aria-hidden="true"></span>');trust.classList.add('v2moved')}}
+ const fin=document.querySelector('.finale .btn');if(fin){fin.classList.add('v2g');fin.insertAdjacentHTML('beforeend',arrow)}
+ // sections: a hairline at the top and a downward reveal for the heading
+ const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v2on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'}):null
+ document.querySelectorAll('main>section:not(.trust):not(.poem)').forEach(sec=>{
+  sec.classList.add('v2sec');sec.insertAdjacentHTML('afterbegin','<span class="v2rule" aria-hidden="true"></span>')
+  const h=sec.querySelector('h2');if(h&&!h.closest('dialog,.auw')){h.classList.add('v2wipe');io?io.observe(h):h.classList.add('v2on')}
+  io?io.observe(sec):sec.classList.add('v2on')})
+ // video: honour reduced motion, pause off-screen, and let the intro splash go once it plays
+ if(video){
+  const sync=()=>{if(reduce.matches||document.hidden)video.pause();else{const p=video.play();if(p)p.catch(()=>{})}}
+  sync();reduce.addEventListener?reduce.addEventListener('change',sync):reduce.addListener(sync);document.addEventListener('visibilitychange',sync)
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(e.isIntersecting)sync();else video.pause()}).observe(hero)
+  const spl=document.getElementById('spl'),go=()=>setTimeout(()=>spl&&spl.isConnected&&spl.click(),Math.max(0,2600-performance.now()))
+  video.addEventListener('playing',go,{once:true});video.addEventListener('error',go,{once:true});if(reduce.matches)go()
+ }
+ setTimeout(()=>document.documentElement.classList.add('v2done'),2600)
+})()</script>

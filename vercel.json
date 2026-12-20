@@ -32,6 +32,10 @@
       "destination": "/assets/:asset"
     },
     {
+      "source": "/v2",
+      "destination": "/api/panel?route=/v2"
+    },
+    {
       "source": "/admin",
       "destination": "/api/panel?route=/admin"
     },
