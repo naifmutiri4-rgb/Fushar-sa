@@ -1331,6 +1331,7 @@ body:has(#co.co) .fly2{display:none}
 .fpad-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s cubic-bezier(.25,.8,.35,1)}
 .fpad-s img.on{opacity:1}
 .fpad-s::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%)}
+.fpad-s{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}.fpad-s.drag{cursor:grabbing}.fpad-s img{pointer-events:none;-webkit-user-drag:none}
 .fpad-d{display:flex;justify-content:center;gap:2px;margin-top:14px}
 .fpad-d button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
 .fpad-d i{display:block;width:8px;height:8px;border-radius:9px;background:rgba(248,247,255,.25);transition:width .4s cubic-bezier(.16,1,.3,1),background .3s}
@@ -1364,6 +1365,19 @@ const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((m,j)=>m.classList.t
 const run=()=>{clearInterval(t);if(seen&&!hold&&!rm.matches)t=setInterval(()=>show(cur+1),4200)};
 dots.forEach((d,j)=>d.addEventListener('click',()=>{show(j);run()}));
 pad.addEventListener('pointerenter',()=>{hold=true;run()});pad.addEventListener('pointerleave',()=>{hold=false;run()});
+{const s=pad.querySelector('.fpad-s');let x0=0,y0=0,dx=0,on=false,lock=0,w=1,pt='';
+const nI=d=>(cur+(d>0?1:-1)+imgs.length)%imgs.length,T=(e,v)=>e.style.transform=v?'translate3d('+v+'px,0,0)':'';
+s.addEventListener('pointerdown',e=>{if(e.button>0)return;on=true;lock=0;dx=0;x0=e.clientX;y0=e.clientY;w=s.clientWidth;pt=e.pointerType});
+s.addEventListener('pointermove',e=>{if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;
+ if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)?1:-1;if(lock<0){on=false;return}
+  try{s.setPointerCapture(e.pointerId)}catch(_){}hold=true;run();imgs.forEach(m=>m.style.transition='none');s.classList.add('drag')}
+ dx=mx;const n=imgs[nI(dx)];imgs.forEach((m,j)=>{if(j!==cur&&m!==n){m.style.opacity='';T(m,0)}});T(imgs[cur],dx);n.style.opacity=1;T(n,dx>0?dx-w:dx+w)});
+const end=()=>{if(!on)return;on=false;if(lock<1)return;s.classList.remove('drag');
+ const go=Math.abs(dx)>w*.18,ni=nI(dx),n=imgs[ni],c=imgs[cur];c.style.transition=n.style.transition='transform .38s cubic-bezier(.16,1,.3,1)';
+ if(go){T(c,dx>0?w:-w);T(n,0)}else{T(c,0);T(n,dx>0?-w:w)}
+ setTimeout(()=>{imgs.forEach(m=>{m.style.transition='none';T(m,0);m.style.opacity=''});if(go)show(ni);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>imgs.forEach(m=>m.style.transition='')));hold=pt==='mouse'&&pad.matches(':hover');run()},400)};
+s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)sec.classList.add('in');run()},{threshold:.3}).observe(pad);else{sec.classList.add('in');seen=true;run()}})()</script>
 <div class="hf">
  <section class="how" id="how">
