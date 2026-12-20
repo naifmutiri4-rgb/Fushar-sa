@@ -1580,7 +1580,7 @@ function workbar(){
  info=meters([['مصروفات الشهر بالريال',a.filter(([,x])=>x.date.startsWith(m)).reduce((s,[,x])=>s+Number(x.amount),0)],['جميع الفترات بالريال',v]],v)
  }
  desk.insertAdjacentHTML('beforeend',info)
- if(page===2)desk.insertAdjacentHTML('beforeend','<div class="tools"><button id="mode" onclick="tiles=!tiles;setMode()"></button><select aria-label="ترتيب المنتجات" onchange="sortProducts(this.value)"><option value="rank">ترتيب المتجر</option><option value="name">حسب الاسم</option><option value="price">الأقل سعرًا شهريًا</option></select></div>')
+ if(page===2)desk.insertAdjacentHTML('beforeend','<div class="tools"><select aria-label="ترتيب المنتجات" onchange="sortProducts(this.value)"><option value="rank">ترتيب المتجر</option><option value="name">حسب الاسم</option><option value="price">الأقل سعرًا شهريًا</option></select></div>')
  if(page>2){
  const rows=Array.from(list.querySelectorAll(':scope > .task,.shelf > .flip'))
  if(!rows.length){
@@ -1612,7 +1612,7 @@ function productStatus(i){
  return data.records.product[i]?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':dur(i).every((_,j)=>Number(data.records.stock[i+'-'+j]?.qty)===0)?'نفد':'متاح'
 }
 function pickStatus(i){const f=document.getElementById('catalogFilter');f.selectedIndex=f.selectedIndex===i+1?0:i+1;f.onchange()}
-function setMode(){document.getElementById('catalogRows').classList.toggle('tiles',tiles);document.getElementById('mode').textContent=tiles?'عرض كقائمة':'عرض كبطاقات'}
+function setMode(){if(window.drawProductsNow&&document.getElementById('catalogRows'))drawProductsNow()}
 let sortBy='rank'
 function sortProducts(v){sortBy=v;document.getElementById('catalogQuery').oninput()}
 function render(){renderBody();
@@ -1697,30 +1697,71 @@ function showInventory(i){
  flipStock(i,true)
  document.getElementById('flip'+i).scrollIntoView({block:'center'})
 }
+/* Products page laid out like Salla's merchant dashboard (page-header, resource table, side sheet); the look is Fushar's own CSS */
+const hgi=(n,d)=>'<svg class="hgi hgi-'+n+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+const HG={add:hgi('add-01','M12 5v14M5 12h14'),search:hgi('search-01','M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4'),filter:hgi('filter','M4 5h16l-6 7v6l-4 2v-8z'),list:hgi('list-view','M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'),grid:hgi('layout-grid','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),edit:hgi('edit-01','M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}
+const picked=new Set()
 function productsView(){
- titleText.textContent='كتالوج الاشتراكات'
- list.innerHTML=`<div class="catalogTools">
- <input id="catalogQuery" type="search" placeholder="ابحث باسم المنتج" aria-label="البحث في المنتجات">
- <select id="catalogFilter" aria-label="حالة المنتج"><option value="">كل الحالات</option><option>متاح</option><option>مخفي</option><option>قريبًا</option><option>نفد</option></select>
- </div><div id="catalogRows"></div>`
- const field=document.getElementById('catalogQuery')
- const status=document.getElementById('catalogFilter')
+ titleText.textContent='المنتجات';titleText.classList.add('page-header__title')
+ const can=['owner','catalog'].includes(data.role)
+ list.innerHTML=`<div class="page-header"><div class="page-header__inner"><div><p class="page-header__sub">أي تعديل تحفظه يظهر في المتجر على طول.</p></div>
+ <div class="page-header__actions">${can?`<button type="button" class="s-btn s-btn--default" onclick="edit()">${HG.add}<span>منتج جديد</span></button>`:''}</div></div></div>
+ <div class="resource resource--advanced-table">
+ <div class="tv2-toolbar">
+  <label class="resource__search">${HG.search}<input id="catalogQuery" type="search" placeholder="ابحث باسم المنتج أو القسم" aria-label="البحث في المنتجات"></label>
+  <div class="resource__advanced-filters">${HG.filter}<select id="catalogFilter" aria-label="حالة المنتج"><option value="">كل الحالات</option><option>متاح</option><option>مخفي</option><option>قريبًا</option><option>نفد</option></select>
+  <select id="catalogCat" aria-label="القسم"><option value="">كل الأقسام</option></select></div>
+  <div class="s-btn-group tv2-view-tabs" role="group" aria-label="طريقة العرض"><button type="button" class="s-btn s-btn--transparent s-btn-group-item--start s-tooltip" data-view="list" title="قائمة" aria-label="عرض كقائمة">${HG.list}</button><button type="button" class="s-btn s-btn--transparent s-btn-group-item--end s-tooltip" data-view="grid" title="بطاقات" aria-label="عرض كبطاقات">${HG.grid}</button></div>
+ </div>
+ <div class="bulkBar" id="bulkBar" hidden><b id="bulkN"></b><button type="button" class="s-btn s-btn--secondary" onclick="bulkState('visible')">إظهار في المتجر</button><button type="button" class="s-btn s-btn--secondary" onclick="bulkState('hidden')">إخفاء من المتجر</button><button type="button" class="s-btn s-btn--transparent" onclick="picked.clear();drawProductsNow()">إلغاء التحديد</button></div>
+ <div id="catalogRows" class="s-skeleton" aria-busy="true"></div></div>`
+ const field=document.getElementById('catalogQuery'),status=document.getElementById('catalogFilter'),cat=document.getElementById('catalogCat')
+ const cats=[...new Set(names.map((_,i)=>live(i)?(data.records.product[i]?.category||'').trim():'').filter(Boolean))]
+ cat.insertAdjacentHTML('beforeend',cats.map(c=>`<option>${escapeText(c)}</option>`).join(''));cat.hidden=!cats.length
+ list.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{tiles=b.dataset.view==='grid';drawProducts()})
  function drawProducts(){
+  list.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='grid')===tiles)))
   const rows=names.map((name,i)=>{
    if(!live(i))return null
    const product=data.records.product[i]
    const balance=dur(i).map((_,j)=>data.records.stock[i+'-'+j]?.qty)
    const state=product?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':balance.every(x=>Number(x)===0)?'نفد':'متاح'
+   const section=(product?.category||'').trim()
    const values=dur(i).map((d,j)=>`<span><small>${d}</small><b>${data.prices[i][j]?num(data.prices[i][j])+' ريال':'—'}</b></span>`).join('')
-   const actions=data.role==='catalog'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="dupProduct(${i})">نسخ</button></div>`:data.role==='owner'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="showInventory(${i})">المخزون</button><button onclick="dupProduct(${i})">نسخ</button><button onclick="schedPrice(${i})">جدولة سعر</button></div>`:''
-   return {amount:data.prices[i][0]??Infinity,rank:Number(product?.rank??i),state,name,html:`<article class="catalogItem" data-i="${i}">
-    <div class="identity"><img alt="" src="${escapeText(coverFor(i))}" onerror="this.hidden=true"><div><h3>${name}</h3><small class="${state==='متاح'?'ok':'tag'}">${state}</small></div></div>
-    <div class="priceGroup">${values}</div>${actions}</article>`}
-  }).filter(row=>row&&(!status.value||row.state===status.value)&&row.name.toLowerCase().includes(field.value.trim().toLowerCase())).sort((a,b)=>sortBy==="price"?a.amount-b.amount:sortBy==="name"?a.name.localeCompare(b.name,"ar"):a.rank-b.rank)
-  document.getElementById('catalogRows').innerHTML=rows.map(row=>row.html).join('')||'<p>لا توجد منتجات مطابقة.</p>';afterProducts()
+   const actions=can?`<div class="itemActions"><button class="s-btn s-btn--secondary" onclick="edit(${i})">${HG.edit}<span>تعديل</span></button>${data.role==='owner'?`<button class="s-btn s-btn--transparent" onclick="showInventory(${i})">المخزون</button>`:''}<button class="s-btn s-btn--transparent" onclick="dupProduct(${i})">نسخ</button></div>`:''
+   const tag=`<span class="s-tag ${state==='متاح'?'ok':'tag'}">${state}</span>`
+   const check=can?`<input type="checkbox" class="s-checkbox" aria-label="تحديد ${escapeText(name)}" data-pick="${i}" ${picked.has(i)?'checked':''}>`:''
+   const img=`<img alt="" src="${escapeText(coverFor(i))}" onerror="this.hidden=true">`
+   const html=tiles?`<article class="catalogItem st-card" data-i="${i}"><div class="st-card-check">${check}</div><div class="identity">${img}<div><h3>${name}</h3>${tag}${section?`<small class="secName">${escapeText(section)}</small>`:''}</div></div><div class="priceGroup">${values}</div>${actions}</article>`
+    :`<tr class="catalogItem st-row st-row--clickable st-card" data-i="${i}"><td class="st-td st-th--selection st-card-check">${check}</td><td class="st-td st-td--pinned st-card-body"><div class="identity">${img}<div><h3>${name}</h3><small class="secName">${section?escapeText(section):'القسم العام'}</small></div></div></td><td class="st-td">${tag}</td><td class="st-td"><div class="priceGroup">${values}</div></td><td class="st-td st-td--actions">${actions}</td></tr>`
+   return {amount:data.prices[i][0]??Infinity,rank:Number(product?.rank??i),state,name,section,html}
+  }).filter(row=>row&&(!status.value||row.state===status.value)&&(!cat.value||row.section===cat.value)&&(row.name+' '+row.section).toLowerCase().includes(field.value.trim().toLowerCase())).sort((a,b)=>sortBy==="price"?a.amount-b.amount:sortBy==="name"?a.name.localeCompare(b.name,"ar"):a.rank-b.rank)
+  const box=document.getElementById('catalogRows');box.classList.remove('s-skeleton');box.removeAttribute('aria-busy');box.classList.toggle('tiles',tiles)
+  box.innerHTML=!rows.length?'<p class="s-placeholder">لا توجد منتجات مطابقة.</p>':tiles?`<div class="st-root st-root--cards st-mobile-list">${rows.map(r=>r.html).join('')}</div>`
+   :`<table class="st-root"><thead class="st-head"><tr><th class="st-th--selection">${can?'<input type="checkbox" class="s-checkbox" aria-label="تحديد الكل" data-pick="all">':''}</th><th>المنتج</th><th>الحالة</th><th>الأسعار</th><th><span class="sr">إجراءات</span></th></tr></thead><tbody class="st-mobile-list">${rows.map(r=>r.html).join('')}</tbody></table>`
+  afterProducts();syncPick()
  }
- field.oninput=status.onchange=drawProducts
+ window.drawProductsNow=drawProducts
+ field.oninput=status.onchange=cat.onchange=drawProducts
+ list.querySelector('#catalogRows').addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]')
+  if(pk){if(pk.dataset.pick==='all'){const ids=[...list.querySelectorAll('#catalogRows [data-pick]:not([data-pick=all])')].map(x=>+x.dataset.pick);pk.checked?ids.forEach(i=>picked.add(i)):ids.forEach(i=>picked.delete(i));list.querySelectorAll('#catalogRows [data-pick]:not([data-pick=all])').forEach(x=>x.checked=pk.checked)}else pk.checked?picked.add(+pk.dataset.pick):picked.delete(+pk.dataset.pick);syncPick();return}
+  /* a click anywhere else on the row opens the side sheet, like Salla */
+  const row=e.target.closest('.st-row--clickable,.st-card');if(!row||e.target.closest('button,a,input,select,label,.reorder')||!can)return
+  edit(+row.dataset.i)
+ })
  drawProducts()
+}
+function syncPick(){const bar=document.getElementById('bulkBar');if(!bar)return;bar.hidden=!picked.size;document.getElementById('bulkN').textContent=num(picked.size)+' محدد'}
+async function bulkState(state){
+ const ids=[...picked];if(!ids.length)return
+ for(const i of ids){
+  const old=data.records.product[i];if(!old)continue
+  const values={...old,state};delete values.rank;values.rank=old.rank??String(i)
+  const r=await fetch('/api/product',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({i,values,prices:data.prices[i]||[],original:old,previous:data.prices[i]||[],isNew:false})})
+  if(!r.ok){const j=await r.json().catch(()=>({}));alert((old.name||names[i])+': '+(j.message||'تعذّر الحفظ'));break}
+ }
+ picked.clear();await load();notice(state==='hidden'?'تم إخفاء المحدد من المتجر':'تم إظهار المحدد في المتجر')
 }
 function edit(i=names.length){
  if(!['owner','catalog'].includes(data.role))return
@@ -1729,8 +1770,8 @@ function edit(i=names.length){
  const prices=data.prices[i]||[]
  const nextRank=Math.max(-1,...names.map((_,k)=>live(k)?Number(data.records.product[k]?.rank??k):-1).filter(Number.isFinite))+1
  const model={name:names[i]||'',color:colors[i]||'#9270FF',description:'',rank:isNew?nextRank:i,state:isNew?'hidden':'visible',image:'',...old}
- modal.classList.add('productEditor')
- modal.addEventListener('close',()=>{modal.classList.remove('productEditor');editor.oninput=null},{once:true})
+ modal.classList.add('productEditor','resource-page-sheet','s-modal')
+ modal.addEventListener('close',()=>{modal.classList.remove('productEditor','resource-page-sheet','s-modal');editor.oninput=null},{once:true})
  editor.innerHTML=`<h2>${isNew?'إضافة منتج':'تعديل المنتج'}</h2>
  <div class="editLayout"><div>
  <label>اسم المنتج<input name="name" value="${escapeText(model.name)}" required maxlength="60"></label>
@@ -2574,3 +2615,59 @@ function showChangelog(){
 
 load()
 </script></html>
+<style>/* Salla dashboard structure (page-header, resource table, side sheet), Fushar look */
+.page-header{margin:0 0 16px}.page-header__inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.page-header__title{margin:0;font-size:clamp(22px,2.4vw,28px)}.page-header__sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.page-header__actions{display:flex;gap:8px}
+.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid transparent;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;margin:0}
+.s-btn--default{background:#DAFF55;color:#131124}.s-btn--secondary{background:#F8F7FF12;color:#F8F7FF;border-color:#F8F7FF24}.s-btn--transparent{background:transparent;color:#F8F7FF}
+.s-btn:hover{filter:brightness(1.08)}.s-btn:focus-visible{outline:2px solid #DAFF55;outline-offset:2px}
+.hgi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.resource{display:grid;gap:12px}
+.tv2-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.resource__search{flex:1 1 240px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;background:#100E1E;border:1px solid #F8F7FF24;margin:0}
+.resource__search input{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;min-height:42px;outline:0;padding:0}
+.resource__search .hgi,.resource__advanced-filters .hgi{color:var(--muted)}
+.resource__advanced-filters{display:flex;align-items:center;gap:8px}.resource__advanced-filters select{min-height:44px;margin:0}
+.s-btn-group{display:inline-flex;border:1px solid #F8F7FF24;border-radius:12px;overflow:hidden}
+.s-btn-group .s-btn{border-radius:0;min-width:44px;padding:0 12px}.s-btn-group [aria-pressed=true]{background:#AB94FF;color:#131124}
+.bulkBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#AB94FF1f;border:1px solid #AB94FF55}
+.bulkBar[hidden]{display:none}.bulkBar b{margin-inline-end:auto}
+.s-checkbox{width:20px;height:20px;accent-color:#DAFF55;cursor:pointer;margin:0}
+.st-root{width:100%;border-collapse:separate;border-spacing:0}
+table.st-root tr.catalogItem{display:table-row;padding:0;border:0}
+#catalogRows:not(.tiles){overflow-x:auto}
+.st-td--pinned{min-width:230px}.st-td--pinned .identity>div{min-width:0}.st-root h3{overflow-wrap:anywhere}
+.st-root .priceGroup span{min-width:58px}.st-root .priceGroup small{white-space:nowrap}
+.st-td--actions{width:1%;white-space:nowrap}.st-td--actions .itemActions{flex-wrap:nowrap;flex-direction:row;align-items:center}.st-td--actions .reorder{display:inline-flex;gap:4px}
+table.st-root .identity{width:100%;min-width:0}table.st-root .identity img{width:48px;height:48px}table.st-root .identity h3{font-size:15px;margin:0}table.st-root .catalogItem:hover{background:none}
+.st-root .identity{display:flex;gap:12px;align-items:center;min-width:0}.st-root .priceGroup{display:flex}
+.st-head th{background:#18152E;text-align:start;font-size:13px;font-weight:500;color:var(--muted);padding:10px 12px;border-bottom:1px solid #F8F7FF1f}
+.st-th--selection{width:44px}
+.st-td{padding:12px;border-bottom:1px solid #F8F7FF14;vertical-align:middle}
+.st-row--clickable{cursor:pointer}.st-row--clickable:hover .st-td{background:#F8F7FF06}
+.st-td--actions .itemActions{justify-content:flex-end;flex-wrap:nowrap}
+.st-root .identity img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.st-root h3{margin:0;font-size:15px}.secName{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.s-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:#F8F7FF14;color:#F8F7FF}
+.s-tag.ok{background:#DAFF5524;color:#DAFF55}
+.st-root .priceGroup{flex-wrap:wrap;gap:8px 14px}.st-root .priceGroup span{display:grid;font-variant-numeric:tabular-nums}
+.s-skeleton{min-height:180px;border-radius:14px;background:linear-gradient(90deg,#F8F7FF08,#F8F7FF14,#F8F7FF08);background-size:200% 100%;animation:skel 1.2s linear infinite}
+@keyframes skel{to{background-position:-200% 0}}
+.s-placeholder{padding:28px;text-align:center;color:var(--muted)}
+.st-root--cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(269px,100%),1fr));grid-auto-rows:1fr;gap:16px}
+.st-root--cards .st-card{position:relative;cursor:pointer}.st-root--cards .st-card-check{position:absolute;top:10px;inset-inline-end:10px;z-index:2}
+#modal.productEditor.resource-page-sheet{max-width:100vw;margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(760px,100vw);border-radius:0 22px 22px 0;animation:sheetIn .22s ease-out}
+@keyframes sheetIn{from{transform:translateX(-28px);opacity:.6}}
+@media (max-width:700px){
+ .st-root thead{display:none}.st-root,.st-root tbody{display:block}
+ table.st-root tr.st-card.catalogItem{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:14px;margin:0 0 12px;border:1px solid #F8F7FF1f;border-radius:16px;background:#110F1F}
+ table.st-root tr.st-card .st-td{display:block;padding:0;border:0;background:none;min-width:0;width:auto;white-space:normal}
+ table.st-root tr.st-card .st-td--actions .itemActions{flex-wrap:wrap}
+ .st-root tr.st-card .st-td:nth-child(n+3){grid-column:2}
+ .st-td--actions .itemActions{justify-content:flex-start}
+ #modal.productEditor.resource-page-sheet{width:100vw;max-width:100vw;border-radius:0;margin:0}
+ .resource__search,.resource__advanced-filters{flex:1 1 100%}.resource__advanced-filters select{flex:1}
+}
+@media (prefers-reduced-motion:reduce){.s-skeleton,#modal.productEditor.resource-page-sheet{animation:none}}
+</style>
