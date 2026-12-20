@@ -7,12 +7,17 @@
  --v2-hair:linear-gradient(90deg,rgba(218,255,85,.9) 0%,rgba(218,255,85,.22) 18%,rgba(248,247,255,.07) 45%,rgba(248,247,255,.07) 58%,rgba(171,148,255,.26) 82%,rgba(171,148,255,.9) 100%);
  --v2-card:linear-gradient(180deg,#17142D,#100E1F);
 }
-/* hero: looping light-painting video, recoloured from gold/blue to lime/violet */
-.ohero{background:#07060F;isolation:isolate}
-.ohero .v2art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:0;pointer-events:none;background:#07060F}
-.ohero .v2veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+/* hero, poem and strip are one scene: the looping video is a fixed backdrop behind all three,
+   it slowly pushes in and dims as you read down, then fades away after the strip */
+html.v2stage body{background:transparent}
+.ohero{background:transparent;isolation:isolate}
+.v2bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#07060F;opacity:var(--v2out,1);visibility:var(--v2vis,visible)}
+.v2bg .v2art{transform:scale(var(--v2zoom,1));transform-origin:50% 42%}
+.v2bg .v2dim{position:absolute;inset:0;z-index:2;background:#0C0A18;opacity:var(--v2dim,0)}
+.v2bg .v2art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:0;pointer-events:none;background:#07060F}
+.v2bg .v2veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:
  radial-gradient(72% 46% at 50% 47%,rgba(12,10,24,.66) 0%,rgba(12,10,24,.34) 55%,rgba(12,10,24,0) 100%),
- linear-gradient(180deg,rgba(12,10,24,.6) 0%,rgba(12,10,24,0) 20%,rgba(12,10,24,0) 68%,#0C0A18 100%)}
+ linear-gradient(180deg,rgba(12,10,24,.6) 0%,rgba(12,10,24,0) 22%)}
 .ohero .hc{transform:translate(-50%,-50%);width:min(880px,100% - 40px)}
 .ohero h1{font-size:clamp(40px,5.6vw,76px);line-height:1.1;letter-spacing:-.01em;margin-bottom:18px}
 .ohero h1 em{font-style:normal;color:#DAFF55}
@@ -58,14 +63,27 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
 @keyframes v2draw{from{scale:1 0}}
 @media (max-width:700px){
  :root{--v2-rise:6px}
- .ohero .v2veil{background:radial-gradient(130% 40% at 50% 45%,rgba(12,10,24,.6) 0%,rgba(12,10,24,.24) 60%,rgba(12,10,24,0) 100%),linear-gradient(180deg,rgba(12,10,24,.5) 0%,rgba(12,10,24,0) 20%,rgba(12,10,24,0) 62%,#0C0A18 100%)}
+ .v2bg .v2veil{background:radial-gradient(130% 40% at 50% 45%,rgba(12,10,24,.6) 0%,rgba(12,10,24,.24) 60%,rgba(12,10,24,0) 100%),linear-gradient(180deg,rgba(12,10,24,.5) 0%,rgba(12,10,24,0) 22%)}
  .ohero h1{font-size:clamp(34px,9.4vw,44px)}
  .v2feats{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 22px;margin-top:30px}
  .v2feats li{font-size:14px}
  .v2rule{height:40px;margin-top:24px}
 }
+/* ===== Poem: no box, the verse sits straight on the video; each word lights as you scroll to it ===== */
+#poem{background:transparent;padding:clamp(72px,12vh,140px) 0 clamp(64px,10vh,120px)!important}
+#poem blockquote{background:none!important;box-shadow:none!important;overflow:visible!important;width:min(1100px,100% - 32px)!important;padding:0!important}
+#poem blockquote::before{display:none!important}
+#poem .ln{font-size:clamp(34px,5.2vw,68px)!important;line-height:1.3!important;text-shadow:0 2px 30px rgba(7,6,15,.7)}
+#poem cite{color:#CFCAFC!important;font-size:15px!important;margin-top:clamp(22px,3vw,36px)!important}
+html.pm #poem .ln,html.pm #poem.on .ln{transform:none!important}
+html.pm #poem .w,html.pm #poem.on .w{opacity:.16;filter:none;transform:none;transition:opacity .45s var(--v2-soft),text-shadow .45s;transition-delay:0s}
+html.pm #poem .w.v2lit{opacity:1}
+html.pm #poem .hl.v2lit{text-shadow:0 0 .55em rgba(218,255,85,.45)}
+html.pm #poem cite,html.pm #poem.on cite{opacity:0;transform:translateY(10px);transition:opacity .6s var(--v2-soft),transform .6s var(--v2-ease);transition-delay:0s}
+html.pm #poem cite.v2lit{opacity:1;transform:none}
+@media (max-width:700px){#poem .ln{font-size:min(44px,calc((100vw - 40px)/7.2))!important}}
 /* ===== Features ticker: the why and "everything you need" sections are gone, their points run as one moving strip ===== */
-.v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;border-block:1px solid rgba(248,247,255,.1)}
+.v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;border-block:1px solid rgba(248,247,255,.14);background:rgba(12,10,24,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 .v2tk-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .v2tk-r{display:flex;width:max-content}
 .v2tk ul{display:flex;align-items:center;list-style:none;margin:0;padding:0;flex:none}
@@ -113,6 +131,8 @@ html.v2tab .cbar{display:none!important}
 <!--V2:BODY-->
 <script>(()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),hero=document.querySelector('.ohero'),video=hero&&hero.querySelector('.v2art')
+ const bg=document.createElement('div');bg.className='v2bg';bg.setAttribute('aria-hidden','true')
+ if(video){bg.append(video,hero.querySelector('.v2veil'));bg.insertAdjacentHTML('beforeend','<div class="v2dim"></div>');document.body.prepend(bg);document.documentElement.classList.add('v2stage')}
  const arrow='<svg class="v2arrow" viewBox="0 0 16 11" aria-hidden="true"><path d="M16 5.5H1.4M5.7 1.2 1.1 5.5l4.6 4.3"/></svg>'
  const chev='<svg class="v2chev" viewBox="0 0 11 20" aria-hidden="true"><path d="M9.85 1.15 1.4 10l8.45 8.85"/></svg>'
  // hero CTA: glass pill with an arrow; features row built from the store's own trust list
@@ -157,13 +177,31 @@ html.v2tab .cbar{display:none!important}
   io?io.observe(sec):sec.classList.add('v2on')})
  // video: honour reduced motion, pause off-screen, and let the intro splash go once it plays
  if(video){
-  const sync=()=>{if(reduce.matches||document.hidden)video.pause();else{const p=video.play();if(p)p.catch(()=>{})}}
+  const sync=()=>{if(reduce.matches||document.hidden||getComputedStyle(document.documentElement).getPropertyValue('--v2vis').trim()==='hidden')video.pause();else{const p=video.play();if(p)p.catch(()=>{})}}
   sync();reduce.addEventListener?reduce.addEventListener('change',sync):reduce.addListener(sync);document.addEventListener('visibilitychange',sync)
-  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(e.isIntersecting)sync();else video.pause()}).observe(hero)
   const spl=document.getElementById('spl'),go=()=>setTimeout(()=>spl&&spl.isConnected&&spl.click(),Math.max(0,2600-performance.now()))
   video.addEventListener('playing',go,{once:true});video.addEventListener('error',go,{once:true});if(reduce.matches)go()
  }
 
+ // the scene: as you scroll from the hero through the poem to the strip, the video pushes in and dims,
+ // the verse lights word by word, and once the strip has gone by the backdrop fades out and the video stops
+ if(video){
+  const poem=document.getElementById('poem'),strip=document.getElementById('show'),root=document.documentElement.style
+  const words=poem?[...poem.querySelectorAll('.w')]:[],cite=poem&&poem.querySelector('cite')
+  const clamp=v=>v<0?0:v>1?1:v
+  let raf=0,on=true
+  const frame=()=>{raf=0;const H=innerHeight,y=scrollY
+   const end=strip?strip.getBoundingClientRect().bottom+y:H
+   const out=clamp((y+H*.35-end)/(H*.45))
+   root.setProperty('--v2zoom',reduce.matches?1:(1+.1*clamp(y/(end||1))).toFixed(4))
+   root.setProperty('--v2dim',(.62*clamp((y-H*.25)/(H*.75))).toFixed(3))
+   root.setProperty('--v2out',(1-out).toFixed(3));root.setProperty('--v2vis',out>=1?'hidden':'visible')
+   const live=out<1;if(live!==on){on=live;if(live&&!reduce.matches&&!document.hidden){const pl=video.play();if(pl)pl.catch(()=>{})}else if(!live)video.pause()}
+   if(poem&&words.length){const r=poem.getBoundingClientRect(),q=clamp((H*.9-r.top)/(H*.6))
+    const n=Math.round(q*(words.length+1));words.forEach((w,i)=>w.classList.toggle('v2lit',i<n));cite&&cite.classList.toggle('v2lit',n>words.length)}}
+  const tick=()=>{if(!raf)raf=requestAnimationFrame(frame)}
+  addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);frame()
+ }
  // phones show the cart in the bottom tab bar, so the floating cart bubble would be a second copy
  const tab=document.getElementById('tab2'),tabSync=()=>document.documentElement.classList.toggle('v2tab',!!tab&&getComputedStyle(tab).display!=='none')
  tabSync();addEventListener('resize',tabSync)
