@@ -112,6 +112,36 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .cpTable th{font-size:13px;color:#AEABC4;font-weight:500}
 .cpAct{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .tableWrap{overflow-x:auto}
+#ovBox{margin:0 0 18px}
+.ovBox,.hcBox{grid-column:1/-1;width:100%;box-sizing:border-box;align-self:stretch;padding:20px;border-radius:20px;background:#ffffff08;border:1px solid #ffffff1a;margin-bottom:18px}
+.ovHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ovHead h3{margin:0;font-size:20px}
+.ovTools{display:flex;flex-wrap:wrap;gap:8px}
+.ovTools select,.ovTools button{min-height:44px}
+.ovGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.ovc{display:grid;gap:4px;padding:14px 16px;border-radius:14px;background:#131124;border:1px solid #ffffff14}
+.ovc>small{color:#AEABC4;font-size:13px}
+.ovc>b{font-size:24px;line-height:1.2}
+.ovc .was{font-size:12px}
+.dl{font-size:13px;font-weight:700;width:auto;height:auto;margin:0}
+.dl.good{color:#6ad6b6}.dl.bad{color:#FF8FA3}.dl.flat{color:#AEABC4;font-weight:500}
+.ovEdit{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin:0 0 14px;padding:12px;border-radius:12px;background:#131124}
+.ovRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ovRow label{display:flex;align-items:center;gap:8px;min-height:44px}
+.testTgl{display:flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;color:#AEABC4}
+.testTgl input,.nt input,.ovRow input{width:18px;height:18px;accent-color:#DAFF55}
+.hcList{display:grid;gap:6px}
+.hcRow{display:grid;grid-template-columns:130px 110px 1fr;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff12}
+.hcRow small{color:#AEABC4}
+.state.idle{color:#AEABC4}
+.ntGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;align-items:center}
+.nt{display:flex;align-items:center;gap:8px;min-height:44px}
+.ntMin{grid-column:1/-1;display:grid;gap:6px;max-width:360px}
+.ntMin input{min-height:44px}
+.ntGrid>button{grid-column:1/-1;justify-self:start;min-height:44px;padding:0 20px}
+.rsRow{display:flex;flex-wrap:wrap;gap:8px}
+.rsRow select,.rsRow button{min-height:44px}
+@media (max-width:640px){.hcRow{grid-template-columns:1fr auto}.hcRow small{grid-column:1/-1}}
 </style>
 <style>
 body{width:100%;padding:0;background:#110F20;font-size:15px}
@@ -544,6 +574,8 @@ async function load(){
  const response=await fetch('/api/data')
  if(response.status===401||response.status===404)return location.reload();if(!response.ok)return alert('تعذّر تحديث اللوحة')
  data=await response.json()
+ data.testCount=(data.orders||[]).filter(o=>o.test).length
+ if(typeof lsGet==='function'&&lsGet('fa-hide-tests',false)===true)data.orders=data.orders.filter(o=>!o.test)
  const permitted=i=>data.role==='owner'||(data.role==='catalog'?[2,24]:[0,1,2,3,4,5,7,9,10,14,24]).includes(i)
  if(!permitted(page))page=data.role==='catalog'?2:0
  for(const [index,product] of Object.entries(data.records.product)){
@@ -1169,7 +1201,7 @@ function integrationsPage(){
  const st=(on,yes,no)=>'<span class="state '+(on?'on':'off')+'">'+(on?yes:no)+'</span>'
  const owner=data.role==='owner'
  const hook=t.webhookOn==='on'&&t.webhook
- const tests=data.orders.filter(o=>o.test).length
+ const tests=data.testCount??data.orders.filter(o=>o.test).length
  const modes={manual:'يدوي',local:'مخزون محلي',api:'API خارجي'}
  const rows=(data.sendlog||[]).map(x=>'<tr><td>'+(EVENT_AR[x.event]||escapeText(x.event))+(x.test?'<span class="testTag">تجربة</span>':'')+'</td><td>'+(x.channel==='telegram'?'تيليجرام':'Webhook')+'</td><td class="'+(x.ok?'good':x.ok===false?'bad':'')+'">'+(x.ok?'نجح':x.ok===false?'فشل · '+escapeText(String(x.status)):'بالانتظار')+'</td><td>'+new Date(x.at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'short',timeStyle:'short'})+'</td><td>'+(owner?'<button type="button" onclick="act(\'resend\',{key:'+escapeText(JSON.stringify(x.key)).replace(/'/g,'&#39;')+'},\'تمت إعادة الإرسال\')">إعادة إرسال</button>':'')+'</td></tr>').join('')
  return line('وضع التجربة',st(a.testMode!=='on','موقوف · الإرسال حقيقي','مفعّل · كل الأحداث بعلامة تجربة'))+
@@ -2208,6 +2240,113 @@ function couponsPage(){
  extra=function(name){
   if(name==='الكوبونات')return couponsPage()
   return baseExtra4(name)
+ }
+}
+
+// ===== Library §5: overview, reports, integrations =====
+Object.assign(EVENT_AR,{'login.new':'دخول جديد','report':'تقرير دوري','health.check':'فحص الربط','ticket.late':'تذكرة متأخرة','payment.problem':'تنبيه دفع','order.created':'طلب جديد'})
+const hideTests=()=>lsGet('fa-hide-tests',false)===true
+function testToggle(){
+ const n=(data.testCount||0)
+ return '<label class="testTgl"><input type="checkbox" '+(hideTests()?'checked':'')+' onchange="lsSet(\'fa-hide-tests\',this.checked);load()"> إخفاء الطلبات التجريبية من كل الأرقام'+(n?' <small>('+num(n)+' طلب تجريبي)</small>':'')+'</label>'
+}
+// overview cards: pick, order, compare periods
+const OV_METRICS=[
+ ['sales','المبيعات المدفوعة',(o)=>o.filter(x=>[0,1].includes(x.status)).reduce((n,x)=>n+x.total,0)/100,'riyal'],
+ ['orders','طلبات مدفوعة',(o)=>o.filter(x=>[0,1].includes(x.status)).length,'num'],
+ ['avg','متوسط الطلب',(o)=>{const p=o.filter(x=>[0,1].includes(x.status));return p.length?p.reduce((n,x)=>n+x.total,0)/100/p.length:0},'riyal'],
+ ['all','كل الطلبات',(o)=>o.length,'num'],
+ ['newc','عملاء جدد',(o,from)=>{const before=new Set(data.orders.filter(x=>[0,1].includes(x.status)&&ovDay(x)<from).map(x=>x.phone));return new Set(o.filter(x=>[0,1].includes(x.status)).map(x=>x.phone).filter(p=>!before.has(p))).size},'num'],
+ ['pending','بانتظار الدفع',(o)=>o.filter(x=>x.status===2).length,'num',true],
+ ['refunds','مستردة',(o)=>o.filter(x=>x.status===4).length,'num',true],
+ ['carts','سلات متروكة',(o,from,to)=>Object.values(data.records.cart||{}).filter(c=>{const d=dayKey(new Date(c.time));return d>=from&&d<=to}).length,'num',true]
+]
+const OV_PERIODS={day:['اليوم','أمس',1],week:['آخر ٧ أيام','السبعة قبلها',7],month:['آخر ٣٠ يوم','الثلاثين قبلها',30]}
+const ovDay=o=>dayKey(new Date(o.created.replace(' ','T')+'Z'))
+const ovShift=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function ovPrefs(){const p=lsGet('fa-ov',{});const ids=OV_METRICS.map(m=>m[0]);const order=(Array.isArray(p.order)?p.order.filter(x=>ids.includes(x)):[]);ids.forEach(x=>order.includes(x)||order.push(x));return {order,hidden:Array.isArray(p.hidden)?p.hidden:['all','carts'],period:OV_PERIODS[p.period]?p.period:'day'}}
+function ovCompare(){
+ const pr=ovPrefs(),[,,len]=OV_PERIODS[pr.period],today=dateNow()
+ const curFrom=ovShift(today,1-len),prevTo=ovShift(curFrom,-1),prevFrom=ovShift(prevTo,1-len)
+ const pick=(a,b)=>data.orders.filter(x=>{const d=ovDay(x);return d>=a&&d<=b})
+ const cur=pick(curFrom,today),prev=pick(prevFrom,prevTo)
+ return pr.order.filter(id=>!pr.hidden.includes(id)).map(id=>{
+  const m=OV_METRICS.find(x=>x[0]===id),a=m[2](cur,curFrom,today),b=m[2](prev,prevFrom,prevTo)
+  const fmt=v=>m[3]==='riyal'?riyal(Math.round(v*100)/100):num(v)
+  let delta='<span class="dl flat">بدون تغيير</span>'
+  if(a!==b){
+   const up=a>b,good=m[4]?!up:up,pct=b?Math.round(Math.abs(a-b)/b*100):null
+   delta='<span class="dl '+(good?'good':'bad')+'">'+(up?'↑':'↓')+' '+(pct===null?'جديد':num(pct)+'٪')+'</span>'
+  }
+  return '<div class="ovc"><small>'+m[1]+'</small><b>'+fmt(a)+'</b>'+delta+'<small class="was">'+OV_PERIODS[pr.period][1]+': '+fmt(b)+'</small></div>'
+ }).join('')
+}
+let ovEditing=false
+function ovSection(){
+ const pr=ovPrefs()
+ const edit=ovEditing?'<div class="ovEdit" role="group" aria-label="تخصيص البطاقات">'+pr.order.map((id,k)=>{const m=OV_METRICS.find(x=>x[0]===id);return '<div class="ovRow"><label><input type="checkbox" '+(pr.hidden.includes(id)?'':'checked')+' onchange="ovToggle(\''+id+'\',this.checked)"> '+m[1]+'</label><span class="reorder"><button type="button" aria-label="تقديم '+m[1]+'" '+(k?'':'disabled')+' onclick="ovMove(\''+id+'\',-1)">↑</button><button type="button" aria-label="تأخير '+m[1]+'" '+(k<pr.order.length-1?'':'disabled')+' onclick="ovMove(\''+id+'\',1)">↓</button></span></div>'}).join('')+'</div>':''
+ return '<section class="ovBox"><div class="ovHead"><h3>مقارنة الفترات</h3><div class="ovTools"><select aria-label="الفترة" onchange="ovSet({period:this.value})">'+Object.entries(OV_PERIODS).map(([k,v])=>'<option value="'+k+'" '+(k===pr.period?'selected':'')+'>'+v[0]+' مقابل '+v[1]+'</option>').join('')+'</select><button type="button" aria-expanded="'+ovEditing+'" onclick="ovEditing=!ovEditing;mountOverview()">'+(ovEditing?'تم':'تخصيص البطاقات')+'</button></div></div>'+edit+'<div class="ovGrid">'+(ovCompare()||'<p>كل البطاقات مخفية. اضغط «تخصيص البطاقات».</p>')+'</div>'+testToggle()+'</section>'
+}
+function ovSet(patch){lsSet('fa-ov',{...ovPrefs(),...patch});mountOverview()}
+function ovToggle(id,on){const pr=ovPrefs();ovSet({hidden:on?pr.hidden.filter(x=>x!==id):[...pr.hidden,id]})}
+function ovMove(id,step){const pr=ovPrefs(),o=pr.order,i=o.indexOf(id),j=i+step;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];ovSet({order:o});document.querySelector('.ovEdit button[aria-label$="'+(OV_METRICS.find(x=>x[0]===id)[1])+'"]')?.focus()}
+function mountOverview(){
+ let box=document.getElementById('ovBox')
+ if(page!==0||data.role!=='owner'){box?.remove();return}
+ if(!box){box=document.createElement('div');box.id='ovBox';document.getElementById('stats').after(box)}
+ box.innerHTML=ovSection()
+}
+{
+ const baseRender5=render
+ render=function(...a){const r=baseRender5.apply(this,a);try{mountOverview()}catch(e){console.error(e)}return r}
+}
+// integrations: health check + alert toggles
+const NOTIFY=[['paid','تأكيد الدفع'],['created','طلب جديد بانتظار الدفع'],['cart','سلة متروكة'],['stock','مخزون منخفض'],['login','دخول جديد للوحة'],['payfail','فشل أو مشكلة دفع'],['ticket','تذكرة دعم متأخرة'],['manual','تسليم يدوي مطلوب']]
+let healthResult=null
+async function healthCheck(btn){
+ btn.disabled=true;btn.textContent='جاري الفحص…'
+ try{const r=await fetch('/api/health',{method:'POST',headers:{'X-Fushar':'1'},body:'{}'});healthResult=r.ok?await r.json():{error:(await r.json().catch(()=>({}))).message||'تعذّر الفحص'};healthResult.at=new Date().toLocaleTimeString('ar-SA',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})}
+ catch{healthResult={error:'تعذّر الاتصال'}}
+ render()
+}
+function healthBox(){
+ const L={telegram:'تيليجرام',webhook:'Webhook',provider:'المزوّد',payment:'بوابة الدفع',stock:'تشفير المخزون'}
+ const res=healthResult
+ return '<section class="hcBox"><div class="ovHead"><h3>فحص الربط</h3><button type="button" class="active" onclick="healthCheck(this)">فحص الكل</button></div>'+
+  (res?res.error?'<p class="pending">'+escapeText(res.error)+'</p>':'<div class="hcList">'+Object.entries(L).map(([k,n])=>{const x=res[k]||{};return '<div class="hcRow"><b>'+n+'</b><span class="state '+(x.ok?'on':x.idle?'idle':'off')+'">'+(x.ok?'يعمل':x.idle?'غير مستخدم':'يحتاج إعداد')+'</span><small>'+escapeText(x.status||'')+'</small></div>'}).join('')+'</div><p class="hint">آخر فحص '+res.at+'. فحص الـ Webhook يرسل حدثًا تجريبيًا موسومًا test.</p>':'<p class="hint">يفحص تيليجرام والـ Webhook والمزوّد وبوابة الدفع وتشفير المخزون مرة وحدة.</p>')+'</section>'
+}
+function notifyBox(){
+ const v={cartMin:'',...(data.records.notify?.main||{})}
+ return '<section class="hcBox"><div class="ovHead"><h3>أنواع التنبيهات في تيليجرام</h3></div><form id="notifyForm" class="ntGrid" onsubmit="event.preventDefault();saveNotify()">'+
+  NOTIFY.map(([k,n])=>'<label class="nt"><input type="checkbox" name="'+k+'" '+((v[k]||'on')==='on'?'checked':'')+'> '+n+'</label>').join('')+
+  '<label class="ntMin">أقل مبلغ لتنبيه السلة المتروكة (ريال)<input name="cartMin" inputmode="numeric" pattern="\\d{0,5}" value="'+escapeText(v.cartMin)+'" placeholder="أي مبلغ"></label><button class="active">حفظ التنبيهات</button></form><p class="hint">الـ Webhook يستلم كل الأحداث دائمًا. هذا الاختيار يخص رسائل تيليجرام فقط.</p></section>'
+}
+function saveNotify(){
+ const f=document.getElementById('notifyForm'),values={}
+ for(const [k] of NOTIFY)values[k]=f.elements[k].checked?'on':'off'
+ values.cartMin=f.elements.cartMin.value.trim().replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))
+ if(!/^\d{0,5}$/.test(values.cartMin))return alert('اكتب المبلغ بالأرقام')
+ act('record',{kind:'notify',key:'main',values},'تم حفظ التنبيهات')
+}
+{
+ const baseInt5=integrationsPage
+ integrationsPage=function(){
+  const html=baseInt5()
+  return data.role==='owner'?healthBox()+notifyBox()+html:html
+ }
+}
+// reports: scheduled report + test toggle
+function reportSchedBox(){
+ const f=data.records.reportsched?.main?.freq||'off',tg=!!data.server?.telegram
+ return '<section class="hcBox"><div class="ovHead"><h3>التقرير الدوري</h3></div><div class="rsRow"><select id="rsFreq" aria-label="تكرار التقرير">'+[['off','موقوف'],['weekly','أسبوعي (بداية كل أسبوع)'],['monthly','شهري (بداية كل شهر)']].map(([k,n])=>'<option value="'+k+'"'+(k===f?' selected':'')+'>'+n+'</option>').join('')+'</select><button type="button" onclick="act(\'record\',{kind:\'reportsched\',key:\'main\',values:{freq:document.getElementById(\'rsFreq\').value}},\'تم حفظ جدولة التقرير\')">حفظ</button></div>'+
+  '<p class="hint">يوصلك ملخص الفترة السابقة في تيليجرام: الطلبات المدفوعة، المبيعات، متوسط الطلب، العملاء الجدد، المستردة، والأكثر مبيعًا. الطلبات التجريبية ما تنحسب.'+(tg?'':' <b class="pending">تيليجرام غير مهيأ على الخادم، فالتقرير ما بيرسل حتى تضيف TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID.</b>')+'</p>'+testToggle()+'</section>'
+}
+{
+ const baseExtra5=extra
+ extra=function(name){
+  const html=baseExtra5(name)
+  if(name==='التقارير والأرباح'&&data.role==='owner')return reportSchedBox()+html
+  return html
  }
 }
 

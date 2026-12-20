@@ -305,9 +305,19 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['psched','otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
+const managers=['notify','reportsched','psched','otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
+ if(kind==='notify'){
+  check(key==='main')
+  for(const f of Object.keys(v))check(NOTIFY_KEYS.includes(f)||f==='cartMin','راجع إعدادات التنبيهات')
+  for(const f of NOTIFY_KEYS)check(['on','off'].includes(v[f]||'on'),'راجع إعدادات التنبيهات')
+  check(/^\d{0,5}$/.test(v.cartMin||''),'اكتب حد السلة بالريال')
+ }
+ if(kind==='reportsched'){
+  check(key==='main'&&['off','weekly','monthly'].includes(v.freq),'اختر تكرار التقرير')
+  for(const f of Object.keys(v))if(f!=='freq')delete v[f]
+ }
  if(kind==='psched'){
   const plans=JSON.parse(settings().prices),old=get('psched',key),T=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
   check(/^[a-z0-9]{4,16}$/.test(key)&&/^(0|[1-9]\d{0,2})$/.test(v.i||'')&&/^\d$/.test(v.d||'')&&plans[+v.i]?.[+v.d]!=null&&!gone(get('product',v.i)),'اختر منتجًا ومدة لها سعر')
@@ -363,6 +373,33 @@ function extraRecord(kind,key,v){
  if(kind==='review')check(/^[1-5]$/.test(v.rating)&&v.name?.trim()&&v.text?.trim()&&['pending','published'].includes(v.state))
  check(Object.values(v).every(x=>x.length<=(kind==='actmpl'?1500:250)&&!/[`$\\]/.test(x)))
  put(kind,key,v)
+}
+// periodic report to Telegram: weekly (week starts Sunday, Riyadh) or monthly
+function reportPeriod(freq,now=Date.now()){
+ const r=new Date(now+10800000)
+ let start,end
+ if(freq==='weekly'){end=new Date(Date.UTC(r.getUTCFullYear(),r.getUTCMonth(),r.getUTCDate()-r.getUTCDay()));start=new Date(end.getTime()-7*86400000)}
+ else{end=new Date(Date.UTC(r.getUTCFullYear(),r.getUTCMonth(),1));start=new Date(Date.UTC(r.getUTCFullYear(),r.getUTCMonth()-1,1))}
+ const day=d=>d.toISOString().slice(0,10),utc=d=>new Date(d.getTime()-10800000).toISOString().replace('T',' ').slice(0,19)
+ return {key:freq+':'+day(start),from:day(start),to:day(new Date(end.getTime()-86400000)),a:utc(start),b:utc(end)}
+}
+function reportText(per){
+ const rows=db.prepare('SELECT id,phone,items,total,status FROM orders WHERE created>=? AND created<?').all(per.a,per.b).filter(o=>!get('testOrder',o.id))
+ const paid=rows.filter(o=>o.status<2),refunded=rows.filter(o=>o.status===4)
+ const sales=paid.reduce((n,o)=>n+o.total,0)/100
+ const before=new Set(db.prepare('SELECT DISTINCT phone FROM orders WHERE created<? AND status IN (0,1)').all(per.a).map(r=>r.phone))
+ const fresh=new Set(paid.map(o=>o.phone).filter(p=>!before.has(p))).size
+ const count={};for(const o of paid)for(const l of JSON.parse(o.items)){const k=productName(l.id)+' · '+(durationsOf(l.id)[l.d]||l.d);count[k]=(count[k]||0)+l.q}
+ const top=Object.entries(count).sort((x,y)=>y[1]-x[1])[0]
+ return 'الفترة: '+per.from+' إلى '+per.to+'\nطلبات مدفوعة: '+paid.length+'\nالمبيعات: '+sales.toFixed(2)+' ريال\nمتوسط الطلب: '+(paid.length?(sales/paid.length).toFixed(2):'0')+' ريال\nعملاء جدد: '+fresh+'\nمستردة: '+refunded.length+(top?'\nالأكثر مبيعًا: '+top[0]+' ('+top[1]+')':'')+'\nبانتظار الدفع حاليًا: '+db.prepare('SELECT COUNT(*) n FROM orders WHERE status=2').get().n
+}
+function reportTick(){
+ const freq=get('reportsched','main')?.freq
+ if(!['weekly','monthly'].includes(freq)||!telegramReady())return
+ const per=reportPeriod(freq)
+ if(get('reportsent',per.key))return
+ put('reportsent',per.key,{at:Date.now()})
+ emit('report',{text:(freq==='weekly'?'التقرير الأسبوعي':'التقرير الشهري')+'\n'+reportText(per)},'report:'+per.key,{channels:['telegram']})
 }
 // scheduled prices, Riyadh time (UTC+3). Applied on the first request after their time.
 function applySchedules(){
@@ -446,14 +483,26 @@ const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
 const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
 const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
 const itemsOf=lines=>lines.map(({id,d,q,price})=>({product:id,name:productName(id),duration:durationsOf(id)[d]||String(d),qty:q,...(price!=null?{price}:{})}))
-const EVENT_AR={'ticket.late':'تذكرة دعم متأخرة','order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','payment.problem':'تنبيه دفع','test':'رسالة تجريبية'}
+const EVENT_AR={'login.new':'دخول جديد للوحة','report':'تقرير دوري','health.check':'فحص الربط','ticket.late':'تذكرة دعم متأخرة','order.created':'طلب جديد بانتظار الدفع','order.paid':'تم تأكيد الدفع','cart.abandoned':'سلة متروكة','stock.low':'مخزون منخفض','delivery.manual':'بانتظار التسليم اليدوي','payment.problem':'تنبيه دفع','test':'رسالة تجريبية'}
 let queue=[]
+// which alert types reach Telegram (webhooks always receive every event)
+const NOTIFY_KEYS=['paid','created','cart','stock','login','payfail','ticket','manual']
+const NOTIFY_OF={'order.paid':'paid','order.created':'created','cart.abandoned':'cart','stock.low':'stock','login.new':'login','payment.problem':'payfail','ticket.late':'ticket','delivery.manual':'manual'}
+function notifyAllowed(event,data){
+ const k=NOTIFY_OF[event];if(!k)return true
+ const pref=get('notify','main')||{}
+ if((pref[k]||'on')==='off')return false
+ if(k==='cart'&&+pref.cartMin>0&&+data.total<+pref.cartMin)return false
+ return true
+}
 function telegramText(event,data,test){
  const head=(test?'[تجربة] ':'')+'فشار · '+(EVENT_AR[event]||event)
  const items=(data.items||[]).map(x=>'• '+x.name+' ('+x.duration+') × '+x.qty).join('\n')
  if(event==='order.created'||event==='order.paid')return head+' #'+data.order+'\nالمبلغ: '+data.total+' ريال\nالجوال: '+data.phone+(items?'\n'+items:'')
  if(event==='cart.abandoned')return head+'\nالمبلغ: '+data.total+' ريال\nالجوال: '+data.phone+(items?'\n'+items:'')+'\nواتساب: '+data.whatsapp
  if(event==='stock.low')return head+'\n'+data.name+' ('+data.duration+'): المتبقي '+data.remaining+' (الحد '+data.threshold+')'
+ if(event==='login.new')return head+'\n'+data.actor+' · '+data.role+'\nالجهاز: '+data.device+(data.country?' · الدولة: '+data.country:'')
+ if(event==='report')return head+'\n'+data.text
  if(event==='ticket.late')return head+'\n'+data.subject+'\nالأولوية: '+data.priority+' · مفتوحة منذ '+data.minutes+' دقيقة'
  if(event==='payment.problem')return head+' #'+data.order+'\n'+data.reason
  if(event==='delivery.manual')return head+' #'+data.order+'\nالسبب: '+data.reason+'\nسلّم الطلب من لوحة التحكم.'
@@ -467,6 +516,7 @@ function emit(event,data,id,{channels=['webhook','telegram'],force=false}={}){
  for(const channel of channels){
   if(channel==='webhook'&&!webhookUrl())continue
   if(channel==='telegram'&&(!telegramReady()||automation().telegramOn==='off'))continue
+  if(channel==='telegram'&&!force&&!notifyAllowed(event,data))continue
   const key=channel+':'+id
   if(!force&&get('sendlog',key))continue
   const payload={id,event,at:new Date().toISOString(),test,store:'fushar-sa.com',data}
@@ -706,7 +756,15 @@ async function handle(req,res){
   if(!cloud&&path==='/admin'){res.writeHead(302,{Location:'/admin/'});return res.end()}
   if(path==='/admin/'||path==='/admin')return file(authorized?'admin/index.html':'admin/login.html','text/html;charset=utf-8')
   if(path==='/api/data'&&!authorized)return send(401,{})
-  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();await flush();return send(200,adminData(role,actor,prices,sid))}
+  if(path==='/api/tick'){
+   const secret=process.env.CRON_SECRET||''
+   const got=String(req.headers.authorization||'')
+   if(secret.length<16||got.length!==secret.length+7||!timingSafeEqual(Buffer.from(got),Buffer.from('Bearer '+secret)))return send(404,{})
+   expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)}
+   await flush()
+   return send(200,{ok:true})
+  }
+  if(path==='/api/data'&&authorized){expire();sweepCarts();sweepTickets();try{reportTick()}catch(e){console.error('report',e.message)};await flush();return send(200,adminData(role,actor,prices,sid))}
   if(path.startsWith('/backup/')&&authorized&&role==='owner'){
    const filename=path.split('/').pop()
    check(/^\d+\.sqlite$/.test(filename))
@@ -770,6 +828,10 @@ async function handle(req,res){
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
   sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now()})
   log(name,'دخول')
+  {const ua=String(req.headers['user-agent']||''),os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac OS X/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'غير معروف',br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'متصفح آخر'
+   const country=/^[A-Z]{2}$/.test(String(req.headers['x-vercel-ip-country']||''))?String(req.headers['x-vercel-ip-country']):''
+   emit('login.new',{actor:name,role:({owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'})[user.role||'owner']||'موظف',device:br+' · '+os,country},'login.new:'+name+':'+Date.now())
+   await flush()}
   res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=28800')
   return send(200,{})
  }
@@ -921,7 +983,7 @@ async function handle(req,res){
   transaction(()=>{
    saveRecord(body,actor)
    if(body.kind==='stock')watchStock([body.key])
-   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب',psched:'جدولة سعر'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
+   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب',psched:'جدولة سعر',notify:'التنبيهات',reportsched:'التقارير المجدولة'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
  }else if(path==='/api/enroll'){
   check(!get('security','otp'))
@@ -969,6 +1031,21 @@ async function handle(req,res){
    db.prepare('UPDATE codes SET secret=? WHERE hash=? AND assigned IS NULL').run(seal(JSON.stringify(info)),body.hash)
    log(actor,'تعديل ملف متاح '+unit.sku)
   })
+ }else if(path==='/api/health'){
+  const out={}
+  const probe=async(url,init)=>{try{const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(4000),...init});return {ok:r.status<500,status:String(r.status)}}catch(e){return {ok:false,status:e?.name==='TimeoutError'?'انتهت المهلة':'تعذّر الاتصال'}}}
+  if(!telegramReady())out.telegram={ok:false,status:'غير مهيأ: أضف TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID'}
+  else{const r=await probe('https://api.telegram.org/bot'+process.env.TELEGRAM_BOT_TOKEN+'/getChat?chat_id='+encodeURIComponent(process.env.TELEGRAM_CHAT_ID));out.telegram={ok:r.status==='200',status:r.status==='200'?'البوت يصل للمحادثة':r.status==='401'?'التوكن غير صحيح':r.status==='400'?'رقم المحادثة غير صحيح أو البوت ما انضاف لها':r.status}}
+  if(automation().telegramOn==='off'&&out.telegram.ok)out.telegram.status+=' · التنبيهات موقوفة من الإعدادات'
+  const hook=webhookUrl()
+  if(!hook)out.webhook={ok:false,status:'موقوف أو بدون رابط'}
+  else{const id='health:'+Date.now();emit('health.check',{message:'فحص الربط من لوحة فشار',test:true},id,{channels:['webhook'],force:true});await flush();const e=get('sendlog','webhook:'+id);out.webhook={ok:!!e?.ok,status:e?.ok?'استلم الحدث ('+e.status+')':'فشل: '+(e?.status||'غير معروف')}}
+  if(!providerReady())out.provider={ok:false,status:automation().delivery==='api'?'غير مهيأ: أضف PROVIDER_API_URL و PROVIDER_API_KEY':'غير مستخدم (التسليم من المخزون المحلي)',idle:automation().delivery!=='api'}
+  else{const r=await probe(new URL(process.env.PROVIDER_API_URL).origin+'/',{method:'HEAD'});out.provider={ok:r.ok,status:r.ok?'الخادم يرد ('+r.status+') · الفحص ما يرسل المفتاح ولا يشتري':'لا يرد: '+r.status}}
+  out.payment={ok:paymentReady(),status:paymentReady()?'سر توقيع الإشعارات مضبوط':'غير مهيأ: تأكيد الدفع يدوي'}
+  out.stock={ok:!!stockKey,status:stockKey?'مفتاح التشفير موجود':'STOCK_ENCRYPTION_KEY غير موجود'}
+  log(actor,'فحص الربط')
+  return send(200,out)
  }else if(path==='/api/rank'){
   transaction(()=>{
    const plans=JSON.parse(settings().prices),order=body.order
