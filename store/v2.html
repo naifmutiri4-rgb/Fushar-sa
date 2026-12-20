@@ -64,7 +64,7 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
  .v2feats li{font-size:14px}
  .v2rule{height:40px;margin-top:24px}
 }
-/* ===== Features ticker: the why section is gone, its five features run as one moving strip ===== */
+/* ===== Features ticker: the why and "everything you need" sections are gone, their points run as one moving strip ===== */
 .v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;padding-inline-start:max(12px,2vw);border-block:1px solid rgba(248,247,255,.1)}
 .v2tk-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .v2tk-r{display:flex;width:max-content}
@@ -83,12 +83,12 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
 .v2tk-p:focus-visible{outline:2px solid #DAFF55;outline-offset:2px}
 .v2tk-p .pl{display:none}.v2tk.paused .v2tk-p .pl{display:block}.v2tk.paused .v2tk-p .pa{display:none}
 @media (prefers-reduced-motion:no-preference){
- .v2tk-r{animation:v2tk 60s linear infinite}
+ .v2tk-r{animation:v2tk 70s linear infinite}
  .v2tk:hover .v2tk-r,.v2tk:focus-within .v2tk-r,.v2tk.paused .v2tk-r{animation-play-state:paused}
 }
 @keyframes v2tk{to{translate:50% 0}}
 @media (prefers-reduced-motion:reduce){.v2tk-v{overflow-x:auto}.v2tk-r>ul+ul,.v2tk-p{display:none}}
-@media (max-width:640px){.v2tk li{font-size:16px;gap:10px}.v2tk li svg{width:28px;height:28px}.v2tk-r{animation-duration:44s}.v2tk-p{width:40px;height:40px}}
+@media (max-width:640px){.v2tk li{font-size:16px;gap:10px}.v2tk li svg{width:28px;height:28px}.v2tk-r{animation-duration:56s}.v2tk-p{width:40px;height:40px}}
 /* ===== Everything you need: glass frame, and on phones each point gets its own keyword tile ===== */
 .mf{border:1px solid transparent;background:linear-gradient(#0D0B1B,#0D0B1B) padding-box,var(--v2-hair) border-box;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
 .mf-i+.mf-i{border-color:rgba(248,247,255,.09)}
@@ -129,22 +129,28 @@ html.v2tab .cbar{display:none!important}
    ul.innerHTML=items.map(t=>'<li>'+chev+'<span></span></li>').join('');ul.querySelectorAll('span').forEach((s,i)=>s.textContent=items[i])
    hero.querySelector('.hc').append(ul);ul.insertAdjacentHTML('afterend','<span class="v2rule" aria-hidden="true"></span>');trust.classList.add('v2moved')}}
  const fin=document.querySelector('.finale .btn');if(fin){fin.classList.add('v2g');fin.insertAdjacentHTML('beforeend',arrow)}
- // why: the section goes, and its five features become one moving strip in its place (same id, so links still land here)
- const why=document.getElementById('show'),wl=document.getElementById('whyL')
- if(why&&wl){const titles=[...wl.querySelectorAll('.why-t b')].map(b=>b.textContent.trim())
-  if(titles.length===5){
-   const ic=[
-    '<rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text>',
-    '<path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/>',
-    '<path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/>',
-    '<rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/>',
-    '<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']
-   const list=hide=>'<ul'+(hide?' aria-hidden="true"':'')+'>'+titles.map((t,i)=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+ic[i]+'</svg><span></span></li>').join('')+'</ul>'
-   const sec=document.createElement('section');sec.id='show';sec.className='v2tk';sec.setAttribute('aria-label','مميزات فشار TV')
-   sec.innerHTML='<button type="button" class="v2tk-p" aria-label="إيقاف الشريط" aria-pressed="false"><svg class="pa" viewBox="0 0 14 14"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><svg class="pl" viewBox="0 0 14 14"><path d="M12 7L3 1.5v11z"/></svg></button><div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+list(true)+list(true)+'</div></div>'
-   sec.querySelectorAll('li span').forEach((s,i)=>s.textContent=titles[i%5])
-   const btn=sec.querySelector('.v2tk-p');btn.addEventListener('click',()=>{const on=sec.classList.toggle('paused');btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?'تشغيل الشريط':'إيقاف الشريط')})
-   why.replaceWith(sec)}}
+ // why and "everything you need" both go; their points run as one moving strip where the why section was (same id, so links still land here)
+ // both sections carry <style> blocks other parts of the page use (the package cards), so those move to <head> first
+ const drop=el=>{if(!el)return;el.querySelectorAll('style').forEach(st=>document.head.append(st));return el}
+ drop(document.getElementById('barq'))?.remove()
+ const why=document.getElementById('show')
+ if(why){
+  const F=[
+   ['جودة لين 8K','<rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text>'],
+   ['تستلم اشتراكك فورًا','<path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/>'],
+   ['مكتبة أفلام ومسلسلات ضخمة','<rect class="f" x="6" y="18" width="44" height="32" rx="5"/><path class="s" d="M6 18l40-11 2 7-40 11M16 15l5 6M28 12l5 6M23 31v11l10-5.5z"/>'],
+   ['بثوث مباريات لجميع القنوات العالمية والبطولات الكبرى','<path class="f" d="M16 6h24v14a12 12 0 01-24 0z"/><path class="s" d="M16 11H8v3a8 8 0 008 8M40 11h8v3a8 8 0 01-8 8M28 32v9M19 50h18l-2-9H21z"/>'],
+   ['كل الباقات فيها نفس المحتوى','<path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/>'],
+   ['سنة مع ٣ أشهر مجانًا','<rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/>'],
+   ['ثابت ومستقر طول الوقت','<circle class="f" cx="28" cy="44" r="5"/><path class="s" d="M17 34a16 16 0 0122 0M10 26a26 26 0 0136 0M3 18a36 36 0 0150 0"/>'],
+   ['على كل أجهزتك','<rect class="f" x="3" y="9" width="36" height="25" rx="4"/><path class="s" d="M14 44h14M21 34v10"/><rect class="f" x="40" y="18" width="13" height="28" rx="3"/>'],
+   ['نتابع معك لين يشتغل','<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']]
+  const list=hide=>'<ul'+(hide?' aria-hidden="true"':'')+'>'+F.map(f=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+f[1]+'</svg><span></span></li>').join('')+'</ul>'
+  const sec=document.createElement('section');sec.id='show';sec.className='v2tk';sec.setAttribute('aria-label','مميزات فشار TV')
+  sec.innerHTML='<button type="button" class="v2tk-p" aria-label="إيقاف الشريط" aria-pressed="false"><svg class="pa" viewBox="0 0 14 14"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><svg class="pl" viewBox="0 0 14 14"><path d="M12 7L3 1.5v11z"/></svg></button><div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+'</div></div>'
+  sec.querySelectorAll('li span').forEach((s,i)=>s.textContent=F[i%F.length][0])
+  const btn=sec.querySelector('.v2tk-p');btn.addEventListener('click',()=>{const on=sec.classList.toggle('paused');btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?'تشغيل الشريط':'إيقاف الشريط')})
+  drop(why).replaceWith(sec)}
  // sections: a hairline at the top and a downward reveal for the heading
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v2on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'}):null
  document.querySelectorAll('main>section:not(.trust):not(.poem):not(.v2tk)').forEach(sec=>{
