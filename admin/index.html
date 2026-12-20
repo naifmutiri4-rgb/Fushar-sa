@@ -85,6 +85,33 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .c360{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
 @media (max-width:700px){.cust,.tick{flex-direction:column;align-items:stretch}.custAct{justify-content:flex-start}}
 .c360 bdi{white-space:nowrap;font-size:.82em}
+.dragHint{margin:0 0 10px}
+.catalogItem[draggable=true]{cursor:grab}
+.catalogItem.dragging{opacity:.45;outline:2px dashed #AB94FF;outline-offset:2px}
+.reorder{display:inline-flex;gap:4px}
+.reorder button{min-width:40px;min-height:40px;padding:0;font-weight:700}
+.schedBox{margin-top:22px;padding-top:14px;border-top:1px solid #ffffff1a}
+.schedHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:6px}
+.schedHead small{color:#AEABC4}
+#modal.narrowEd{width:min(520px,94vw)}
+#modal.apWide{width:min(1180px,96vw)}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 14px}
+.presets>span{font-weight:700;margin-inline-end:4px}
+#modal .presets button{width:auto;margin:0;padding:0 14px;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.presets button[aria-pressed=true]{border-color:#DAFF55;color:#DAFF55}
+.presets i{width:14px;height:14px;margin:0;border-radius:50%;border:1px solid #ffffff40}
+.apPrev{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:0 0 16px;padding:14px;border-radius:14px;background:#0C0A18;border:1px solid #ffffff1a}
+.apPrev figure{margin:0}
+.apPrev figcaption{font-size:13px;color:#AEABC4;margin-bottom:6px}
+.pv{overflow:hidden;border-radius:12px;border:1px solid #ffffff26;background:#131124;position:relative}
+.pv iframe{border:0;transform-origin:0 0;position:absolute;top:0;left:0;pointer-events:none}
+.pvM{width:195px;height:390px}.pvM iframe{width:390px;height:780px;transform:scale(.5)}
+.pvD{width:min(576px,62vw);height:360px}.pvD iframe{width:1280px;height:800px;transform:scale(.45)}
+.cpTable{width:100%;border-collapse:collapse}
+.cpTable th,.cpTable td{padding:10px 8px;border-bottom:1px solid #ffffff14;text-align:start;vertical-align:middle}
+.cpTable th{font-size:13px;color:#AEABC4;font-weight:500}
+.cpAct{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tableWrap{overflow-x:auto}
 </style>
 <style>
 body{width:100%;padding:0;background:#110F20;font-size:15px}
@@ -1633,12 +1660,12 @@ function productsView(){
    const balance=dur(i).map((_,j)=>data.records.stock[i+'-'+j]?.qty)
    const state=product?.state==='hidden'?'مخفي':!data.prices[i].length?'قريبًا':balance.every(x=>Number(x)===0)?'نفد':'متاح'
    const values=dur(i).map((d,j)=>`<span><small>${d}</small><b>${data.prices[i][j]?num(data.prices[i][j])+' ريال':'—'}</b></span>`).join('')
-   const actions=data.role==='catalog'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button></div>`:data.role==='owner'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="showInventory(${i})">المخزون</button></div>`:''
-   return {amount:data.prices[i][0]??Infinity,rank:Number(product?.rank??i),state,name,html:`<article class="catalogItem">
+   const actions=data.role==='catalog'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="dupProduct(${i})">نسخ</button></div>`:data.role==='owner'?`<div class="itemActions"><button onclick="edit(${i})">تعديل</button><button onclick="showInventory(${i})">المخزون</button><button onclick="dupProduct(${i})">نسخ</button><button onclick="schedPrice(${i})">جدولة سعر</button></div>`:''
+   return {amount:data.prices[i][0]??Infinity,rank:Number(product?.rank??i),state,name,html:`<article class="catalogItem" data-i="${i}">
     <div class="identity"><img alt="" src="${escapeText(coverFor(i))}" onerror="this.hidden=true"><div><h3>${name}</h3><small class="${state==='متاح'?'ok':'tag'}">${state}</small></div></div>
     <div class="priceGroup">${values}</div>${actions}</article>`}
   }).filter(row=>row&&(!status.value||row.state===status.value)&&row.name.toLowerCase().includes(field.value.trim().toLowerCase())).sort((a,b)=>sortBy==="price"?a.amount-b.amount:sortBy==="name"?a.name.localeCompare(b.name,"ar"):a.rank-b.rank)
-  document.getElementById('catalogRows').innerHTML=rows.map(row=>row.html).join('')||'<p>لا توجد منتجات مطابقة.</p>'
+  document.getElementById('catalogRows').innerHTML=rows.map(row=>row.html).join('')||'<p>لا توجد منتجات مطابقة.</p>';afterProducts()
  }
  field.oninput=status.onchange=drawProducts
  drawProducts()
@@ -2035,6 +2062,152 @@ async function cartToOrder(k){
   baseDetail3(k)
   const note=data.records.note?.[data.orders[k]?.phone]?.text
   if(note)editor.querySelector('h2')?.insertAdjacentHTML('afterend','<p class="pinNote" role="note"><b>ملاحظة مثبتة على العميل:</b> '+escapeText(note)+'</p>')
+ }
+}
+
+// ===== Library §4: products, appearance, coupons =====
+function riyadhNow(h=0){return new Date(Date.now()+10800000+h*3600000).toISOString().slice(0,16)}
+function afterProducts(){
+ const box=document.getElementById('catalogRows');if(!box)return
+ const can=['owner','catalog'].includes(data.role)
+ const plain=sortBy==='rank'&&!document.getElementById('catalogQuery')?.value.trim()&&!document.getElementById('catalogFilter')?.value
+ const items=[...box.querySelectorAll('.catalogItem[data-i]')]
+ if(can&&items.length>1){
+  box.insertAdjacentHTML('afterbegin','<p class="hint dragHint">'+(plain?'اسحب أي بطاقة، أو استخدم أسهم الترتيب، وبيظهر نفس الترتيب في المتجر.':'الترتيب بالسحب يشتغل مع «الترتيب الافتراضي» وبدون بحث أو فلتر.')+'</p>')
+  if(plain)items.forEach(el=>{
+   el.draggable=true
+   el.querySelector('.itemActions')?.insertAdjacentHTML('afterbegin','<span class="reorder"><button type="button" aria-label="تقديم" onclick="moveProduct(this,-1)">↑</button><button type="button" aria-label="تأخير" onclick="moveProduct(this,1)">↓</button></span>')
+   el.ondragstart=e=>{el.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',el.dataset.i)}
+   el.ondragend=()=>{el.classList.remove('dragging');saveRank()}
+   el.ondragover=e=>{
+    e.preventDefault()
+    const drag=box.querySelector('.dragging');if(!drag||drag===el)return
+    const r=el.getBoundingClientRect(),after=e.clientY>r.top+r.height/2
+    el[after?'after':'before'](drag)
+   }
+  })
+ }
+ if(data.role==='owner')box.insertAdjacentHTML('beforeend',schedList())
+}
+let rankBusy=false,rankBefore=''
+function moveProduct(btn,step){
+ const el=btn.closest('.catalogItem'),sib=step<0?el.previousElementSibling:el.nextElementSibling
+ if(!sib||!sib.matches('.catalogItem'))return
+ step<0?sib.before(el):sib.after(el)
+ btn.focus();saveRank()
+}
+async function saveRank(){
+ const order=[...document.querySelectorAll('#catalogRows .catalogItem[data-i]')].map(a=>+a.dataset.i),key=order.join(',')
+ const now=Object.entries(data.records.product).filter(([i,p])=>p.state!=='deleted').sort((a,b)=>(+a[1].rank||0)-(+b[1].rank||0)).map(([i])=>+i).join(',')
+ if(key===now||rankBusy)return
+ rankBusy=true
+ const r=await fetch('/api/rank',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({order})})
+ rankBusy=false
+ if(!r.ok){const j=await r.json().catch(()=>({}));alert(j.message||'تعذّر حفظ الترتيب');return load()}
+ order.forEach((i,pos)=>{if(data.records.product[i])data.records.product[i].rank=String(pos)})
+ notice('تم حفظ ترتيب المنتجات')
+}
+async function dupProduct(i){
+ if(!confirm('نسخ «'+(data.records.product[i]?.name||names[i])+'» بنفس الأسعار والوصف؟ النسخة تكون مخفية حتى تعدّلها.'))return
+ const r=await fetch('/api/dupproduct',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({i})}),j=await r.json().catch(()=>({}))
+ if(!r.ok)return alert(j.message||'تعذّر نسخ المنتج')
+ await load();notice('تم إنشاء نسخة مخفية');if(Number.isInteger(j.id))edit(j.id)
+}
+const SCHED_STATE={waiting:['بانتظار الموعد','pending'],applied:['مطبّق الآن','ok'],done:['انتهى','']}
+function schedList(){
+ const a=Object.entries(data.records.psched||{}).sort((x,y)=>x[1].at.localeCompare(y[1].at))
+ return '<section class="schedBox"><div class="schedHead"><h3 class="subh">الأسعار المجدولة</h3><small>بتوقيت الرياض · يتغير السعر تلقائيًا في الموعد، ويرجع لسعره السابق عند النهاية إن حددتها.</small></div>'+
+  (a.map(([k,v])=>{
+   const i=+v.i,d=+v.d,st=SCHED_STATE[v.state]||SCHED_STATE.waiting
+   return line('<b>'+escapeText(data.records.product[i]?.name||names[i]||'منتج')+' · '+escapeText(dur(i)[d]||'')+'</b><br><small>'+(v.old?num(+v.old)+' ← ':'')+num(+v.price)+' ريال · من '+v.at.replace('T',' ')+(v.until?' إلى '+v.until.replace('T',' '):' بدون نهاية')+(v.skipped?' · تم تجاهله لأن المنتج مخفي أو بدون سعر':'')+'</small>',
+    '<span class="'+st[1]+'">'+st[0]+'</span>'+(v.state!=='done'?eraseButton('psched',k):''))
+  }).join('')||'<p>لا توجد أسعار مجدولة.</p>')+'</section>'
+}
+function schedPrice(i){
+ const ds=dur(i).map((d,j)=>[j,d,data.prices[i]?.[j]]).filter(x=>x[2]!=null)
+ if(!ds.length)return alert('أضف أسعار المنتج أولًا')
+ modal.classList.add('narrowEd')
+ modal.addEventListener('close',()=>modal.classList.remove('narrowEd'),{once:true})
+ editor.innerHTML='<h2>جدولة سعر · '+escapeText(data.records.product[i]?.name||names[i])+'</h2><p class="itNote">الأوقات بتوقيت الرياض. السعر الحالي يرجع تلقائيًا عند وقت النهاية إذا حددته.</p>'+
+  '<label>المدة<select name="d">'+ds.map(([j,d,p])=>'<option value="'+j+'">'+escapeText(d)+' · الحالي '+num(p)+' ريال</option>').join('')+'</select></label>'+
+  '<label>السعر الجديد (ريال)<input name="price" inputmode="decimal" required pattern="\\d{1,5}(\\.\\d{1,2})?" dir="ltr"></label>'+
+  '<label>يبدأ<input name="at" type="datetime-local" required value="'+riyadhNow(1)+'"></label>'+
+  '<label>ينتهي (اختياري)<input name="until" type="datetime-local"></label><button class="active">حفظ الجدولة</button>'
+ editor.onsubmit=e=>{
+  e.preventDefault()
+  const f=Object.fromEntries(new FormData(editor)),price=String(f.price).trim().replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x))
+  const values={i:String(i),d:f.d,price,at:f.at}
+  if(f.until)values.until=f.until
+  if(f.until&&f.until<=f.at)return alert('وقت النهاية لازم يكون بعد البداية')
+  if(f.at<riyadhNow())if(!confirm('وقت البداية فات، بيتطبق السعر فورًا. تكمل؟'))return
+  post('record',{kind:'psched',key:Math.random().toString(36).slice(2,10).padEnd(6,'x'),values})
+ }
+ modal.showModal()
+}
+// appearance: presets + live preview (mobile and desktop) before saving
+const PRESETS=[
+ ['الرسمي',{color:'#DAFF55',second:'#AB94FF',bg:'#131124',surface:'#1A1631',text:'#F8F7FF'}],
+ ['رمضان',{color:'#F2C46D',second:'#AB94FF',bg:'#120F22',surface:'#1D1834',text:'#FBF6EA'}],
+ ['اليوم الوطني',{color:'#3FD68B',second:'#F8F7FF',bg:'#0D1A15',surface:'#14261F',text:'#F4FFF9'}]
+]
+function applyPreset(n){
+ const p=PRESETS[n][1]
+ for(const [k,c] of Object.entries(p)){const el=editor.elements[k];if(el){el.value=c;el.previousElementSibling.value=c}}
+ document.querySelectorAll('.presets button').forEach((b,k)=>b.setAttribute('aria-pressed',k===n))
+ pushPreview()
+}
+let previewHtml=null
+function pushPreview(){
+ if(!editor.elements.color)return
+ const v=Object.fromEntries(new FormData(editor))
+ document.querySelectorAll('.apPrev iframe').forEach(f=>f.contentWindow?.postMessage({type:'fa-theme',v},'*'))
+}
+async function mountPreview(){
+ const box=editor.querySelector('.apPrev');if(!box)return
+ try{
+  if(!previewHtml){
+   const r=await fetch('/',{credentials:'same-origin'});if(!r.ok)throw 0
+   const shim=`<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; frame-src 'none'; form-action 'none'; script-src 'unsafe-inline' ${location.origin}"><base href="${location.origin}/"><script>(function(){function mem(){const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}}for(const n of['localStorage','sessionStorage']){try{window[n].getItem('x')}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}}addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='fa-theme')return;const v=d.v,r=document.documentElement,hex=x=>/^#[0-9a-f]{6}$/i.test(x||'');if(hex(v.color)){r.style.setProperty('--brand',v.color);r.style.setProperty('--pc',v.color)}if(hex(v.second))r.style.setProperty('--butter',v.second);if(hex(v.bg))r.style.setProperty('--bg2',v.bg);if(hex(v.text))r.style.setProperty('--ink',v.text);if(hex(v.surface)){r.style.setProperty('--surface',v.surface);r.classList.add('c-surf')}r.classList.toggle('f-alx',v.font==='alexandria');let b=document.querySelector('.shopBanner');const t=(v.banner||'').trim();if(t){if(!b){b=document.createElement('div');b.className='shopBanner';document.querySelector('#shop .wrap')?.prepend(b)}b.textContent=t}else b?.remove()})})()<\/script>`
+   previewHtml=(await r.text()).replace(/<head>/i,'<head>'+shim)
+  }
+  box.querySelectorAll('iframe').forEach(f=>{f.onload=()=>setTimeout(pushPreview,150);f.srcdoc=previewHtml})
+ }catch(e){box.innerHTML='<p class="hint">تعذّر تحميل المعاينة. احفظ وافتح المتجر للمراجعة.</p>'}
+}
+{
+ const baseAppearance=editAppearance
+ editAppearance=function(){
+  baseAppearance()
+  modal.classList.add('apWide')
+  modal.addEventListener('close',()=>modal.classList.remove('apWide'),{once:true})
+  const note=editor.querySelector('.itNote')
+  note?.insertAdjacentHTML('afterend','<div class="presets" role="group" aria-label="قوالب جاهزة"><span>قوالب جاهزة</span>'+PRESETS.map(([n,p],k)=>'<button type="button" aria-pressed="false" onclick="applyPreset('+k+')"><i style="background:'+p.color+'"></i><i style="background:'+p.second+'"></i>'+n+'</button>').join('')+'</div>'+
+   '<div class="apPrev" aria-label="معاينة حية قبل الحفظ"><figure><figcaption>الجوال</figcaption><div class="pv pvM"><iframe title="معاينة الجوال" sandbox="allow-scripts" tabindex="-1"></iframe></div></figure><figure><figcaption>الكمبيوتر</figcaption><div class="pv pvD"><iframe title="معاينة الكمبيوتر" sandbox="allow-scripts" tabindex="-1"></iframe></div></figure></div>')
+  editor.addEventListener('input',pushPreview)
+  editor.addEventListener('change',pushPreview)
+  mountPreview()
+ }
+}
+// coupons: stats per coupon + copy an auto-apply link
+function couponStats(code){
+ const used=data.orders.filter(o=>o.coupon===code&&[0,1].includes(o.status))
+ const sales=used.reduce((n,o)=>n+o.total,0)/100
+ const given=used.reduce((n,o)=>n+o.items.reduce((m,x)=>{const d=+x.discount||0;return m+(d>0&&d<100?x.price*x.q*d/(100-d):0)},0),0)
+ return {uses:used.length,sales,given:Math.round(given*100)/100}
+}
+function couponLink(code){return location.origin+'/?coupon='+encodeURIComponent(code)+'#shop'}
+function couponsPage(){
+ const a=Object.entries(data.records.coupon||{}),today=dateNow()
+ if(!a.length)return '<p>ما فيه كوبونات. أضف كوبون من زر الإضافة.</p>'
+ const rows=a.map(([k,v])=>({k,v,s:couponStats(k),st:v.end<today?'منتهي':v.start>today?'مجدول':'نشط'})).sort((x,y)=>y.s.uses-x.s.uses)
+ return '<p class="hint">يطبّق المتجر أعلى خصم بين الكوبون والعرض لكل منتج. «الخصم الممنوح» محسوب من أسعار الطلبات المدفوعة.</p><div class="tableWrap"><table class="cpTable"><thead><tr><th>الكوبون</th><th>الخصم</th><th>الفترة</th><th>الاستخدامات</th><th>المبيعات</th><th>الخصم الممنوح</th><th></th></tr></thead><tbody>'+
+  rows.map(({k,v,s,st})=>'<tr><td><bdi dir="ltr"><b>'+escapeText(k)+'</b></bdi><br><small class="'+(st==='نشط'?'ok':'pending')+'">'+st+'</small></td><td>'+num(+v.percent)+'٪</td><td><small>'+v.start+' ← '+v.end+'</small></td><td>'+num(s.uses)+'</td><td>'+riyal(s.sales)+'</td><td>'+riyal(s.given)+'</td><td class="cpAct"><button type="button" onclick="copyText(couponLink(\''+k+'\'),this)">نسخ رابط تلقائي</button>'+editButton('coupon',k)+eraseButton('coupon',k)+'</td></tr>').join('')+
+  '</tbody></table></div><p class="hint">الرابط يفتح المتجر ويعبّي الكوبون تلقائيًا في صفحة الدفع، ويتحقق منه المتجر قبل تطبيقه.</p>'
+}
+{
+ const baseExtra4=extra
+ extra=function(name){
+  if(name==='الكوبونات')return couponsPage()
+  return baseExtra4(name)
  }
 }
 

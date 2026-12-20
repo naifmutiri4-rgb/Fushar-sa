@@ -305,9 +305,19 @@ function analytics(){
  db.prepare("DELETE FROM visits WHERE last<?").run(Date.now()-90*86400000)
  return db.prepare('SELECT day,source,device,count(*) AS n,sum(last>?) AS live FROM visits GROUP BY day,source,device').all(Date.now()-300000)
 }
-const managers=['otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
+const managers=['psched','otag','skulimit','actmpl','benefit','product','expense','supplier','template','policy','review','affiliate','reward','appearance','campaign','bundle','tracking','automation']
 const shopNames=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
 function extraRecord(kind,key,v){
+ if(kind==='psched'){
+  const plans=JSON.parse(settings().prices),old=get('psched',key),T=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+  check(/^[a-z0-9]{4,16}$/.test(key)&&/^(0|[1-9]\d{0,2})$/.test(v.i||'')&&/^\d$/.test(v.d||'')&&plans[+v.i]?.[+v.d]!=null&&!gone(get('product',v.i)),'اختر منتجًا ومدة لها سعر')
+  check(/^\d{1,5}(\.\d{1,2})?$/.test(v.price||'')&&+v.price>=.01,'اكتب سعرًا صحيحًا')
+  check(T.test(v.at||'')&&(!v.until||(T.test(v.until)&&v.until>v.at)),'اكتب وقت البداية، والنهاية بعدها إن وجدت')
+  check(!old||old.state==='waiting','الجدولة بدأت. احذفها وأنشئ جدولة جديدة')
+  for(const f of Object.keys(v))if(!['i','d','price','at','until'].includes(f))delete v[f]
+  if(!v.until)delete v.until
+  v.state='waiting'
+ }
  if(kind==='skulimit')check(/^(0|[1-9]\d{0,2})-\d$/.test(key)&&/^\d{1,4}$/.test(v.limit),'اكتب حدًا من ٠ إلى ٩٩٩٩')
  if(kind==='actmpl')check(/^(0|[1-9]\d{0,2})-\d$/.test(key)&&typeof v.text==='string'&&v.text.trim()&&v.text.length<=1500,'اكتب الخطوات حتى ١٥٠٠ حرف')
  if(kind==='otag')check(/^[1-9]\d{0,8}$/.test(key)&&/^((vip|urgent|gift|replace|trial)(,(?=.)|$))+$/.test(v.tags||''),'اختر وسوم صحيحة')
@@ -353,6 +363,27 @@ function extraRecord(kind,key,v){
  if(kind==='review')check(/^[1-5]$/.test(v.rating)&&v.name?.trim()&&v.text?.trim()&&['pending','published'].includes(v.state))
  check(Object.values(v).every(x=>x.length<=(kind==='actmpl'?1500:250)&&!/[`$\\]/.test(x)))
  put(kind,key,v)
+}
+// scheduled prices, Riyadh time (UTC+3). Applied on the first request after their time.
+function applySchedules(){
+ const all=Object.entries(records('psched'))
+ if(!all.length)return
+ const now=new Date(Date.now()+10800000).toISOString().slice(0,16)
+ const plans=JSON.parse(settings().prices)
+ let changed=false
+ for(const [k,v] of all){
+  const i=+v.i,d=+v.d,label=productName(i)+' · '+(durationsOf(i)[d]||d)
+  if(v.state==='waiting'&&v.at<=now){
+   if(plans[i]?.[d]==null||gone(get('product',i))){put('psched',k,{...v,state:'done',skipped:'1'});continue}
+   const old=String(plans[i][d]);plans[i][d]=+v.price;changed=true
+   put('psched',k,{...v,old,state:v.until?'applied':'done'})
+   log('النظام','سعر مجدول · '+label+': '+old+' ← '+v.price+' ريال')
+  }else if(v.state==='applied'&&v.until&&v.until<=now){
+   if(plans[i]?.[d]!=null&&String(plans[i][d])===v.price){plans[i][d]=+v.old;changed=true;log('النظام','انتهاء سعر مجدول · '+label+': رجع إلى '+v.old+' ريال')}
+   put('psched',k,{...v,state:'done'})
+  }
+ }
+ if(changed)db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
 }
 function adminData(role,actor,prices,sid){
  const owner=role==='owner'
@@ -630,6 +661,7 @@ async function handle(req,res){
  if(live&&now-session.seen>300000)session.seen=now
  const {actor,role,expires}=live?session:{}
  const authorized=live
+ try{applySchedules()}catch(e){console.error('schedules',e.message)}
  const config=settings()
  const ownerLogin=get("security","ownerLogin")||"owner"
  const prices=JSON.parse(config.prices)
@@ -830,7 +862,7 @@ async function handle(req,res){
  }
  if(!authorized||!sessions.has(sid))return send(401,{})
  if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
- if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind)))))return send(403,{})
+ if(role!=='owner'&&path!=='/api/password'&&!(role==='catalog'&&['/api/product','/api/image','/api/rank','/api/dupproduct'].includes(path))&&!(role==='sales'&&(['/api/status','/api/reveal','/api/relink'].includes(path)||(path==='/api/record'&&['ticket','note','expiry','otag'].includes(body.kind)))))return send(403,{})
  expire()
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
@@ -889,7 +921,7 @@ async function handle(req,res){
   transaction(()=>{
    saveRecord(body,actor)
    if(body.kind==='stock')watchStock([body.key])
-   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
+   log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب',psched:'جدولة سعر'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
  }else if(path==='/api/enroll'){
   check(!get('security','otp'))
@@ -937,6 +969,31 @@ async function handle(req,res){
    db.prepare('UPDATE codes SET secret=? WHERE hash=? AND assigned IS NULL').run(seal(JSON.stringify(info)),body.hash)
    log(actor,'تعديل ملف متاح '+unit.sku)
   })
+ }else if(path==='/api/rank'){
+  transaction(()=>{
+   const plans=JSON.parse(settings().prices),order=body.order
+   check(Array.isArray(order)&&order.length<=plans.length&&new Set(order).size===order.length&&order.every(i=>Number.isInteger(i)&&i>=0&&i<plans.length&&get('product',i)&&get('product',i).state!=='deleted'))
+   order.forEach((i,pos)=>put('product',i,{...get('product',i),rank:String(pos)}))
+   log(actor,'ترتيب المنتجات')
+  })
+ }else if(path==='/api/dupproduct'){
+  const made=transaction(()=>{
+   const plans=JSON.parse(settings().prices),i=body.i
+   check(Number.isInteger(i)&&i>=0&&i<plans.length)
+   const src=get('product',i)
+   check(src&&src.state!=='deleted','المنتج غير موجود')
+   const taken=new Set(plans.map((_,k)=>(get('product',k)?.name||shopNames[k]||'').trim()))
+   let name=(src.name||productName(i)).slice(0,52)+' (نسخة)',n=2
+   while(taken.has(name))name=(src.name||productName(i)).slice(0,48)+' (نسخة '+n+++')'
+   const id=plans.length,ranks=plans.map((_,k)=>+get('product',k)?.rank||0)
+   put('product',id,{...src,name,state:'hidden',rank:String(Math.max(0,...ranks)+1)})
+   plans.push([...(plans[i]||[])])
+   db.prepare('UPDATE settings SET prices=?').run(JSON.stringify(plans))
+   for(let d=0;d<durationsOf(i).length;d++){const st=get('stock',i+'-'+d);if(st)put('stock',id+'-'+d,{qty:'0',cost:st.cost})}
+   log(actor,'نسخ منتج · '+(src.name||productName(i))+' ← '+name)
+   return {id}
+  })
+  return send(200,made)
  }else if(path==='/api/cartorder'){
   check(typeof body.key==='string'&&/^[-a-f0-9]{36}$/.test(body.key)&&Number.isInteger(body.method)&&body.method>=0&&body.method<=4)
   const made=transaction(()=>{
