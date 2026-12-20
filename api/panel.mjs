@@ -3,6 +3,7 @@ import {timingSafeEqual,randomBytes,createCipheriv,createDecipheriv,createHmac} 
 import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync,mkdirSync} from 'node:fs'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import {Readable} from 'node:stream'
+import {bootstrapLogin,verifyBootstrapPassword} from '../admin-password.mjs'
 import {createApp} from '../engine.mjs'
 
 const file='fushar/state-v1.bin'
@@ -37,7 +38,7 @@ async function run(path,req,body,raw,memo){
  const dir=mkdtempSync('/tmp/fushar-'),db=dir+'/main',folder=db+'.backups'
  try{
   const current=await get(file,{access,useCache:false})
-  if(!current&&!(path==='/api/login'&&req.method==='POST'&&body.password===process.env.ADMIN_PASSWORD&&body.name==='owner')){
+  if(!current&&!(path==='/api/login'&&req.method==='POST'&&body?.name===bootstrapLogin()&&verifyBootstrapPassword(body?.password))){
    if(path==='/admin')return [200,{'Content-Type':'text/html;charset=utf-8'},readFileSync('admin/login.html')]
    if(path==='/')return [200,{'Content-Type':'text/html;charset=utf-8'},readFileSync('index.html')]
    return [401,{},'{}']

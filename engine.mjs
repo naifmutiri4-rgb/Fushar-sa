@@ -1,36 +1,30 @@
 
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto'
+import {randomBytes, timingSafeEqual} from 'node:crypto'
 
 import {createCipheriv,createDecipheriv,createHash,createHmac} from 'node:crypto'
 import {existsSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs'
 import {fulfill,providerReady} from './provider.mjs'
 import {verifyPayment,paymentReady} from './payment.mjs'
-function strong(value){
- return typeof value==='string'&&Array.from(value).length>=8&&value.length<=300&&/\p{Nd}/u.test(value)&&/[\p{P}\p{S}]/u.test(value)
-}
+import {bootstrapLogin,bootstrapPassword,hashPw,newSalt,passwordPrefix,strong} from './admin-password.mjs'
 export function createApp(database,cloud){
 const db=new DatabaseSync(database)
 db.exec(`CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, salt TEXT, hash BLOB, prices TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, phone TEXT, method INTEGER, items TEXT, total INTEGER, status INTEGER DEFAULT 2, created TEXT DEFAULT CURRENT_TIMESTAMP)`)
 const token=()=>randomBytes(24).toString('hex')
-// Passwords: scrypt (memory-hard) at OWASP's parameters N=2^17, r=8, p=1. Salts marked v2$ use them;
-// older hashes are upgraded on the next successful login.
-const KDF={N:131072,r:8,p:1,maxmem:160*1024*1024}
-const newSalt=()=>'v2$'+token()
-const hashPw=(password,salt)=>scryptSync(password,salt,64,salt.startsWith('v2$')?KDF:{})
 const settings=()=>db.prepare('SELECT * FROM settings WHERE id=1').get()
-if(!settings()){
- const password=process.env.ADMIN_PASSWORD
- if(!strong(password)) throw Error('Set ADMIN_PASSWORD with 8+ characters, a number and a special character')
- const salt=newSalt()
- db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,hashPw(password,salt),JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
+const firstSetup=!settings()
+if(firstSetup){
+ if(!/^[a-zA-Z0-9_-]{3,24}$/.test(bootstrapLogin()))throw Error('Invalid administrator login configuration')
+ const {salt,hash}=bootstrapPassword()
+ db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,hash,JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
 }
 const sessions=new Map()
 db.exec('CREATE TABLE IF NOT EXISTS runtime(id INTEGER PRIMARY KEY, value TEXT)')
 const runtime=JSON.parse(db.prepare('SELECT value FROM runtime WHERE id=1').get()?.value||'{}')
 for(const [id,user] of runtime.users||[])if(user.expires>Date.now()){
+ if(user.role==='owner')user.actor='المالك'
  if(user.seed)user.seed=Buffer.from(user.seed.data)
  sessions.set(id,user)
 }
@@ -173,7 +167,7 @@ CREATE TABLE IF NOT EXISTS holds(id INTEGER PRIMARY KEY,deadline INTEGER);
 CREATE TABLE IF NOT EXISTS visits(visitor TEXT, day TEXT, last INTEGER, device TEXT, source TEXT, PRIMARY KEY(visitor,day));`)
 try{db.exec('ALTER TABLE codes ADD COLUMN batch TEXT')}catch{}
 const keyFile=database+'.key'
-if(!cloud&&!existsSync(keyFile)&&(db.prepare('SELECT 1 FROM codes LIMIT 1').get()||get('security','otp')))throw Error('Missing vault key')
+if(!cloud&&!existsSync(keyFile)&&(db.prepare('SELECT 1 FROM codes LIMIT 1').get()||get('security','otp')||get('security','ownerLoginSealed')))throw Error('Missing vault key')
 if(!cloud&&!existsSync(keyFile))writeFileSync(keyFile,randomBytes(32),{flag:'wx',mode:0o600})
 const vaultKey=cloud?cloud.vaultKey:readFileSync(keyFile)
 // Account data (usernames, passwords, codes, profile pins) is sealed with AES-256-GCM.
@@ -202,8 +196,21 @@ if(stockKey){
   for(const row of db.prepare('SELECT hash,secret FROM codes').all())db.prepare('UPDATE codes SET secret=? WHERE hash=?').run(seal(unseal(row.secret)),row.hash)
   const otp=get('security','otp')
   if(otp)put('security','otp',seal(unseal(Buffer.from(otp,'base64'))).toString('base64'))
+  const sealedLogin=get('security','ownerLoginSealed')
+  if(sealedLogin)put('security','ownerLoginSealed',seal(unseal(Buffer.from(sealedLogin,'base64'))).toString('base64'))
   put('migration','stockKey',mark)
   log('النظام','تشفير بيانات المخزون بمفتاح الخادم')
+ })
+}
+if(!get('security','ownerLoginSealed')){
+ const previous=get('security','ownerLogin')
+ const login=previous||(firstSetup?bootstrapLogin():'owner')
+ if(!/^[a-zA-Z0-9_-]{3,24}$/.test(login))throw Error('Invalid administrator login configuration')
+ db.exec('PRAGMA secure_delete=ON')
+ transaction(()=>{
+  put('security','ownerLoginSealed',seal(login).toString('base64'))
+  drop('security','ownerLogin')
+  if(previous)db.prepare("UPDATE audit SET actor='المالك' WHERE actor=?").run(previous)
  })
 }
 const free=sku=>db.prepare('SELECT COUNT(*) AS n FROM codes WHERE sku=? AND assigned IS NULL').get(sku).n
@@ -749,7 +756,7 @@ async function handle(req,res){
  const authorized=live
  try{applySchedules()}catch(e){console.error('schedules',e.message)}
  const config=settings()
- const ownerLogin=get("security","ownerLogin")||"owner"
+ const ownerLogin=unseal(Buffer.from(get('security','ownerLoginSealed'),'base64'))
  const prices=JSON.parse(config.prices)
  if(req.method==='GET'){
   if(/^\/image\/[a-f0-9]{64}$/.test(path)){
@@ -853,9 +860,9 @@ async function handle(req,res){
   if(limited('account',account,10,900000))return send(429,{})
   const user=name===ownerLogin?config:db.prepare('SELECT * FROM staff WHERE name=?').get(name)
   // same work and the same answer whether the name exists or not
-  const good=timingSafeEqual(hashPw(body.password,user?.salt||'v2$'+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
+  const good=timingSafeEqual(hashPw(body.password,user?.salt||passwordPrefix+'0'.repeat(48)),user?.hash||Buffer.alloc(64))&&!!user
   if(!good||(name===ownerLogin&&get('security','otp')&&!validOtp(masterKey(),body.otp)&&!useRecovery(body.otp))){hit('account',account);return send(401,{})}
-  if(!user.salt.startsWith('v2$')){
+  if(!user.salt.startsWith(passwordPrefix)){
    const salt=newSalt()
    if(name===ownerLogin)db.prepare('UPDATE settings SET salt=?,hash=? WHERE id=1').run(salt,hashPw(body.password,salt))
    else db.prepare('UPDATE staff SET salt=?,hash=? WHERE name=?').run(salt,hashPw(body.password,salt),name)
@@ -863,11 +870,12 @@ async function handle(req,res){
   attempts.pop()
   const id=token()
   for(const [key,session] of sessions)if(session.expires<=Date.now())sessions.delete(key)
-  sessions.set(id,{actor:name,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now()})
-  log(name,'دخول')
+  const sessionActor=user.role?name:'المالك'
+  sessions.set(id,{actor:sessionActor,role:user.role||'owner',expires:Date.now()+28800000,seen:Date.now()})
+  log(sessionActor,'دخول')
   {const ua=String(req.headers['user-agent']||''),os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac OS X/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'غير معروف',br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'متصفح آخر'
    const country=/^[A-Z]{2}$/.test(String(req.headers['x-vercel-ip-country']||''))?String(req.headers['x-vercel-ip-country']):''
-   emit('login.new',{actor:name,role:({owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'})[user.role||'owner']||'موظف',device:br+' · '+os,country},'login.new:'+name+':'+Date.now())
+   emit('login.new',{actor:sessionActor,role:({owner:'المالك',sales:'مبيعات',catalog:'كتالوج',view:'عرض'})[user.role||'owner']||'موظف',device:br+' · '+os,country},'login.new:'+sessionActor+':'+Date.now())
    Object.assign(sessions.get(id),{device:br+' · '+os,country,since:Date.now()})
    await flush()}
   res.setHeader('Set-Cookie','fushar='+id+'; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=28800')
@@ -994,7 +1002,7 @@ async function handle(req,res){
    check(typeof login==='string'&&/^[a-zA-Z0-9_-]{3,24}$/.test(login)&&!db.prepare('SELECT 1 FROM staff WHERE name=?').get(login),'اسم غير متاح')
    const hash=hashPw(body.password,salt)
    transaction(()=>{
-    put('security','ownerLogin',login)
+    put('security','ownerLoginSealed',seal(login).toString('base64'))
     db.prepare('UPDATE settings SET salt=?,hash=?').run(salt,hash)
    })
   }
