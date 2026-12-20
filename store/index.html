@@ -6,6 +6,8 @@
 <title>متجر فشار</title>
 <meta name="description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. باقات شهر و٣ و٦ و١٢ شهر.">
 <link rel="canonical" href="https://fushar-sa.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="فشار"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://fushar-sa.com/"><meta property="og:title" content="متجر فشار"><meta property="og:description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. باقات شهر و٣ و٦ و١٢ شهر."><meta property="og:image" content="https://fushar-sa.com/assets/popcorn.jpg"><meta property="og:image:width" content="900"><meta property="og:image:height" content="900"><meta name="twitter:card" content="summary"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "فشار", "url": "https://fushar-sa.com/", "logo": "https://fushar-sa.com/assets/popcorn.jpg"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "وش الفرق بين الباقات؟", "acceptedAnswer": {"@type": "Answer", "text": "كل الباقات فيها نفس المحتوى: القنوات المباشرة، والمباريات، والمكتبة كاملة بنفس الجودة. الفرق في المدة فقط، وكل ما طالت المدة قلّ سعر الشهر."}}, {"@type": "Question", "name": "على أي أجهزة يشتغل؟", "acceptedAnswer": {"@type": "Answer", "text": "الآيفون (٣ تطبيقات)، وApple TV، وأندرويد على الجوال والتلفزيون، ورابط لسوني وويندوز وماك."}}, {"@type": "Question", "name": "متى يوصلني الاشتراك؟", "acceptedAnswer": {"@type": "Answer", "text": "بعد ما تطلب، توصلك بيانات الدخول (اسم المستخدم وكلمة المرور) وطريقة التشغيل على جهازك."}}, {"@type": "Question", "name": "وش الجودة اللي أحصلها؟", "acceptedAnswer": {"@type": "Answer", "text": "SD وHD وFHD و4K و8K، على حسب جهازك وسرعة النت عندك."}}]}]</script>
+<!-- logo wordmark only: Alexandria subset for the letters of «فشار» -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&text=%D9%81%D8%B4%D8%A7%D8%B1&display=swap">
 <script id="th-font" async src="/admin/fonts.js"></script>
 <style>
 html,body{background:#0C0A18;margin:0}
@@ -2521,10 +2523,11 @@ h1 em,h2 em,.sv em{color:#DAFF55;font-style:normal}
 #spl .sb path{transform-box:fill-box;transform-origin:center;animation:kUp .45s cubic-bezier(.3,1.7,.5,1) 1.2s both}
 #spl .sw{font-family:"Alexandria",sans-serif!important;font-weight:800!important;font-size:84px!important}
 /* quicker intro: same steps, about half the time */
-#spl .sb{animation:sbUp .5s cubic-bezier(.2,.85,.25,1) .05s both,sbR .45s cubic-bezier(.65,0,.25,1) .8s forwards!important}
-#spl .sb circle{animation-duration:.35s!important;animation-delay:calc(.3s + var(--i)*50ms)!important}
-#spl .sb path{animation-duration:.35s!important;animation-delay:.6s!important}
-#spl .sw{animation:swIn .4s cubic-bezier(.2,.8,.2,1) 1.1s forwards!important}
+#spl .sb{animation:sbUp .45s cubic-bezier(.2,.85,.25,1) 0s both,sbR .45s cubic-bezier(.65,0,.25,1) .75s forwards!important}
+#spl .sb circle{animation-duration:.3s!important;animation-delay:calc(.12s + var(--i)*45ms)!important}
+#spl .sb path{animation:kIn .22s ease-out .5s both!important}
+@keyframes kIn{from{opacity:0}to{opacity:1}}
+#spl .sw{animation:swIn .4s cubic-bezier(.2,.8,.2,1) 1s forwards!important}
 #spl.exit{animation-duration:.4s!important}
 #shopGrid [aria-pressed=true],#picker [aria-pressed=true],.clipBox button[aria-pressed=true]{background:#DAFF55!important;color:#131124!important}
 #ppage .opts button[aria-checked=true]{background:#1E1A3A;box-shadow:inset 0 0 0 2px #DAFF55}
