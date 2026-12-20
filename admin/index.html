@@ -55,6 +55,7 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 @media print{.otools,.ofilter{display:none}}
 /* library §2 */
 .sboard{display:grid;gap:6px;overflow-x:auto;margin:6px 0 10px}
+.deck>.sboard,.deck>.tableWrap,.deck>.hcBox,.deck>.ovBox{justify-self:stretch;min-width:0;max-width:100%}
 .sb-h,.sb-r{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(6,minmax(64px,.7fr)) minmax(96px,.9fr) minmax(90px,.8fr) minmax(250px,2fr);gap:8px;align-items:center;min-width:1100px}
 .sb-h.sup,.sb-r.sup{grid-template-columns:minmax(150px,1.6fr) repeat(6,minmax(90px,1fr));min-width:820px}
 .sb-h{font-size:12.5px;opacity:.7;padding:0 12px}
@@ -79,7 +80,7 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .cust>div:first-of-type,.tick>div:first-child{flex:1;min-width:0}
 .custAct{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .custAct button,.custAct a{min-height:40px}
-.pinNote{margin:8px 0;padding:10px 12px;border-radius:10px;background:#F8C66A1f;border-inline-start:4px solid #F8C66A;color:#FCE3AE}
+.pinNote{margin:8px 0;padding:10px 12px;border-radius:10px;background:#F8C66A1f;border:1px solid #F8C66A66;color:#FCE3AE}
 .tick.late{box-shadow:inset 0 0 0 1px #FF8FA3}
 .lateT{color:#FF8FA3}
 .c360{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
@@ -89,7 +90,9 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .catalogItem[draggable=true]{cursor:grab}
 .catalogItem.dragging{opacity:.45;outline:2px dashed #AB94FF;outline-offset:2px}
 .reorder{display:inline-flex;gap:4px}
-.reorder button{min-width:40px;min-height:40px;padding:0;font-weight:700}
+.reorder button{min-width:44px;min-height:44px;padding:0;display:inline-grid;place-items:center}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin:0;vertical-align:-3px}
+.dl .ico{width:14px;height:14px;vertical-align:-2px}
 .schedBox{margin-top:22px;padding-top:14px;border-top:1px solid #ffffff1a}
 .schedHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:6px}
 .schedHead small{color:#AEABC4}
@@ -143,7 +146,8 @@ dialog label,dialog input,dialog button{display:block;width:100%;margin:10px 0}d
 .rsRow select,.rsRow button{min-height:44px}
 @media (max-width:640px){.hcRow{grid-template-columns:1fr auto}.hcRow small{grid-column:1/-1}}
 kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:6px;border:1px solid #ffffff38;background:#ffffff0d;font:600 12px/1.6 inherit;text-align:center}
-.kbdHint{margin:10px 2px 0}
+.kbdHint{margin:10px 2px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+@media (hover:none) and (pointer:coarse){.kbdHint{display:none}}
 .codeRes{display:grid;gap:4px}
 .keys{display:grid;gap:2px;margin:8px 0 12px}
 .keyRow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff12}
@@ -540,8 +544,9 @@ body.signin{display:grid;grid-template-columns:minmax(0,1fr);padding:20px;box-si
 .meters button:nth-child(3) i{background:#e58668}
 #hits button{width:100%;display:flex;justify-content:space-between;text-align:right;gap:10px;background:none;border:0;border-radius:0;border-bottom:1px solid #ffffff12;overflow-wrap:anywhere;padding:14px 4px}
 #hits{max-height:50dvh;overflow:auto}
-#launch input{width:100%;margin:12px 0}
+#launch input{width:100%;box-sizing:border-box;margin:12px 0}
 #launch .topline{justify-content:space-between}
+#launch .topline button{width:auto;margin:0;flex:none}
 #catalogRows.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(269px,100%),1fr));gap:16px;margin-top:16px}
 .tiles .catalogItem{display:flex;flex-direction:column;align-items:stretch;padding:0 0 14px;border:1px solid #ffffff20;overflow:hidden;background:#110F1F;border-radius:17px;min-width:0}
 .tiles .identity{width:100%;position:relative;min-height:170px;align-items:end;padding:16px;isolation:isolate;background:#262247;min-width:0}
@@ -1480,14 +1485,7 @@ function extra(name){
  case 'أمان الحساب':return data.role!=='owner'?'<p>تغيير كلمة المرور يخص حسابك فقط ويُنهي جلساتك السابقة.</p>':line('التحقق بخطوتين للمالك',button(data.otp?'تعطيل':'تفعيل','configureOtp()'))+button('إنهاء الجلسات الأخرى',"if(confirm('تسجيل خروج كل الجلسات الأخرى؟'))post('revoke',{})")+data.devices.map(s=>line(s.name+(s.current?' · الجلسة الحالية':''),'تنتهي '+new Date(s.expires).toLocaleString('ar-SA'))).join('')
 
  case 'المخزون':return inventory()
- case 'الكوبونات':return '<p>يطبّق المتجر أعلى خصم بين الكوبون والعرض لكل منتج.</p>'+collection('coupon',offerText)
  case 'العروض':return collection('offer',(k,v)=>offerText(names[k],v))
- case 'الدعم الفني':return collection('ticket',(k,v)=>v.subject+' · '+v.state+'<br><small>'+v.message+'</small>')
- case 'جميع العملاء':return [...new Set(orders.map(o=>o.phone))].map(phone=>{
-  const mine=orders.filter(o=>o.phone===phone)
-  const ends=mine.flatMap(o=>o.items.map((_,i)=>rec.expiry[o.id+'-'+i]?.end)).filter(Boolean).sort(),device=mine.map(o=>o.info?.device).find(Boolean)
-  return line('<bdi title="'+escapeText(phone)+'">'+escapeText(String(phone).replace(/^(.{3}).+(.{4})$/,'$1***$2'))+'</bdi> · '+money(mine.filter(o=>o.status<2))+' · '+num(mine.length)+(mine.length>1?' طلبات':' طلب')+'<br><small>'+[device?'الجهاز '+escapeText(device):'',ends.length?'ينتهي '+ends.at(-1):'',escapeText(rec.note[phone]?.text)].filter(Boolean).join(' · ')+'</small>',editButton('note',phone,'ملاحظة')+mine.map(o=>button('#'+o.id,'detail('+orders.indexOf(o)+')')).join(''))
- }).join('')||empty
  case 'المدفوعات':return ['Apple Pay','مدى','Visa','Mastercard','STC Pay'].map((m,i)=>line(m,money(paid.filter(o=>o.method===i)))).join('')+paid.map(o=>line('#'+o.id+' · '+money([o]),editButton('fees',o.id,'الرسوم · '+(rec.fees[o.id]?.amount||0)))).join('')
  case 'التقارير والأرباح':return button('تصدير Excel بصيغة CSV','exportSales()')+button('طباعة / PDF','window.print()')+profitability(paid)
  case 'الاشتراكات':return orders.map((o,k)=>o.status===1?line('#'+o.id+' · '+o.items.map(x=>names[x.id]+' '+dur(x.id)[x.d]+' × '+x.q).join('، '),button('التفاصيل','detail('+k+')')):'').join('')||empty
@@ -1496,13 +1494,11 @@ function extra(name){
   return line('#'+o.id+' · '+names[x.id]+' · '+o.phone+'<br>'+(end?end+' · '+(daysLeft(end)<0?'منتهي':'متبقي '+num(daysLeft(end))+' يوم'):'حدّد تاريخ الانتهاء'),editButton('expiry',key,'تجديد')+(end&&daysLeft(end)<=7&&data.role!=='view'?'<a class="waBtn" target="_blank" rel="noopener" href="https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. اشتراكك ('+dur(x.id)[x.d]+') '+(daysLeft(end)<0?'انتهى':'ينتهي')+' بتاريخ '+end+'. تبي نجدده لك؟')+'">تذكير بواتساب</a>':''))
  })).join('')||empty
  case 'التذكيرات':return '<p>تذكيرات داخلية لك وللفريق، مثل موعد متابعة عميل أو تجديد. حالات الطلبات والمخزون تجدها في «نظرة عامة».</p>'+collection('alert',(k,v)=>escapeText(v.date)+' · '+escapeText(v.title))
- case 'السلات المتروكة':return '<p>سلات مجهولة بعد ٣٠ دقيقة من آخر تحديث، محفوظة لمدة ٣٠ يومًا.</p>'+(entries('cart').filter(([,v])=>Date.now()-v.time>=1800000).sort((a,b)=>b[1].time-a[1].time).map(([k,v])=>line(v.lines.map(x=>'<bdi>'+escapeText(names[x.id]||'منتج محذوف')+'</bdi> ('+(dur(x.id)[x.d]||'')+') × '+num(x.q)).join('، ')+' — '+num(v.total/100)+' ريال'+(v.phone?'<br><small>الجوال <bdi dir="ltr">'+escapeText(String(v.phone).replace(/^(.{3}).+(.{4})$/,'$1***$2'))+'</bdi></small>':'<br><small>بدون رقم جوال</small>'),new Date(v.time).toLocaleDateString('ar-SA')+' '+(v.phone&&data.role!=='view'?'<a class="waMini" target="_blank" rel="noopener" href="https://wa.me/'+waNum(v.phone)+'?text='+encodeURIComponent('مرحبًا، معك فشار TV. لاحظنا إن طلبك ('+v.lines.map(x=>(names[x.id]||'')+' · '+(dur(x.id)[x.d]||'')).join('، ')+') ما اكتمل. تحتاج مساعدة في إتمام الطلب؟')+'">واتساب</a>':'')+eraseButton('cart',k))).join('')||empty)
  case 'الربط والتكامل':return integrationsPage()
  case 'الإعدادات':return line('حجز الطلب · '+(rec.policy.main?.minutes||30)+' دقيقة',editButton('policy','main'))+ line('العملة والتوقيت','ريال سعودي · توقيت الرياض<br><small>ثابتة في النظام، لأن الأسعار والفواتير والتقارير كلها مبنية عليها</small>')+line('حد انخفاض الرصيد · '+num(limit),editButton('settings','main'))
  case 'مكتبة العرض':return '<p>هذه الأعمال تظهر في صفوف البوسترات بالمتجر، مرتبة حسب التقييم. التقييم ٠ يخفي العمل من الصفوف.</p>'+data.catalog.map((title,i)=>{const r=rec.show[i]?.rating,hidden=r!==undefined&&+r===0
   return line('<img class="showthumb" alt="" '+(i<9?'':'loading="lazy" ')+'src="/assets/'+(data.slugs?.[i]||'popcorn')+'-poster.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'.webp\',\'.jpg\')}else{this.onerror=null;this.src=\'/assets/popcorn.jpg\'}">'+escapeText(rec.show[i]?.title||title)+'<small>'+(hidden?'مخفي من المتجر':r?'التقييم '+escapeText(r):'العنوان الأصلي')+'</small>',editButton('show',i)+(data.role==='owner'||data.role==='catalog'?button(hidden?'إظهار':'إخفاء',"post('record',{kind:'show',key:'"+i+"',values:{title:"+JSON.stringify(rec.show[i]?.title||title).replace(/"/g,'&quot;')+",rating:'"+(hidden?'8':'0')+"'}})"):''))}).join('')
  case 'تخصيص الواجهة':return editButton('appearance','main','اللون والإعلان')+ line(escapeText(rec.theme.main?.first||'كل اللي تبي تشوفه،')+' '+escapeText(rec.theme.main?.second||'في فشار TV.'),editButton('theme','main'))+'<a href="/" target="_blank" rel="noopener">معاينة الواجهة ↖</a>'
- case 'سجل العمليات':return data.audit.map(x=>line(escapeText(actorText(x.actor))+' · '+escapeText(auditText(x.action)),new Date(x.time.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}))).join('')||empty
  case 'الموظفون والصلاحيات':return data.role==='owner'?line('المالك','الحساب الرئيسي')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':x.role==='catalog'?'إدارة المنتجات فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
  }
 }
@@ -2108,6 +2104,7 @@ async function cartToOrder(k){
 }
 
 // ===== Library §4: products, appearance, coupons =====
+const chevron=dir=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(dir<0?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg>'
 function riyadhNow(h=0){return new Date(Date.now()+10800000+h*3600000).toISOString().slice(0,16)}
 function afterProducts(){
  const box=document.getElementById('catalogRows');if(!box)return
@@ -2118,7 +2115,7 @@ function afterProducts(){
   box.insertAdjacentHTML('afterbegin','<p class="hint dragHint">'+(plain?'اسحب أي بطاقة، أو استخدم أسهم الترتيب، وبيظهر نفس الترتيب في المتجر.':'الترتيب بالسحب يشتغل مع «الترتيب الافتراضي» وبدون بحث أو فلتر.')+'</p>')
   if(plain)items.forEach(el=>{
    el.draggable=true
-   el.querySelector('.itemActions')?.insertAdjacentHTML('afterbegin','<span class="reorder"><button type="button" aria-label="تقديم" onclick="moveProduct(this,-1)">↑</button><button type="button" aria-label="تأخير" onclick="moveProduct(this,1)">↓</button></span>')
+   el.querySelector('.itemActions')?.insertAdjacentHTML('afterbegin','<span class="reorder"><button type="button" aria-label="تقديم" onclick="moveProduct(this,-1)">'+chevron(-1)+'</button><button type="button" aria-label="تأخير" onclick="moveProduct(this,1)">'+chevron(1)+'</button></span>')
    el.ondragstart=e=>{el.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',el.dataset.i)}
    el.ondragend=()=>{el.classList.remove('dragging');saveRank()}
    el.ondragover=e=>{
@@ -2131,7 +2128,7 @@ function afterProducts(){
  }
  if(data.role==='owner')box.insertAdjacentHTML('beforeend',schedList())
 }
-let rankBusy=false,rankBefore=''
+let rankBusy=false
 function moveProduct(btn,step){
  const el=btn.closest('.catalogItem'),sib=step<0?el.previousElementSibling:el.nextElementSibling
  if(!sib||!sib.matches('.catalogItem'))return
@@ -2286,7 +2283,7 @@ function ovCompare(){
   let delta='<span class="dl flat">بدون تغيير</span>'
   if(a!==b){
    const up=a>b,good=m[4]?!up:up,pct=b?Math.round(Math.abs(a-b)/b*100):null
-   delta='<span class="dl '+(good?'good':'bad')+'">'+(up?'↑':'↓')+' '+(pct===null?'جديد':num(pct)+'٪')+'</span>'
+   delta='<span class="dl '+(good?'good':'bad')+'">'+chevron(up?-1:1)+' '+(pct===null?'جديد':num(pct)+'٪')+'</span>'
   }
   return '<div class="ovc"><small>'+m[1]+'</small><b>'+fmt(a)+'</b>'+delta+'<small class="was">'+OV_PERIODS[pr.period][1]+': '+fmt(b)+'</small></div>'
  }).join('')
@@ -2294,7 +2291,7 @@ function ovCompare(){
 let ovEditing=false
 function ovSection(){
  const pr=ovPrefs()
- const edit=ovEditing?'<div class="ovEdit" role="group" aria-label="تخصيص البطاقات">'+pr.order.map((id,k)=>{const m=OV_METRICS.find(x=>x[0]===id);return '<div class="ovRow"><label><input type="checkbox" '+(pr.hidden.includes(id)?'':'checked')+' onchange="ovToggle(\''+id+'\',this.checked)"> '+m[1]+'</label><span class="reorder"><button type="button" aria-label="تقديم '+m[1]+'" '+(k?'':'disabled')+' onclick="ovMove(\''+id+'\',-1)">↑</button><button type="button" aria-label="تأخير '+m[1]+'" '+(k<pr.order.length-1?'':'disabled')+' onclick="ovMove(\''+id+'\',1)">↓</button></span></div>'}).join('')+'</div>':''
+ const edit=ovEditing?'<div class="ovEdit" role="group" aria-label="تخصيص البطاقات">'+pr.order.map((id,k)=>{const m=OV_METRICS.find(x=>x[0]===id);return '<div class="ovRow"><label><input type="checkbox" '+(pr.hidden.includes(id)?'':'checked')+' onchange="ovToggle(\''+id+'\',this.checked)"> '+m[1]+'</label><span class="reorder"><button type="button" aria-label="تقديم '+m[1]+'" '+(k?'':'disabled')+' onclick="ovMove(\''+id+'\',-1)">'+chevron(-1)+'</button><button type="button" aria-label="تأخير '+m[1]+'" '+(k<pr.order.length-1?'':'disabled')+' onclick="ovMove(\''+id+'\',1)">'+chevron(1)+'</button></span></div>'}).join('')+'</div>':''
  return '<section class="ovBox"><div class="ovHead"><h3>مقارنة الفترات</h3><div class="ovTools"><select aria-label="الفترة" onchange="ovSet({period:this.value})">'+Object.entries(OV_PERIODS).map(([k,v])=>'<option value="'+k+'" '+(k===pr.period?'selected':'')+'>'+v[0]+' مقابل '+v[1]+'</option>').join('')+'</select><button type="button" aria-expanded="'+ovEditing+'" onclick="ovEditing=!ovEditing;mountOverview()">'+(ovEditing?'تم':'تخصيص البطاقات')+'</button></div></div>'+edit+'<div class="ovGrid">'+(ovCompare()||'<p>كل البطاقات مخفية. اضغط «تخصيص البطاقات».</p>')+'</div>'+testToggle()+'</section>'
 }
 function ovSet(patch){lsSet('fa-ov',{...ovPrefs(),...patch});mountOverview()}
@@ -2384,9 +2381,8 @@ function launcher(){
  }
  q.oninput=lookup
  q.onkeydown=e=>{
-  const all=[...out.querySelectorAll('button')],i=all.indexOf(document.activeElement)
   if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click()}
-  if(e.key==='ArrowDown'){e.preventDefault();all[0]?.focus()}
+  if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus()}
  }
  out.onkeydown=e=>{
   const all=[...out.querySelectorAll('button')],i=all.indexOf(document.activeElement)
@@ -2547,7 +2543,6 @@ const CHANGELOG=[
 function showChangelog(){
  editor.onsubmit=e=>e.preventDefault()
  editor.innerHTML='<h2>ما الجديد في اللوحة</h2>'+CHANGELOG.map(([d,t,items])=>'<section class="clog"><h3>'+t+' <small>'+d+'</small></h3><ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul></section>').join('')+'<button type="button" onclick="modal.close()">تم</button>'
- lsSet('fa-seen-log',CHANGELOG[0][0]+CHANGELOG.length)
  modal.showModal()
 }
 {
