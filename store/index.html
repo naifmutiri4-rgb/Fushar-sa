@@ -1327,6 +1327,52 @@ nav .pill{background:#131124D9;backdrop-filter:blur(24px) saturate(1.5);-webkit-
   </div>
 </section>
 
+<section class="xp" id="more" aria-labelledby="xpH" hidden>
+  <div class="wrap">
+    <h2 id="xpH">منتجات أخرى</h2>
+    <div class="xp-g" id="xpG"></div>
+  </div>
+</section>
+<dialog class="xp-sh" id="xpSh" aria-labelledby="xpShT"><div class="xp-sw">
+  <button type="button" class="xp-x" aria-label="إغلاق">×</button>
+  <div class="xp-art xp-big" aria-hidden="true"></div>
+  <div class="xp-sb"><h3 id="xpShT"></h3><p class="xp-sd"></p>
+    <div class="xp-ds" role="radiogroup" aria-label="المدة"></div>
+    <button type="button" class="btn xp-add">أضف للسلة</button>
+  </div>
+</div></dialog>
+<style>
+/* products section: one card per product, a sheet per product; grid never overlaps or stretches */
+.xp{padding:0 0 clamp(56px,8vw,100px)}
+.xp h2{margin:0 0 clamp(18px,2.4vw,28px)}
+.xp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;align-items:stretch;grid-auto-rows:1fr}
+.xp-card{display:flex;flex-direction:column;min-width:0;background:#1A1631;border-radius:16px;box-shadow:inset 0 0 0 1px #F8F7FF1a;overflow:hidden}
+.xp-art{position:relative;aspect-ratio:16/10;background:var(--c,#AB94FF);display:grid;place-items:center;overflow:hidden}
+.xp-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xp-art span{padding:0 16px;font:700 clamp(18px,2vw,22px)/1.35 "THd","THs",sans-serif;color:var(--on,#131124);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.xp-b{display:flex;flex-direction:column;gap:8px;padding:16px;flex:1;min-width:0}
+.xp-b h3{margin:0;font:700 18px/1.4 "THd","THs",sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xp-b p{margin:0;color:#B9B4D6;font-size:14px;line-height:1.7;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.xp-from{margin-top:auto;padding-top:6px;font-size:14px;color:#B9B4D6;font-variant-numeric:tabular-nums}
+.xp-from b{font-size:20px;color:#F8F7FF}
+.xp-open{min-height:44px;width:100%;border-radius:12px;background:#DAFF55;color:#131124;font:700 15px/1 "THs",sans-serif;border:0;cursor:pointer}
+.xp-sh{padding:0;border:0;border-radius:24px;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 40px);background:#120F22;color:#F8F7FF;box-shadow:0 40px 90px -30px #000,inset 0 0 0 1px #F8F7FF1a;overflow:auto}
+.xp-sh::backdrop{background:#06050Dcc;backdrop-filter:blur(6px)}
+.xp-sw{position:relative}
+.xp-x{position:absolute;top:12px;inset-inline-end:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#131124cc;color:#F8F7FF;font-size:26px;line-height:1;cursor:pointer}
+.xp-big{aspect-ratio:16/8}
+.xp-sb{display:flex;flex-direction:column;gap:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.xp-sb h3{margin:0;font:700 22px/1.4 "THd","THs",sans-serif;overflow-wrap:anywhere}
+.xp-sd{margin:0;color:#B9B4D6;line-height:1.8;overflow-wrap:anywhere;white-space:pre-line}
+.xp-ds{display:grid;gap:8px}
+.xp-ds button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:12px;border:0;background:#1A1631;box-shadow:inset 0 0 0 1px #F8F7FF1f;color:#F8F7FF;font:600 15px/1.4 "THs",sans-serif;text-align:start;cursor:pointer;font-variant-numeric:tabular-nums}
+.xp-ds button[aria-checked=true]{box-shadow:inset 0 0 0 2px #DAFF55}
+.xp-ds button b{color:#DAFF55;white-space:nowrap}
+.xp-add{min-height:48px;width:100%;justify-content:center}
+@media (max-width:700px){.xp-g{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}.xp-b{padding:12px}.xp-b h3{font-size:16px}.xp-b p{-webkit-line-clamp:2}
+ .xp-sh{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:24px 24px 0 0}}
+</style>
+
 <style>
 .barq{position:relative;padding:clamp(72px,10vw,130px) 0;overflow:hidden;isolation:isolate}
 .barq::before{content:"";position:absolute;inset:-10% -20% auto;height:80%;z-index:-1;background:radial-gradient(55% 60% at 70% 20%,#DAFF551f,transparent 70%),radial-gradient(45% 50% at 15% 60%,#AB94FF26,transparent 70%)}
@@ -1925,7 +1971,7 @@ for(const [k,product] of Object.entries(publicData.products)){
  if(index>=5){
   if(index<Object.keys(CONFIG.plans).length)continue
   const id='custom'+k
-  CONFIG.plans[id]=CONFIG.plans.netflix.map(x=>({...x,price:null}))
+  CONFIG.plans[id]=(CONFIG.plans.fushartv||CONFIG.plans.netflix).map(x=>({d:x.d,m:x.m,price:null}))
   P[index]={id,shows:[]}
  }
  if(P[index])Object.assign(P[index],{name:product.name,c:product.color,info:product})
@@ -1941,7 +1987,7 @@ const best=p=>Math.max(0,p.plans.findIndex(x=>x.best));
 const posters=p=>p.shows.slice(0,3).map(s=>AS(p.id+'/'+s.s+'-poster.jpg'));
 
 const priceH=(p,i)=>{const x=p.plans[i];return x&&x.price!=null?`<div class="pr2"><b>${fa(x.price)}</b>ريال</div>`:`<div class="pr2 ask"><b>${p.soon?'قريبًا':'السعر عند الطلب'}</b></div>`};
-const buyBtn=(p,i,c='',pg='')=>{const x=p.plans[i];if(publicData.availability[SP.indexOf(p)+'-'+i]===0)return '<button class="btn ghost add2" disabled>نفدت الكمية</button>';return x&&x.price!=null?`<button type="button" class="btn ${c}" data-buy="${p.id}"${pg}>أضف للسلة</button>`:`<span class="btn ghost off ${c}" aria-disabled="true">السعر قريب</span>`};
+const buyBtn=(p,i,c='',pg='')=>{const x=p.plans[i];return x&&x.price!=null?`<button type="button" class="btn ${c}" data-buy="${p.id}"${pg}>أضف للسلة</button>`:`<span class="btn ghost off ${c}" aria-disabled="true">السعر قريب</span>`};
 const cinema={
  netflix:['NETFLIX','كل حلقة تغيّر حساباتك','من مختبر والتر وايت إلى ألعاب البقاء','تابع تحوّل مدرّس كيمياء في Breaking Bad، أو جرّب تحل لغز اختفاء ويل مع أصدقائه في Stranger Things. وإذا ودّك بتحدّي، اختر لاعبك في Squid Game وشوف كم جولة يصمد.', ['squidgame','breakingbad','strangerthings']],
  shahid:['شاهد','حكايات من قلب الحارة','من بيوت الرياض إلى طرق المطاردة','عيش تفاصيل الحارة مع عزيزة في شارع الأعشى، وارجع مع عائلة الطيان لأيام العاصوف. وإذا تغيّر مزاجك، ادخل في مطاردة رشاش على طرق الصحراء.', ['alaasha','rashash','alasouf']],
@@ -1969,6 +2015,8 @@ const card=(p,k)=>{
  <div class="actionRow">${available?priceH(p,i)+buyBtn(p,i,'add2'):'<div class="pr2 ask"><b>السعر قريبًا</b></div><button class="btn ghost" data-open="'+p.id+'">عن الباقة</button>'}</div></article>`}
 const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
 {const FTV={id:'fushartv',name:'فشار TV',c:'#DAFF55',shows:[{s:'hotd'},{s:'got'},{s:'tlou'}],plans:CONFIG.plans.fushartv||[]};{const fi=Object.keys(CONFIG.plans).indexOf('fushartv');if(fi>=0&&!SP[fi])SP[fi]=FTV;else SP.push(FTV)}
+/* products added from the admin (custom ids) get their own section below the packages */
+SP.forEach(p=>{if(/^custom\d+$/.test(p.id))p.extra=true});
  const LOGO='<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg>';
  const D=[
   {t:'شهر',sh:'جرّب فشار TV شهر كامل: قنوات مباشرة، ومباريات، وأفلام ومسلسلات على جوالك وتلفزيونك.',
@@ -1982,7 +2030,7 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
   {t:'سنة + ٣ أشهر مجانًا',sh:'تدفع سنة، وتاخذ ١٥ شهر: ٣ أشهر هدية فوق باقة السنة، بكل القنوات والمباريات والمكتبة.',
    d:'باقة السنة مع ٣ أشهر مجانًا: ١٥ شهر من فشار TV بدفعة وحدة. القنوات المباشرة، وبثوث المباريات لموسم كامل وأكثر، ومكتبة الأفلام والمسلسلات كاملة، على جوالك وتلفزيونك وApple TV وأندرويد. اشترك مرة وحدة، وانسَ التجديد ١٥ شهر.',k:['tt3032476','tt0306414','tt11126994']}];
  const stockFor=i=>publicData.availability[Object.keys(CONFIG.plans).indexOf('fushartv')+'-'+i];
- const stockLabel=i=>stockFor(i)===0?'نفد المخزون':Number.isFinite(stockFor(i))?(stockFor(i)<=5?'متبقي '+fa(stockFor(i)):'متاح'):'';
+ const stockLabel=i=>stockFor(i)===0?'تسليم يدوي':Number.isFinite(stockFor(i))?(stockFor(i)<=5?'متبقي '+fa(stockFor(i)):'متاح'):'';
  const mp=FTV.plans[0]?.price;
  const planImages = {
    1: '1-months-projector.webp',
@@ -2005,10 +2053,10 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
  const pmo=i=>{const x=FTV.plans[i];return x.price!=null&&x.m?Math.round(x.price/x.m*10)/10:null};
  const BEST=(()=>{const g=FTV.plans.findIndex(x=>x.m===15&&x.price!=null);if(g>=0)return g;let b=-1;FTV.plans.forEach((x,i)=>{if(x.price!=null&&(b<0||x.price/x.m<FTV.plans[b].price/FTV.plans[b].m))b=i});return b<0?FTV.plans.findIndex(x=>x.m===12):b})();const GIFT=FTV.plans.findIndex(x=>x.m===15);const TT=i=>'<bdi>فشار TV</bdi> – '+D[i].t;
  $('#ftvPk').innerHTML=FTV.plans.map((x,i)=>`<div class="s-product-card-entry s-product-card-vertical ftv-card${OFF&&x.price!=null?' s-product-card-promotion':''}" data-ftv="${i}">${OFF&&x.price!=null?`<span class="s-product-card-promotion-title">خصم ${fa(OFF)}٪</span>`:''}${i===BEST?'<span class="ftv-badge">الأوفر</span>':i===GIFT?'<span class="ftv-badge gift">+٣ أشهر هدية</span>':''}
-  <button type="button" class="s-product-card-image" data-ftvo="${i}" aria-label="تفاصيل فشار TV ${D[i].t}"></button>
+  <button type="button" class="s-product-card-image" data-ftvo="${i}" aria-label="تفاصيل فشار TV ${D[i].t}">${art(i)}</button>
   <div class="s-product-card-content"><div class="s-product-card-content-main"><h3 class="s-product-card-content-title"><button type="button" data-ftvo="${i}">${TT(i)}</button></h3><p class="s-product-card-content-subtitle">${D[i].sh}</p>${stockLabel(i)?`<small class="ftv-stock">${stockLabel(i)}</small>`:''}</div>
   <div class="s-product-card-content-sub">${x.price!=null?(OFF?`<span class="s-product-card-sale-price"><b>${fa(sale(i))}</b> ريال</span><span class="s-product-card-regular-price" title="السعر قبل الخصم">${fa(x.price)}</span><span class="s-product-card-saving">وفّر ${fa(Math.round((x.price-sale(i))*100)/100)} ريال</span>`:`<span class="s-product-card-sale-price"><b>${fa(x.price)}</b> ريال</span>${old(i)?`<span class="s-product-card-old" title="مقارنة بالاشتراك الشهري">${fa(old(i))}</span>`:''}`)+`<span class="pm">${x.m>1?'يعادل '+fa(Math.round(sale(i)/x.m*10)/10)+' ريال بالشهر':'جرّب الخدمة'}</span>`:'<span class="s-product-card-sale-price"><b style="font-size:16px">السعر قريبًا</b></span>'}</div>
-  <div class="s-product-card-content-footer">${x.price!=null?`<button type="button" class="btn s-add-product-button-main" data-buy="fushartv" data-di="${i}"${stockFor(i)===0?' disabled':''}>${stockFor(i)===0?'نفد المخزون':'أضف للسلة'}</button>`:'<span class="btn ghost off" aria-disabled="true">قريبًا</span>'}<button type="button" class="more" data-ftvo="${i}">التفاصيل</button></div></div></div>`).join('');
+  <div class="s-product-card-content-footer">${x.price!=null?`<button type="button" class="btn s-add-product-button-main" data-buy="fushartv" data-di="${i}">أضف للسلة</button>`:'<span class="btn ghost off" aria-disabled="true">قريبًا</span>'}<button type="button" class="more" data-ftvo="${i}">التفاصيل</button></div></div></div>`).join('');
  /* sheet */
  const sh=document.createElement('dialog');sh.className='ftv-sh';sh.id='ftvSh';sh.setAttribute('aria-labelledby','ftvShT');
  const CART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
@@ -2023,7 +2071,7 @@ const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
  document.body.appendChild(sh);let si=0,sq=1;
  const fill=()=>{const x=FTV.plans[si];sh.querySelector('.sh-art').innerHTML=art(si,true);sh.querySelector('#ftvShT').innerHTML=TT(si);sh.querySelector('.sh-d').textContent=D[si].d;sh.querySelector('#ftvShK').innerHTML=(si===BEST?'<span class="b">الأوفر</span>':si===GIFT?'<span class="b g">+٣ أشهر هدية</span>':'')+(x.price!=null&&OFF?'<span class="b">خصم '+fa(OFF)+'٪ · '+fa(sale(si))+' ريال بدل '+fa(x.price)+'</span>':'')+(x.price!=null?'<span>'+(x.m>1?'يعادل '+fa(Math.round(sale(si)/x.m*10)/10)+' ريال بالشهر':'جرّب الخدمة شهر')+'</span>':'');
   sh.querySelectorAll('[data-sd]').forEach((b,j)=>b.setAttribute('aria-checked',j===si));sh.querySelector('#ftvShS').innerHTML=TT(si)+(sq>1?' × '+fa(sq):'');sh.querySelector('.sh-price b').textContent=x.price!=null?fa(x.price*sq):'—';sh.querySelector('.sh-price s').textContent=old(si)?fa(old(si)*sq):'';sh.querySelector('.s-quantity-input-input').value=sq;sh.querySelectorAll('[data-a]').forEach(b=>b.disabled=x.price==null||stockFor(si)===0||sq>(stockFor(si)??9))};
- const addQ=()=>{const x=FTV.plans[si];if(x.price==null||sq>(stockFor(si)??9))return;window.fusharTrack?.('add_to_cart',{value:sale(si)*sq,items:[{item_id:'fushartv-'+si,item_name:'فشار TV '+x.d,price:sale(si),quantity:sq}]});const ex=cart.find(y=>y.id==='fushartv'&&y.d===x.d);if(ex)ex.q=Math.min(9,ex.q+sq);else cart.push({id:'fushartv',name:'فشار TV',c:FTV.c,d:x.d,price:x.price,img:posters(FTV)[0]||'',q:Math.min(9,sq)});render()};
+ const addQ=()=>{const x=FTV.plans[si];if(x.price==null||sq>9)return;window.fusharTrack?.('add_to_cart',{value:sale(si)*sq,items:[{item_id:'fushartv-'+si,item_name:'فشار TV '+x.d,price:sale(si),quantity:sq}]});const ex=cart.find(y=>y.id==='fushartv'&&y.d===x.d);if(ex)ex.q=Math.min(9,ex.q+sq);else cart.push({id:'fushartv',name:'فشار TV',c:FTV.c,d:x.d,price:x.price,img:posters(FTV)[0]||'',q:Math.min(9,sq)});render()};
  const openS=i=>{si=i;sq=1;fill();sh.showModal();sh.querySelector('.sh-b').focus({preventScroll:true});sh.scrollTop=0};
  sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.sh-x')){sh.close();return}
   const d=e.target.closest('[data-sd]');if(d){si=+d.dataset.sd;fill();return}
@@ -2091,6 +2139,23 @@ const add=(id,i,btn)=>{const p=SP.find(p=>p.id===id),x=p.plans[i];if(!x||x.price
   const ex=cart.find(y=>y.id===id&&y.d===x.d);if(ex)ex.q=Math.min(9,ex.q+1);else cart.push({id,name:p.name,c:p.c,d:x.d,price:x.price,img:posters(p)[0]||'',q:1});
   const art=btn.closest('.option')?.querySelector('.word')||btn;if(btn.dataset.pg){render();const h=btn.textContent;btn.textContent='انضافت ✓';btn.classList.add('done');setTimeout(()=>{btn.textContent=h;btn.classList.remove('done')},1200);return}fly(art);render();
   const h=btn.textContent;btn.textContent='انضافت ✓';btn.classList.add('add2','done');setTimeout(()=>{btn.textContent=h;btn.classList.remove('done')},1200)};
+{const E=SP.filter(p=>p.extra&&p.info?.state!=='hidden'&&p.plans.some(x=>x.price!=null)),sec=$('#more'),g=$('#xpG'),sh=$('#xpSh');
+ const on=c=>{const n=parseInt(c.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.6?'#131124':'#F8F7FF'};
+ const artH=p=>{const im=/^(\/image\/[a-f0-9]{64}|\/assets\/[\w\/-]+\.(webp|jpe?g|png)|https:\/\/[^"'<>\s]+)$/i.test(p.info?.image||'')?p.info.image:'';return im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async">`:`<span>${esc(p.name)}</span>`};
+ const from=p=>Math.min(...p.plans.filter(x=>x.price!=null).map(x=>x.price));
+ if(sec&&g&&E.length){sec.hidden=false;
+  g.innerHTML=E.map(p=>`<article class="xp-card" style="--c:${p.c};--on:${on(p.c)}"><div class="xp-art">${artH(p)}</div><div class="xp-b"><h3><bdi>${esc(p.name)}</bdi></h3>${p.info?.description?`<p>${esc(p.info.description)}</p>`:''}<div class="xp-from">يبدأ من <b>${fa(from(p))}</b> ريال</div><button type="button" class="xp-open" data-xp="${p.id}">عرض الباقات</button></div></article>`).join('');
+  let cur=null,di=0;
+  const fill=()=>{const p=cur,ok=p.plans.map((x,j)=>[x,j]).filter(([x])=>x.price!=null);if(!ok.some(([,j])=>j===di))di=ok[0][1];
+   const a=sh.querySelector('.xp-art');a.style.setProperty('--c',p.c);a.style.setProperty('--on',on(p.c));a.innerHTML=artH(p);
+   sh.querySelector('#xpShT').innerHTML='<bdi>'+esc(p.name)+'</bdi>';sh.querySelector('.xp-sd').textContent=p.info?.description||'';
+   sh.querySelector('.xp-ds').innerHTML=ok.map(([x,j])=>`<button type="button" role="radio" aria-checked="${j===di}" data-xd="${j}"><span>${esc(x.d)}</span><b>${fa(x.price)} ريال</b></button>`).join('');
+   };
+  g.addEventListener('click',e=>{const o=e.target.closest('[data-xp]');if(!o)return;cur=SP.find(p=>p.id===o.dataset.xp);di=0;fill();sh.showModal()});
+  sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.xp-x')){sh.close();return}
+   const d=e.target.closest('[data-xd]');if(d){di=+d.dataset.xd;fill();return}
+   const b=e.target.closest('.xp-add');if(b&&cur){add(cur.id,di,b)}});
+ }}
 let opener=null;
 const openC=(o,nav=true)=>{
  if(nav&&o&&location.hash!=='#cart')history.pushState({cart:true},'','#cart');
@@ -2383,9 +2448,14 @@ html.srj .sr.sr-in{opacity:1;transform:none}
 .nums li{padding:4px 14px;border-radius:0;background:none;box-shadow:none;font-size:14.5px;font-variant-numeric:tabular-nums}
 .nums li+li{border-inline-start:1px solid #F8F7FF1f}.nums b{font-size:15.5px}
 @media (max-width:700px){.nums{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;row-gap:6px;padding:10px 4px}.nums li+li{border:0}.nums li:last-child{grid-column:1/-1;justify-content:center}}
-.ftv-g{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
-.ftv-g>.ftv-card{flex:0 1 calc((100% - 32px)/3);min-width:0}
-.ftv-card .s-product-card-image{display:none}
+/* equal rows and columns: 3 per row on desktop, 2 on phones, a short last row sits centred */
+.ftv-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
+.ftv-g>.ftv-card{grid-column:span 2;min-width:0}
+.ftv-g>.ftv-card:nth-child(3n+1):nth-last-child(2){grid-column:2/span 2}
+.ftv-g>.ftv-card:nth-child(3n+1):last-child{grid-column:3/span 2}
+/* plan pictures are back on every card, square and cropped to the card corners */
+.ftv-card .s-product-card-image{display:block;width:100%;aspect-ratio:1;border-radius:16px 16px 0 0;overflow:hidden;background:#131124}
+.ftv-card .s-product-card-image .ftv-art,.ftv-card .s-product-card-image img{display:block;width:100%;height:100%;object-fit:cover}
 .s-product-card-entry.ftv-card{background:#1A1631;border-radius:16px;box-shadow:inset 0 0 0 1px #F8F7FF1a}
 .s-product-card-entry.ftv-card.best{box-shadow:inset 0 0 0 2px #DAFF55}
 .ftv-card.best .s-add-product-button-main{background:#DAFF55!important;color:#131124!important}
@@ -2393,7 +2463,7 @@ html.srj .sr.sr-in{opacity:1;transform:none}
 .ftv-card .s-product-card-old,.sh-price s{color:#B9B4D6!important;text-decoration-color:#FF5C7A;text-decoration-thickness:1.5px}
 .ftv-card .more,.ftv-card .s-add-product-button-main{min-height:44px}
 .ftv-assure{margin:10px 0 0;font-size:12.5px;color:#B9B4D6;text-align:center}
-@media (max-width:900px){.ftv-g{gap:12px}.ftv-g>.ftv-card{flex-basis:calc((100% - 12px)/2)}}
+@media (max-width:900px){.ftv-g{gap:12px}.ftv-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ftv-g>.ftv-card,.ftv-g>.ftv-card:nth-child(3n+1):nth-last-child(2){grid-column:span 2}.ftv-g>.ftv-card:nth-child(odd):last-child{grid-column:2/span 2}}
 @media (max-width:820px){input,select,textarea{font-size:16px!important}}
 </style>
 <div class="tab2" id="tab2" role="navigation" aria-label="التنقل">

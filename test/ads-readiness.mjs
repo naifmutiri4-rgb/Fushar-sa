@@ -49,6 +49,7 @@ async function round(label,waves){
   const dupA=await pay(ok[0].data.id),dupB=await pay(ok[0].data.id)
   const assigned=db.prepare('SELECT assigned FROM codes WHERE assigned IS NOT NULL').all().map(r=>r.assigned)
   const delivered=db.prepare('SELECT COUNT(*) n FROM orders WHERE status=1').get().n
+  const manual=db.prepare('SELECT COUNT(*) n FROM orders WHERE status=0').get().n
   // a paid order whose code vanished must fall back to manual, not fail the payment
   const extra=randomBytes(12),c2=createCipheriv('aes-256-gcm',vaultKey,extra)
   db.prepare('INSERT INTO codes(hash,sku,secret) VALUES(?,?,?)').run(randomUUID(),sku,Buffer.concat([extra,c2.update('late|late|0'),c2.final(),c2.getAuthTag()]))
@@ -66,7 +67,7 @@ async function round(label,waves){
   const visits=await Promise.all(Array.from({length:100},async()=>{const t=performance.now(),r=await realFetch(origin);await r.text();return {status:r.status,ms:performance.now()-t}}))
   return {label,
    orders:{total:orders.length,accepted:ok.length,refused:refused.length,refusedReasons:reasons,...stat(orders.map(o=>o.ms))},
-   payments:{sent:pays.length,ok:pays.filter(p=>p.status===200).length,delivered,duplicateCodes:assigned.length-new Set(assigned).size,...stat(pays.map(p=>p.ms))},
+   payments:{sent:pays.length,ok:pays.filter(p=>p.status===200).length,delivered,manual,duplicateCodes:assigned.length-new Set(assigned).size,...stat(pays.map(p=>p.ms))},
    idempotency:{replay1:dupA.data.duplicate===true,replay2:dupB.data.duplicate===true,deliveredAfterReplays:db.prepare('SELECT COUNT(*) n FROM orders WHERE status=1').get().n},
    manualFallback:{paymentStatus:latePay.status,orderStatus:lateStatus},
    tamper:{wrongTotal:t1.status,fakeCoupon:t2.status,negativeQty:t3.status,underpaidWebhook:t4.status,underpaidOrderState:t4paid,forgedSignature:t5.status},
@@ -77,7 +78,8 @@ const a=await round('5 waves x 10',[10,10,10,10,10])
 const b=await round('50 at once',[50])
 console.log(JSON.stringify([a,b],null,1))
 for(const r of [a,b]){
- assert.equal(r.orders.accepted,40);assert.equal(r.payments.delivered,40);assert.equal(r.payments.duplicateCodes,0)
+ // 40 codes in stock: all 50 orders sell, 40 get a code, 10 wait for manual delivery
+ assert.equal(r.orders.accepted,50);assert.equal(r.payments.delivered,40);assert.equal(r.payments.manual,10);assert.equal(r.payments.duplicateCodes,0)
  assert.ok(r.idempotency.replay1&&r.idempotency.replay2);assert.equal(r.idempotency.deliveredAfterReplays,40)
  assert.equal(r.manualFallback.paymentStatus,200);assert.equal(r.manualFallback.orderStatus,0)
  assert.equal(r.visits.ok,100)
