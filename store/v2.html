@@ -64,32 +64,31 @@ nav .pill{border:1px solid transparent;background:linear-gradient(rgba(19,17,36,
  .v2feats li{font-size:14px}
  .v2rule{height:40px;margin-top:24px}
 }
-/* ===== Why Fushar TV: a centered heading between hairlines, then one quiet row of features, each an icon, a title and a line ===== */
-.why-l.v2off{display:none}
-.why-h.v2c{display:grid;grid-template-columns:minmax(0,1fr);width:100%;justify-items:center;text-align:center;gap:6px;margin-bottom:clamp(30px,4vw,48px)}
-.why-h.v2c h2{justify-self:stretch;display:flex;align-items:center;width:100%;white-space:nowrap}
-.why-h.v2c h2 em{margin-inline-start:.25em}
-.why-h.v2c h2::before{margin-inline-end:clamp(14px,2vw,26px)}.why-h.v2c h2::after{margin-inline-start:clamp(14px,2vw,26px)}
-.why-h.v2c h2::before,.why-h.v2c h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(248,247,255,0),rgba(248,247,255,.22))}
-.why-h.v2c h2::after{background:linear-gradient(270deg,rgba(248,247,255,0),rgba(248,247,255,.22))}
-.why-h.v2c p{max-width:32em}
-.why-g.v2c{grid-template-columns:1fr}
-.why-g.v2c .app{max-width:720px;width:100%;margin:0 auto;position:relative;top:0}
-.v2ft{list-style:none;margin:0 0 clamp(36px,5vw,64px);padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3vw,40px) clamp(16px,2.4vw,32px)}
-.v2ft li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
-.v2ft svg{width:56px;height:56px;margin-bottom:8px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.v2ft .s{stroke:#DAFF55;stroke-width:1.7}
-.v2ft .t{fill:#DAFF55;font:800 13px/1 "THd","THs",system-ui;letter-spacing:.02em}
-.v2ft .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:1.7}
-.v2ft li:nth-child(even) .s{stroke:#AB94FF}.v2ft li:nth-child(even) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
-.v2ft b{font:700 clamp(17px,1.5vw,20px)/1.4 "THd","THs",system-ui;color:#fff}
-.v2ft p{margin:0;color:var(--mute,#A9A4C9);font-size:14.5px;line-height:1.75;max-width:22em}
+/* ===== Features ticker: the why section is gone, its five features run as one moving strip ===== */
+.v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;padding-inline-start:max(12px,2vw);border-block:1px solid rgba(248,247,255,.1)}
+.v2tk-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.v2tk-r{display:flex;width:max-content}
+.v2tk ul{display:flex;align-items:center;list-style:none;margin:0;padding:0;flex:none}
+.v2tk li{display:flex;align-items:center;gap:12px;white-space:nowrap;font:700 clamp(17px,1.8vw,22px)/1.3 "THd","THs",system-ui;color:#fff}
+.v2tk li::after{content:"";width:7px;height:7px;border-radius:2px;rotate:45deg;background:#DAFF55;margin-inline:clamp(26px,3.4vw,48px)}
+.v2tk li:nth-child(even)::after{background:#AB94FF}
+.v2tk li svg{width:34px;height:34px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.v2tk .s{stroke:#DAFF55;stroke-width:2}
+.v2tk .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
+.v2tk li:nth-child(even) .s{stroke:#AB94FF}.v2tk li:nth-child(even) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
+.v2tk .t{fill:#DAFF55;font:800 14px/1 "THd","THs",system-ui}
+.v2tk-p{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+ background:rgba(19,17,36,.92);border:1px solid rgba(248,247,255,.16);color:#F8F7FF}
+.v2tk .v2tk-p svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.v2tk-p:focus-visible{outline:2px solid #DAFF55;outline-offset:2px}
+.v2tk-p .pl{display:none}.v2tk.paused .v2tk-p .pl{display:block}.v2tk.paused .v2tk-p .pa{display:none}
 @media (prefers-reduced-motion:no-preference){
- .v2ft li{opacity:0;translate:0 12px;transition:opacity .7s var(--v2-soft),translate .7s var(--v2-ease);transition-delay:calc(var(--i)*90ms)}
- .v2ft.on li{opacity:1;translate:0 0}
+ .v2tk-r{animation:v2tk 60s linear infinite}
+ .v2tk:hover .v2tk-r,.v2tk:focus-within .v2tk-r,.v2tk.paused .v2tk-r{animation-play-state:paused}
 }
-@media (max-width:980px){.v2ft{grid-template-columns:repeat(6,minmax(0,1fr))}.v2ft li{grid-column:span 2}.v2ft li:nth-child(4){grid-column:2/span 2}}
-@media (max-width:640px){.v2ft{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 14px}.v2ft li,.v2ft li:nth-child(4){grid-column:span 2}.v2ft li:nth-child(5){grid-column:2/span 2}.v2ft svg{width:48px;height:48px}.v2ft b{font-size:16px}.v2ft p{font-size:13.5px}}
+@keyframes v2tk{to{translate:50% 0}}
+@media (prefers-reduced-motion:reduce){.v2tk-v{overflow-x:auto}.v2tk-r>ul+ul,.v2tk-p{display:none}}
+@media (max-width:640px){.v2tk li{font-size:16px;gap:10px}.v2tk li svg{width:28px;height:28px}.v2tk-r{animation-duration:44s}.v2tk-p{width:40px;height:40px}}
 /* ===== Everything you need: glass frame, and on phones each point gets its own keyword tile ===== */
 .mf{border:1px solid transparent;background:linear-gradient(#0D0B1B,#0D0B1B) padding-box,var(--v2-hair) border-box;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
 .mf-i+.mf-i{border-color:rgba(248,247,255,.09)}
@@ -130,9 +129,25 @@ html.v2tab .cbar{display:none!important}
    ul.innerHTML=items.map(t=>'<li>'+chev+'<span></span></li>').join('');ul.querySelectorAll('span').forEach((s,i)=>s.textContent=items[i])
    hero.querySelector('.hc').append(ul);ul.insertAdjacentHTML('afterend','<span class="v2rule" aria-hidden="true"></span>');trust.classList.add('v2moved')}}
  const fin=document.querySelector('.finale .btn');if(fin){fin.classList.add('v2g');fin.insertAdjacentHTML('beforeend',arrow)}
+ // why: the section goes, and its five features become one moving strip in its place (same id, so links still land here)
+ const why=document.getElementById('show'),wl=document.getElementById('whyL')
+ if(why&&wl){const titles=[...wl.querySelectorAll('.why-t b')].map(b=>b.textContent.trim())
+  if(titles.length===5){
+   const ic=[
+    '<rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text>',
+    '<path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/>',
+    '<path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/>',
+    '<rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/>',
+    '<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']
+   const list=hide=>'<ul'+(hide?' aria-hidden="true"':'')+'>'+titles.map((t,i)=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+ic[i]+'</svg><span></span></li>').join('')+'</ul>'
+   const sec=document.createElement('section');sec.id='show';sec.className='v2tk';sec.setAttribute('aria-label','مميزات فشار TV')
+   sec.innerHTML='<button type="button" class="v2tk-p" aria-label="إيقاف الشريط" aria-pressed="false"><svg class="pa" viewBox="0 0 14 14"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><svg class="pl" viewBox="0 0 14 14"><path d="M12 7L3 1.5v11z"/></svg></button><div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+list(true)+list(true)+'</div></div>'
+   sec.querySelectorAll('li span').forEach((s,i)=>s.textContent=titles[i%5])
+   const btn=sec.querySelector('.v2tk-p');btn.addEventListener('click',()=>{const on=sec.classList.toggle('paused');btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?'تشغيل الشريط':'إيقاف الشريط')})
+   why.replaceWith(sec)}}
  // sections: a hairline at the top and a downward reveal for the heading
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v2on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'}):null
- document.querySelectorAll('main>section:not(.trust):not(.poem)').forEach(sec=>{
+ document.querySelectorAll('main>section:not(.trust):not(.poem):not(.v2tk)').forEach(sec=>{
   sec.classList.add('v2sec');sec.insertAdjacentHTML('afterbegin','<span class="v2rule" aria-hidden="true"></span>')
   const h=sec.querySelector('h2');if(h&&!h.closest('dialog,.auw')){h.classList.add('v2wipe');io?io.observe(h):h.classList.add('v2on')}
   io?io.observe(sec):sec.classList.add('v2on')})
@@ -145,24 +160,6 @@ html.v2tab .cbar{display:none!important}
   video.addEventListener('playing',go,{once:true});video.addEventListener('error',go,{once:true});if(reduce.matches)go()
  }
 
- // why: the five feature rows become one centered row of icon, title and line
- const wl=document.getElementById('whyL')
- if(wl){const rows=[...wl.querySelectorAll('.why-r')]
-  if(rows.length===5){
-   const ic=[
-    '<rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text>',
-    '<path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/>',
-    '<path class="f" d="M28 8L50 19 28 30 6 19z"/><path class="s" d="M6 28l22 11 22-11M6 37l22 11 22-11"/>',
-    '<rect class="f" x="6" y="10" width="44" height="40" rx="6"/><path class="s" d="M6 21h44M18 5v10M38 5v10M28 28v14M21 35h14"/>',
-    '<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']
-   const ul=document.createElement('ul');ul.className='v2ft'
-   rows.forEach((r,i)=>{const li=document.createElement('li');li.style.setProperty('--i',i)
-    li.innerHTML='<svg viewBox="0 0 56 56" aria-hidden="true">'+ic[i]+'</svg>';li.append(...r.querySelector('.why-t').cloneNode(true).childNodes);ul.append(li)})
-   const g=wl.closest('.why-g'),h=g&&g.previousElementSibling
-   if(g){g.classList.add('v2c');g.before(ul);if(h&&h.classList.contains('why-h'))h.classList.add('v2c')}else wl.after(ul)
-   wl.classList.add('v2off')
-   if('IntersectionObserver' in window){const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){ul.classList.add('on');o.disconnect()}},{threshold:.25});o.observe(ul)}else ul.classList.add('on')
-  }}
  // phones show the cart in the bottom tab bar, so the floating cart bubble would be a second copy
  const tab=document.getElementById('tab2'),tabSync=()=>document.documentElement.classList.toggle('v2tab',!!tab&&getComputedStyle(tab).display!=='none')
  tabSync();addEventListener('resize',tabSync)
