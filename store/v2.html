@@ -82,6 +82,41 @@ html.pm #poem .hl.v2lit{text-shadow:0 0 .55em rgba(218,255,85,.45)}
 html.pm #poem cite,html.pm #poem.on cite{opacity:0;transform:translateY(10px);transition:opacity .6s var(--v2-soft),transform .6s var(--v2-ease);transition-delay:0s}
 html.pm #poem cite.v2lit{opacity:1;transform:none}
 @media (max-width:700px){#poem .ln{font-size:min(44px,calc((100vw - 40px)/7.2))!important}}
+/* ===== Why Fushar TV: the real app on an iPad, the strip's points in two columns under it ===== */
+.v2app{padding:clamp(64px,9vw,120px) 0 clamp(56px,8vw,104px)}
+.v2app-h{text-align:center;margin-bottom:clamp(30px,4.5vw,56px)}
+.v2app-h h2{margin:0 0 10px;font-size:clamp(32px,4.4vw,56px);line-height:1.25}.v2app-h h2 em{font-style:normal;color:#DAFF55}
+.v2app-h p{margin:0 auto;max-width:30em;color:#A9A4C9;font-size:16px;line-height:1.75}
+.v2pad{position:relative;margin:0 auto;width:min(960px,100%);perspective:1600px}
+.v2pad::before{content:"";position:absolute;inset:12% 6% -6%;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.55;
+ background:radial-gradient(closest-side,rgba(171,148,255,.55),rgba(171,148,255,0)),radial-gradient(closest-side at 70% 60%,rgba(218,255,85,.32),rgba(218,255,85,0))}
+.v2pad-b{position:relative;padding:clamp(10px,2.1%,20px);border-radius:clamp(22px,4%,40px);background:linear-gradient(160deg,#2A2840,#0E0D18 45%,#1B1930);
+ box-shadow:inset 0 0 0 1px rgba(248,247,255,.16),inset 0 0 0 3px #0A0912,0 50px 90px -40px rgba(0,0,0,.95)}
+.v2pad-cam{position:absolute;top:calc(clamp(10px,2.1%,20px)/2);left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#26243A;box-shadow:inset 0 0 0 1.5px #3B3858}
+.v2pad-s{position:relative;aspect-ratio:1600/1062;border-radius:clamp(10px,1.8%,18px);overflow:hidden;background:#131124}
+.v2pad-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--v2-soft)}
+.v2pad-s img.on{opacity:1}
+.v2pad-s::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%)}
+.v2pad-d{display:flex;justify-content:center;gap:2px;margin-top:14px}
+.v2pad-d button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
+.v2pad-d i{display:block;width:8px;height:8px;border-radius:9px;background:rgba(248,247,255,.25);transition:width .4s var(--v2-ease),background .3s}
+.v2pad-d button[aria-current] i{width:26px;background:#DAFF55}
+.v2pad-d button:focus-visible{outline:2px solid #DAFF55;outline-offset:-6px}
+.v2app-l{list-style:none;margin:clamp(30px,4vw,48px) auto 0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,56px)}
+.v2app-l li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(248,247,255,.1);font:700 clamp(15px,1.5vw,19px)/1.45 "THd","THs",system-ui;color:#F8F7FF}
+.v2app-l svg{width:34px;height:34px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.v2app-l .s{stroke:#DAFF55;stroke-width:2}.v2app-l .f{fill:rgba(171,148,255,.28);stroke:#AB94FF;stroke-width:2}
+.v2app-l li:nth-child(4n+2) .s,.v2app-l li:nth-child(4n+3) .s{stroke:#AB94FF}
+.v2app-l li:nth-child(4n+2) .f,.v2app-l li:nth-child(4n+3) .f{fill:rgba(218,255,85,.2);stroke:#DAFF55}
+.v2app-l .t{fill:#DAFF55;font:800 14px/1 "THd","THs",system-ui}
+@media (prefers-reduced-motion:no-preference){
+ .v2pad-b{transform:rotateX(14deg) translateY(30px) scale(.96);opacity:.4;transform-origin:50% 100%;transition:transform 1.2s var(--v2-ease),opacity 1s var(--v2-soft)}
+ .v2app.in .v2pad-b{transform:none;opacity:1}
+ .v2app-l li{opacity:0;translate:0 10px;transition:opacity .6s var(--v2-soft),translate .6s var(--v2-ease)}
+ .v2app.in .v2app-l li{opacity:1;translate:0 0}
+ .v2app.in .v2app-l li:nth-child(n+3){transition-delay:.08s}.v2app.in .v2app-l li:nth-child(n+5){transition-delay:.16s}.v2app.in .v2app-l li:nth-child(n+7){transition-delay:.24s}.v2app.in .v2app-l li:nth-child(n+9){transition-delay:.32s}
+}
+@media (max-width:640px){.v2app-l li{gap:10px;padding:13px 0;font-size:14px;align-items:flex-start}.v2app-l svg{width:26px;height:26px}.v2pad-b{padding:8px;border-radius:20px}.v2pad-s{border-radius:12px}.v2pad-cam{top:4px}}
 /* ===== Features ticker: the why and "everything you need" sections are gone, their points run as one moving strip ===== */
 .v2tk{position:relative;display:flex;align-items:center;gap:6px;padding:clamp(18px,2.4vw,28px) 0;border-block:1px solid rgba(248,247,255,.14);background:rgba(12,10,24,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 .v2tk-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -148,8 +183,7 @@ html.v2tab .cbar{display:none!important}
  const drop=el=>{if(!el)return;el.querySelectorAll('style').forEach(st=>document.head.append(st));return el}
  drop(document.getElementById('barq'))?.remove()
  const why=document.getElementById('show')
- if(why){
-  const F=[
+ const F=[
    ['جودة لين 8K','<rect class="f" x="5" y="9" width="46" height="31" rx="5"/><path class="s" d="M20 48h16M28 40v8"/><text class="t" x="28" y="30" text-anchor="middle" direction="ltr">8K</text>'],
    ['تستلم اشتراكك فورًا','<path class="f" d="M31 5L11 31h14l-3 20 22-28H29z"/>'],
    ['مكتبة أفلام ومسلسلات ضخمة','<rect class="f" x="6" y="18" width="44" height="32" rx="5"/><path class="s" d="M6 18l40-11 2 7-40 11M16 15l5 6M28 12l5 6M23 31v11l10-5.5z"/>'],
@@ -159,6 +193,7 @@ html.v2tab .cbar{display:none!important}
    ['ثابت ومستقر طول الوقت','<circle class="f" cx="28" cy="44" r="5"/><path class="s" d="M17 34a16 16 0 0122 0M10 26a26 26 0 0136 0M3 18a36 36 0 0150 0"/>'],
    ['على كل أجهزتك','<rect class="f" x="3" y="9" width="36" height="25" rx="4"/><path class="s" d="M14 44h14M21 34v10"/><rect class="f" x="40" y="18" width="13" height="28" rx="3"/>'],
    ['نتابع معك لين يشتغل','<path class="s" d="M10 33v-6a18 18 0 0136 0v6"/><rect class="f" x="6" y="31" width="10" height="15" rx="4"/><rect class="f" x="40" y="31" width="10" height="15" rx="4"/><path class="s" d="M45 46c0 4-4 6-10 6h-4"/>']]
+ if(why){
   const list=hide=>'<ul'+(hide?' aria-hidden="true"':'')+'>'+F.map(f=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+f[1]+'</svg><span></span></li>').join('')+'</ul>'
   const sec=document.createElement('section');sec.id='show';sec.className='v2tk';sec.setAttribute('aria-label','مميزات فشار TV')
   sec.innerHTML='<div class="v2tk-v"><div class="v2tk-r">'+list(false)+list(true)+'</div></div>'
@@ -169,6 +204,27 @@ html.v2tab .cbar{display:none!important}
   if(hero&&shop&&wall&&tk){const css=shop.nextElementSibling?.tagName==='STYLE'?shop.nextElementSibling:null
    const after=(ref,...n)=>ref.after(...n.filter(Boolean))
    after(document.querySelector('.trust')||hero,poem,tk);after(tk,wall);after(wall,shop,css)}}
+ // why Fushar TV: the app itself on an iPad, then the strip's points in two columns
+ {const tk=document.getElementById('show')
+  if(tk){const shots=[1,2,3,4].map(i=>'/assets/app/screen-'+i+'.webp')
+   const sec=document.createElement('section');sec.className='v2app';sec.id='why2';sec.setAttribute('aria-labelledby','v2appT')
+   sec.innerHTML='<div class="wrap"><div class="v2app-h"><h2 id="v2appT">ليش <em>فشار TV؟</em></h2><p>اللي يميّز اشتراكك معنا، من أول طلب لين تشغّله على جهازك.</p></div>'
+    +'<figure class="v2pad" aria-label="شاشات من تطبيق فشار TV"><div class="v2pad-b"><span class="v2pad-cam" aria-hidden="true"></span><div class="v2pad-s">'
+    +shots.map((u,i)=>'<img src="'+u+'" alt="'+(i?'':'الصفحة الرئيسية في تطبيق فشار TV')+'"'+(i?' aria-hidden="true" loading="lazy"':'')+' decoding="async" width="1600" height="1062"'+(i?'':' class="on"')+'>').join('')
+    +'</div></div></figure>'
+    +'<div class="v2pad-d" role="group" aria-label="الشاشات">'+shots.map((_,i)=>'<button type="button" aria-label="الشاشة '+(i+1)+'"'+(i?'':' aria-current="true"')+'><i></i></button>').join('')+'</div>'
+    +'<ul class="v2app-l">'+F.map(f=>'<li><svg viewBox="0 0 56 56" aria-hidden="true">'+f[1]+'</svg><span></span></li>').join('')+'</ul></div>'
+   sec.querySelectorAll('.v2app-l span').forEach((x,i)=>x.textContent=F[i][0])
+   tk.after(sec)
+   const imgs=[...sec.querySelectorAll('.v2pad-s img')],dots=[...sec.querySelectorAll('.v2pad-d button')],pad=sec.querySelector('.v2pad')
+   let cur=0,timer=0,seen=false,hold=false
+   const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((m,j)=>m.classList.toggle('on',j===cur));dots.forEach((d,j)=>d.toggleAttribute('aria-current',j===cur))}
+   const run=()=>{clearInterval(timer);if(seen&&!hold&&!reduce.matches)timer=setInterval(()=>show(cur+1),4200)}
+   dots.forEach((d,j)=>d.addEventListener('click',()=>{show(j);run()}))
+   pad.addEventListener('pointerenter',()=>{hold=true;run()});pad.addEventListener('pointerleave',()=>{hold=false;run()})
+   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)sec.classList.add('in');run()},{threshold:.3}).observe(pad)
+   else{sec.classList.add('in');seen=true;run()}
+  }}
  // sections: a hairline at the top and a downward reveal for the heading
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v2on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'}):null
  document.querySelectorAll('main>section:not(.trust):not(.poem):not(.v2tk)').forEach(sec=>{

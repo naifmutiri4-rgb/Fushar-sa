@@ -790,7 +790,7 @@ async function handle(req,res){
   }
   if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.jpg$/.test(path))return file('assets/'+path.split('/').pop(),'image/jpeg')
   if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.webp$/.test(path))return file('assets/'+path.split('/').pop(),'image/webp')
-  {const m=path.match(/^\/assets\/(library|ftv\/plans)\/([a-zA-Z0-9_-]+)\.webp$/);if(m)return file('assets/'+m[1]+'/'+m[2]+'.webp','image/webp')}
+  {const m=path.match(/^\/assets\/(library|app|ftv\/plans)\/([a-zA-Z0-9_-]+)\.webp$/);if(m)return file('assets/'+m[1]+'/'+m[2]+'.webp','image/webp')}
   if(path==='/assets/premium.mp4')return file('assets/premium.mp4','video/mp4')
   if(path==='/assets/neural.mp4')return file('assets/neural.mp4','video/mp4')
   if(path==='/assets/how.mp4'||path==='/how.mp4'||path==='/store/how.mp4')return file('assets/how.mp4','video/mp4')
