@@ -367,6 +367,8 @@ function extraRecord(kind,key,v){
   check(/^#[a-f0-9]{6}$/i.test(v.color),'اكتب اللون الأساسي بصيغة #RRGGBB')
   for(const f of ['second','bg','surface','text'])if(v[f])check(/^#[a-f0-9]{6}$/i.test(v[f]),'اكتب الألوان بصيغة #RRGGBB')
   if(v.font)check(['thmanyah','alexandria'].includes(v.font))
+  if(v.moreOn)check(['on','off'].includes(v.moreOn))
+  if(v.moreTitle)check(typeof v.moreTitle==='string'&&v.moreTitle.trim().length<=40,'عنوان القسم ٤٠ حرفًا كحد أقصى')
   if(v.logo)check(/^\/image\/[a-f0-9]{64}$/.test(v.logo)||/^https:\/\/[a-z0-9./_%-]+$/i.test(v.logo),'رابط الشعار غير صالح')
  }
  if(kind==='tracking'){
