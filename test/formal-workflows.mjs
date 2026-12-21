@@ -109,6 +109,28 @@ try{
  record('claim',claimKey,{id:3,exp:Date.now()+10000})
  assert.equal((await request('claim',{token:claim,id:2,unit:0,action:'view'})).status,404)
  assert.equal((await request('claim',{token:claim,id:3,unit:0,action:'view'})).body.value.code,'fixture-provider-result')
+ const lookup=async cookie=>(await request('claim',{subscriptions:true},{cookie})).body.subscriptions
+ const cookie='ftvc='+claim
+ assert.deepEqual(await lookup(cookie),[]) // other product
+ db.prepare('UPDATE orders SET items=? WHERE id=3').run(JSON.stringify([{id:5,d:4,q:1},{id:5,d:1,q:2}]))
+ record('delivery',3,'2026-01-01')
+ record('expiry','3-0',{end:'2027-04-01'})
+ record('expiry','3-1',{end:'2026-04-01'})
+ assert.deepEqual(await lookup(''),[])
+ const subs=await lookup(cookie+'.'+claim)
+ assert.equal(subs.length,2)
+ assert.deepEqual(subs.map(s=>s.end),['2027-04-01','2026-04-01'])
+ assert.equal(subs[0].start,'2026-01-01')
+ assert.deepEqual(Object.keys(subs[0]).sort(),['d','end','id','q','start','status','today'])
+ for(const state of [0,2,3,4]){
+  db.prepare('UPDATE orders SET status=? WHERE id=3').run(state)
+  const rows=await lookup(cookie)
+  assert.equal(rows.length,state<3?2:0)
+  assert.ok(rows.every(s=>s.start===null&&s.end===null))
+ }
+ db.prepare('UPDATE orders SET status=1 WHERE id=3').run()
+ record('claim',claimKey,{id:3,exp:Date.now()-1})
+ assert.deepEqual(await lookup(cookie),[])
  db.prepare("DELETE FROM records WHERE kind='claim' AND k=?").run(claimKey)
  assert.equal((await request('claim',{token:claim})).status,404)
 

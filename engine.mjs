@@ -1002,6 +1002,22 @@ async function handle(req,res){
    log('العميل',(body.action==='copy'?'نسخ':'عرض')+' بيانات الاشتراك · طلب #'+body.id)
    return send(200,{value})
   }
+  if(body.subscriptions===true){
+   const subscriptions=[],day=today()
+   const lookup=db.prepare('SELECT id,status,items FROM orders WHERE id=? AND status IN (0,1,2)')
+   for(const id of new Set(found.map(c=>c.id))){
+    const order=lookup.get(id)
+    if(!order)continue
+    const delivered=order.status===1
+    const start=delivered?get('delivery',id):null
+    JSON.parse(order.items).forEach(({id:product,d,q},i)=>{
+     if(planInfo[product]?.key!=='fushartv')return
+     const end=delivered?get('expiry',id+'-'+i)?.end:null
+     subscriptions.push({id,status:order.status,d,q,today:day,start:typeof start==='string'?start:null,end:typeof end==='string'?end:null})
+    })
+   }
+   return send(200,{subscriptions:subscriptions.sort((a,b)=>b.id-a.id)})
+  }
   return send(200,{orders:found.map(c=>claimSummary(c.id)).filter(Boolean).sort((x,y)=>y.id-x.id)})
  }
  if(path==='/api/visit'){

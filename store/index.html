@@ -1523,6 +1523,26 @@ html.srj .sr.sr-in{opacity:1;transform:none}
 #acSh header button{width:44px;justify-content:center;cursor:pointer}
 #acSh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#AB94FF}
 #acSh nav button,#acSh a{border-radius:12px;text-decoration:none;padding:12px 10px}
+#acSh [data-sub] span{text-align:right}
+#acSh [data-sub] small{font-size:12px}
+#acSh:has(.acs-sub){width:min(372px,calc(100vw - 24px))}
+#acSh:has(.acs-sub) header{position:sticky;top:0;background:#1A1631;z-index:1}
+#acSh .acs-sub{--tone:#DAFF55;background:radial-gradient(120% 120% at 100% 0%,#AB94FF26,transparent 62%),#1A1631;border-radius:18px;padding:15px;box-shadow:inset 0 0 0 1px #F8F7FF18;margin-bottom:12px}
+#acSh .acs-sub.w{--tone:#F5B74F}
+#acSh .acs-sub.d{--tone:#FF5C7A}
+#acSh .acs-sub-hd,#acSh .acs-rem{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#acSh .acs-sub-hd b{font:700 16px/1.35 THd,THs,sans-serif;flex:1;min-width:110px}
+#acSh .acs-badge{padding:4px 9px;border-radius:999px;font:700 12px THs,sans-serif;background:color-mix(in srgb,var(--tone) 14%,transparent);color:var(--tone)}
+#acSh .acs-rem{margin-bottom:8px;color:#B9B4D6;font-size:13px}
+#acSh .acs-rem strong{font:800 21px/1.3 THd,THs,sans-serif;color:var(--tone)}
+#acSh .acs-bar{height:8px;border-radius:999px;background:#120F22;overflow:hidden;margin-bottom:14px}
+#acSh .acs-bar i{display:block;height:100%;border-radius:999px;background:var(--tone)}
+#acSh .acs-sub-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#acSh .acs-sub-cell{background:#120F22;border-radius:12px;padding:10px;overflow-wrap:anywhere}
+#acSh .acs-sub-cell span{display:block;font-size:12px;color:#B9B4D6;margin-bottom:3px}
+#acSh .acs-sub-cell b{font:600 14px/1.4 THs,sans-serif}
+#acSh button.acs-cta{justify-content:center;min-height:48px;border:0;border-radius:14px;background:#DAFF55;color:#131124;font:700 15px/1.3 THd,THs,sans-serif;padding:10px 12px}
+#acSh .acs-cta:focus-visible{outline-color:#131124;outline-offset:-5px}
 #acSh [data-view=renew]{background:#DAFF5510;color:#DAFF55;margin:4px 0}
 #acSh [data-view=renew] svg{color:inherit}
 #acSh small{display:block;font-size:13px;color:#ddd7ed}
@@ -2595,7 +2615,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
 <button data-view="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>الملف الشخصي</button>
 <button data-view="orders"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>الطلبات</button>
 <button data-view="wishlist"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>الأمنيات</button>
-<button data-view="renew"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>تجديد الاشتراك</button>
+<button type="button" data-view="renew" data-sub="mysub"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span><b>متابعة وتجديد اشتراكي</b><small>مدة اشتراكك والمتبقي للتجديد</small></span></button>
 <button data-view="guide"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M10 8l5 3-5 3z"/></svg>طريقة التشغيل</button>
 <a hidden target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M5 17a9 9 0 1 1 4 3l-6 1zM8 10h8M8 14h5"/></svg>دعم واتساب</a>
 </nav>
@@ -2633,11 +2653,83 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
  function add(tag,label,click){
    const el=document.createElement(tag);el.textContent=label;if(click)el.onclick=click;box.append(el);return el
  }
- function view(item){
+ function openMySub(){
+   const controller=new AbortController()
+   restore=()=>controller.abort()
+   const day=86400000
+   const fmt=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+   const date=s=>{
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return NaN
+     const ms=Date.parse(s)
+     return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===s?ms:NaN
+   }
+   const node=(parent,tag,cls,label='')=>{
+     const el=document.createElement(tag);el.className=cls;el.textContent=label;parent.append(el);return el
+   }
+   const renew=(parent,label)=>{
+     const btn=node(parent,'button','acs-cta',label)
+     btn.type='button';btn.dataset.renew='1'
+     btn.onclick=()=>{reset();view(list.querySelector('[data-view=renew]'),true)}
+   }
+   function render({id,d,q,status,start,end,today}){
+     const from=date(start),to=date(end),now=date(today)
+     const valid=status===1&&from<to&&Number.isFinite(now)
+     const left=(to-now)/day,total=(to-from)/day
+     const label=['شهر واحد','٣ أشهر','٦ أشهر','١٢ شهر','١٢ شهر + ٣ مجاناً'][d]||'اشتراك'
+     const state=status===2?'بانتظار الدفع':status===0?'بانتظار التسليم':!valid?'التاريخ غير متاح':now<from?'لم يبدأ بعد':left<=0?'منتهي':left<=7?'قارب على الانتهاء':'نشط'
+     const tone=valid&&left<=0?' d':state==='نشط'?'':' w'
+     const card=node(box,'div','acs-sub'+tone)
+     const head=node(card,'div','acs-sub-hd')
+     node(head,'b','','فشار TV · '+label+(q>1?' × '+q:''))
+     node(head,'span','acs-badge',state)
+     if(valid){
+       const rem=node(card,'div','acs-rem')
+       const pct=Math.max(0,Math.min(100,Math.ceil(left/total*100)))
+       node(rem,'strong','',now<from?'يبدأ بعد '+((from-now)/day)+' يوم':left>0?'باقي '+left+' يوم':left===0?'موعد التجديد اليوم':'منتهي منذ '+(-left)+' يوم')
+       node(rem,'span','',pct+'% متبقي')
+       const bar=node(card,'div','acs-bar')
+       node(bar,'i','').style.width=pct+'%'
+     }
+     const meta=node(card,'div','acs-sub-meta')
+     for(const [key,value] of [['مدة الاشتراك',valid?total+' يوم':label],['تاريخ التجديد',valid?fmt.format(to):'—'],['تاريخ البداية',valid?fmt.format(from):'—'],['رقم الطلب','#'+id]]){
+       const cell=node(meta,'div','acs-sub-cell')
+       node(cell,'span','',key);node(cell,'b','',value).dir='auto'
+     }
+     if(status===1)renew(card,'تجديد الاشتراك الآن')
+     else node(card,'button','acs-cta','متابعة الطلب').onclick=()=>{reset();view(list.querySelector('[data-view=orders]'))}
+   }
+   async function load(){
+     box.replaceChildren()
+     add('p','جارٍ فحص اشتراكك…').role='status'
+     const timer=setTimeout(()=>controller.abort(),10000)
+     try{
+       const r=await fetch('/api/claim',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({subscriptions:true}),cache:'no-store',signal:controller.signal})
+       if(!r.ok)throw Error()
+       const {subscriptions}=await r.json()
+       if(!Array.isArray(subscriptions))throw Error()
+       if(restore!==cancel)return
+       box.replaceChildren()
+       subscriptions.forEach(render)
+       if(!subscriptions.length){
+         add('p','ما ظهر اشتراك على هذا الجهاز. إذا سبق واشتريت، افتح رابط الاستلام الساري أو تواصل مع الدعم.')
+         renew(box,'اشترك الآن في فشار TV')
+       }
+     }catch{
+       if(restore!==cancel)return
+       box.replaceChildren()
+       add('p','تعذّر جلب بيانات الاشتراك حاليًا.').role='alert'
+       add('button','إعادة المحاولة',openMySub)
+     }finally{clearTimeout(timer)}
+   }
+   const cancel=restore
+   load()
+ }
+ function view(item,plans=false){
    current=item;const type=item.dataset.view;
-   list.hidden=true;box.hidden=false;title.textContent=item.textContent;
+   list.hidden=true;box.hidden=false;menu.scrollTop=0;title.textContent=plans?'اختر باقتك':type==='renew'?'متابعة وتجديد اشتراكي':item.textContent;
    back.setAttribute('aria-label','رجوع');back.querySelector('path').setAttribute('d','M4 12h16m-7-7 7 7-7 7');
    back.focus({preventScroll:true});
+   if(type==='renew'&&!plans)return openMySub()
    if(type==='orders'){
      const orders=document.getElementById('deviceOrders');
      if(!orders)return add('p','تعذّر تحميل الطلبات.');
@@ -2661,7 +2753,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.classList.contains('on')&
        })
      }
      if(!box.children.length)add('p',saved?'ما حفظت أي باقة بعد. افتح تفاصيل الباقة واضغط «أضف للأمنيات».':'لا توجد باقات متاحة حاليًا.');
-     if(saved)add('button','استعراض الباقات',()=>{reset();view(list.querySelector('[data-view=renew]'))})
+     if(saved)add('button','استعراض الباقات',()=>{reset();view(list.querySelector('[data-view=renew]'),true)})
    }
  }
  let nickname='';try{nickname=localStorage.getItem('ftv-display-name')||''}catch{}
