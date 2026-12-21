@@ -29,7 +29,7 @@
 <nav class="store-header site-header site-header--default"><div class="pill main-nav-container">
   <a class="logo navbar-brand site-header__brand" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><span id="storeName">فشار</span></a>
   <div class="nl"><a class="site-header__topnav-action topnav-link-item" href="#shop">المتجر</a><a href="#devices">طريقة التشغيل</a><a href="#faq">الدعم</a></div>
-  <button class="acc2 s-user-menu-login-btn" id="accBtn" type="button" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button><button class="btn sm cart2 header-action s-cart-summary-wrapper" id="cartBtn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="cartN">0</b></button>
+  <div class="nav-icons"><button class="nav-ic" id="searchBtn" type="button" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="btn sm cart2 header-action s-cart-summary-wrapper" id="cartBtn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><b id="cartN">0</b></button><button class="acc2 s-user-menu-login-btn" id="accBtn" type="button" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button></div>
 </div><div class="nl2"><a href="#shop">المتجر</a><a href="#devices">التشغيل</a><a href="#faq">الدعم</a></div></nav>
 
 <a class="skip" href="#main">تخطَّ للمحتوى</a>
@@ -284,6 +284,7 @@ const publicData=/*PUBLIC*/;
 <button type="button" id="tbCart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="tbN" class="z"></b></button>
 <button type="button" id="tbAcc" class="mobile-bottom-bar__item" aria-haspopup="dialog" aria-expanded="false" aria-controls="acSh"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>حسابي</button>
 </div>
+<dialog id="searchSh" aria-label="البحث في فشار" dir="rtl"></dialog>
 <dialog id="acSh" aria-labelledby="acsT" dir="rtl">
 <div>
 <header><h2 id="acsT">حسابي</h2><button data-close type="button" aria-label="إغلاق">×</button></header>
@@ -296,7 +297,7 @@ const publicData=/*PUBLIC*/;
 <script>(()=>{const g=document.getElementById('ftvPk');if(!g)return;const mark=()=>g.querySelectorAll('.ftv-card').forEach(c=>{const b=!!c.querySelector('.ftv-badge:not(.gift)');c.classList.toggle('best',b);if(b&&!c.querySelector('.ftv-assure')){const f=c.querySelector('.s-product-card-content-sub');if(f)f.insertAdjacentHTML('beforebegin','<p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p>')}});mark();new MutationObserver(mark).observe(g,{childList:true})})()</script>
 <script>(()=>{const t=document.getElementById('tbCart'),n=document.getElementById('tbN'),c=document.getElementById('cartN');
 t.addEventListener('click',()=>document.getElementById('cartBtn').click());
-const sync=()=>{n.textContent=c.textContent;const z=!c.textContent||c.textContent==='٠';n.classList.toggle('z',z);c.style.visibility=z?'hidden':''};sync();new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true});
+const sync=()=>{n.textContent=c.textContent;const z=!c.textContent||c.textContent==='0'||c.textContent==='٠';n.classList.toggle('z',z);c.style.visibility=z?'hidden':''};sync();new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true});
 const L=[...document.querySelectorAll('#tab2 a')],set=k=>L.forEach(a=>a.classList.toggle('on',a.dataset.t===k));
 const ids=['shop','wall'];addEventListener('scroll',()=>{let k='top';const y=innerHeight*.45;for(const id of ids){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();if(r.top<y&&r.bottom>y)k=id}}set(k)},{passive:true});
 })()</script>
