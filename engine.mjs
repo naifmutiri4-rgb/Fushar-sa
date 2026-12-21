@@ -75,7 +75,7 @@ function saveRecord({kind,key,values,remove},actor){
  if(kind==='show')check(+key<catalog.length)
  if(kind==='expiry')check(/^\d+-\d+$/.test(key))
  if(kind==='theme')check(v.first.length<=40&&v.second.length<=40)
- if(kind==='stock')check(/^[0-9]{1,3}-[0-2]$/.test(key)&&/^\d{1,6}$/.test(v.qty)&&Number(v.cost)>=0)
+ if(kind==='stock')check(/^[0-9]{1,3}-[0-9]+$/.test(key)&&Number(key.split('-')[1])<durationsOf(Number(key.split('-')[0])).length&&/^\d{1,6}$/.test(v.qty)&&Number(v.cost)>=0)
  if(['coupon','offer'].includes(kind)){
   check(+v.percent>0&&+v.percent<=100&&v.end>=v.start&&/^\d{4}-\d{2}-\d{2}$/.test(v.end))
   if(kind==='coupon')check(/^[A-Z0-9_-]{2,24}$/.test(key))
@@ -89,7 +89,15 @@ function saveRecord({kind,key,values,remove},actor){
  put(kind,key,v)
 }
 function active(v){return v&&v.start<=today()&&v.end>=today()}
-function calculate(items,code,prices){
+const percent=v=>Number.isInteger(+v)&&+v>0&&+v<=50?+v:0
+const pairRate=percent(process.env.FUSHAR_PAIR_PERCENT)
+function loyalty(uid){
+ const rate=percent(process.env.FUSHAR_RENEW_PERCENT)
+ if(!uid||!rate)return 0
+ const rows=db.prepare("SELECT o.id,o.items FROM orders o JOIN records r ON r.kind='customerOrder' AND r.k=CAST(o.id AS TEXT) WHERE o.status=1 AND r.v=?").all(JSON.stringify(uid))
+ return rows.some(o=>!get('testOrder',o.id)&&JSON.parse(o.items).some((line,i)=>planInfo[line.id]?.key==='fushartv'&&get('expiry',o.id+'-'+i)?.end>today()))?rate:0
+}
+function calculate(items,code,prices,renewal=0){
  check(Array.isArray(items)&&items.length>0&&items.length<=15)
  const coupon=code?get('coupon',code):null
  if(code)check(active(coupon),'الكوبون غير صالح أو انتهت مدته')
@@ -106,7 +114,7 @@ function calculate(items,code,prices){
   // out of stock no longer blocks the sale: the paid order falls back to manual delivery with an alert
   const offer=get('offer',id)
   const discounts=Object.values(records('bundle')).filter(b=>[b.first,b.second].includes(String(id))&&[b.first,b.second].every(k=>items.some(x=>x.id===+k)))
-  const discount=Math.max(...discounts.map(b=>+b.percent),active(offer)?+offer.percent:0,coupon?+coupon.percent:0)
+  const discount=Math.max(planInfo[id]?.key==='fushartv'?Math.max(q===2?pairRate:0,renewal):0,...discounts.map(b=>+b.percent),active(offer)?+offer.percent:0,coupon?+coupon.percent:0)
   const cents=Math.round(prices[id][d]*(100-discount))
   total+=cents*q
   return {id,d,q,auto:auto(key),price:cents/100,cost:stock?+stock.cost:null,discount}
@@ -119,6 +127,11 @@ function deliver(id){
  put('delivery',id,date)
  JSON.parse(order.items).forEach((item,i)=>{
   const end=new Date(date)
+  if(planInfo[item.id]?.key==='fushartv'&&Number.isInteger([30,90,180,365,455][item.d])){
+   end.setUTCDate(end.getUTCDate()+[30,90,180,365,455][item.d])
+   put('expiry',id+'-'+i,{end:end.toISOString().slice(0,10)})
+   return
+  }
   end.setUTCDate(1)
   end.setUTCMonth(end.getUTCMonth()+monthsOf(item.id,item.d))
   const last=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0))
@@ -134,8 +147,8 @@ const basePlan=planInfo.find(p=>p.key==='fushartv')
 const durationsOf=i=>planInfo[i]?.labels.length?planInfo[i].labels:basePlan?.labels.length?basePlan.labels:['شهر','٣ أشهر','سنة']
 const monthsOf=(i,d)=>planInfo[i]?.labels.length?planInfo[i].months[d]:basePlan?.months[d]??[1,3,12][d]
 const gone=p=>p?.state==='hidden'||p?.state==='deleted'
-const catalog=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[2])
-const slugs=[...store.slice(store.indexOf('const P=['),store.indexOf('const ALL=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[1])
+const catalog=[...store.slice(store.indexOf('const P=['),store.indexOf('const publicData=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[2])
+const slugs=[...store.slice(store.indexOf('const P=['),store.indexOf('const publicData=')).matchAll(/\{s:"([^"]+)",t:"([^"]+)"/g)].map(m=>m[1])
 // one-time: retire the old platform products (kept for order history) and make sure Fushar TV exists at its slot
 if(!get('migration','fushartv')){
  const ftv=planInfo.findIndex(p=>p.key==='fushartv')
@@ -482,6 +495,7 @@ function adminData(role,actor,prices,sid){
  for(const order of orders){
   if(role==='view')order.phone=order.phone.slice(0,2)+'****'+order.phone.slice(-4)
   order.test=!!get('testOrder',order.id);order.units=role==='owner'||role==='sales'?db.prepare('SELECT sku FROM codes WHERE assigned=? ORDER BY rowid').all(order.id).map(r=>r.sku):[];order.paid=owner?!!get('payment',order.id):false;order.link=owner||role==='sales'?(get('claim',get('claimOf',order.id)||'')?.exp||0):0;order.manual=order.status===0?get('providerJob',order.id)?.reason||null:null;order.replaced=role==='owner'||role==='sales'?db.prepare('SELECT COUNT(*) n FROM codes WHERE assigned=?').get(-order.id).n:0;order.refund=owner?get('refundref',order.id):null
+  if(owner)order.campaign=get('orderAttribution',order.id)?.utm_campaign||''
   order.coupon=owner?get('orderCoupon',order.id):null;order.info=role==='catalog'?null:get('orderInfo',order.id);order.items=JSON.parse(order.items)
   if(!owner)for(const item of order.items)delete item.cost
  }
@@ -541,7 +555,7 @@ function webhookUrl(){
   return allowed.protocol==='https:'&&!allowed.username&&!allowed.password&&!allowed.hash&&new URL(t.webhook).href===allowed.href?allowed.href:''
  }catch{return ''}
 }
-const productName=i=>get('product',i)?.name||shopNames[i]||'منتج '+i
+const productName=i=>get('product',i)?.name||shopNames[i]||(planInfo[i]?.key==='fushartv'?'فشار TV':null)||'منتج '+i
 const intl=phone=>String(phone).replace(/^\+/,'').replace(/^05/,'9665')
 const waLink=(phone,text)=>'https://wa.me/'+intl(phone)+(text?'?text='+encodeURIComponent(text):'')
 const itemsOf=lines=>lines.map(({id,d,q,price})=>({product:id,name:productName(id),duration:durationsOf(id)[d]||String(d),qty:q,...(price!=null?{price}:{})}))
@@ -780,10 +794,10 @@ function readClaim(t){
 const jarOf=req=>(req.headers.cookie?.match(/(?:^|; *)ftvc=([A-Za-z0-9_.-]{43,1000})/)?.[1]||'').split('.').filter(t=>/^[A-Za-z0-9_-]{43}$/.test(t))
 const jarCookie=list=>'ftvc='+list.slice(-20).join('.')+'; Path=/api/claim; HttpOnly; SameSite=Strict; Secure; Max-Age=31536000'
 function claimSummary(id){
- const o=db.prepare('SELECT id,status,items,created FROM orders WHERE id=?').get(id)
+ const o=db.prepare('SELECT id,status,items,method,created FROM orders WHERE id=?').get(id)
  if(!o)return null
  const units=o.status===1?db.prepare('SELECT hash,sku FROM codes WHERE assigned=? ORDER BY rowid').all(id).map(r=>{const t=get('actmpl',r.sku)?.text,[pi,di]=r.sku.split('-').map(Number);return {sku:r.sku,kind:get('structured',r.hash)?'account':'code',...(t?{steps:t.replace(/\{product\}/g,productName(pi)).replace(/\{duration\}/g,durationsOf(pi)[di]||'').replace(/\{order\}/g,String(id)).replace(/\{username\}/g,'اسم المستخدم').replace(/\{password\}/g,'كلمة المرور').replace(/\{server\}/g,'السيرفر')}:{})}}):[]
- return {id:o.id,status:o.status,manual:o.status===0&&get('providerJob',o.id)?.state==='failed',created:o.created,items:JSON.parse(o.items).map(({id,d,q})=>({id,d,q})),units}
+ return {id:o.id,status:o.status,method:o.method,manual:o.status===0&&get('providerJob',o.id)?.state==='failed',created:o.created,items:JSON.parse(o.items).map(({id,d,q})=>({id,d,q})),units}
 }
 function unitValue(id,index){
  const row=db.prepare('SELECT hash,secret FROM codes WHERE assigned=? ORDER BY rowid LIMIT 1 OFFSET ?').get(id,index)
@@ -869,7 +883,7 @@ async function handle(req,res){
    const bytes=Buffer.from(image,'base64')
    return send(200,bytes,bytes[0]===0x89?'image/png':'image/jpeg')
   }
-  if(['/','/index.html','/store','/store/','/store/index.html'].includes(path)){
+  if(['/api/config','/','/index.html','/store','/store/','/store/index.html'].includes(path)){
    if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#0C0A18;color:#F8F7FF;text-align:center;padding:18vh 2em;font:22px Arial"><h1><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
    const products=records('product')
   const displayPrices=prices.map((plan,i)=>gone(products[i])?[]:plan)
@@ -877,17 +891,28 @@ async function handle(req,res){
    if(gone(p))products[id]={name:'غير متاح',state:'hidden',color:'#777777'}
    else products[id]={name:p.name,description:p.description,color:p.color,rank:p.rank,state:p.state,image:p.image,category:p.category}
   }
-  const patch='Object.values(CONFIG.plans).forEach((plans,i)=>plans.forEach((plan,j)=>plan.price='+JSON.stringify(displayPrices)+'[i]?.[j]??null));'
+
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
    const publicData={prices:displayPrices,benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
+   publicData.pairRate=pairRate
+   if(/^\d{4}-\d{2}-\d{2}$/.test(process.env.MATCH_DAY||'')&&process.env.MATCH_DAY===today())publicData.match=process.env.MATCH_TITLE?.slice(0,80)
    publicData.weekly=db.prepare("SELECT COUNT(DISTINCT phone) AS n FROM orders o WHERE status IN (0,1) AND created>=datetime('now','-7 days') AND NOT EXISTS(SELECT 1 FROM records WHERE kind='testOrder' AND k=CAST(o.id AS TEXT))").get().n
+   if(path==='/api/config')return send(200,{prices:displayPrices,availability,offers:publicData.offers,today:publicData.today})
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
    publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
-   return send(200,markup.replace('const SP=P.map',patch+'const SP=P.map'),'text/html;charset=utf-8')
+   const root='https://fushar-sa.com/'
+   const discount=Number(publicData.offers[5]?.percent||0)
+   const schema=[
+    {'@type':'Organization',name:'فشار',url:root,logo:root+'assets/icon512.png'},
+    {'@type':'FAQPage',mainEntity:[...store.matchAll(/<details(?: open)?><summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(([,name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:text.replace(/<[^>]+>/g,'')}}))},
+    ...(displayPrices[5]||[]).flatMap((price,i)=>price==null?[]:[{'@type':'Product',name:'فشار TV · '+durationsOf(5)[i],image:root+'assets/ftv/plans/'+monthsOf(5,i)+'-months-projector.webp',offers:{'@type':'Offer',url:root+'#shop',priceCurrency:'SAR',price:Math.round(price*(100-discount))/100}}])
+   ]
+   markup=markup.replace('/*SCHEMA*/',()=>JSON.stringify({'@context':'https://schema.org','@graph':schema}).replaceAll('<','\\u003c'))
+   return send(200,markup,'text/html;charset=utf-8')
   }
   if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.jpg$/.test(path))return file('assets/'+path.split('/').pop(),'image/jpeg')
   if(/^\/((?:store|assets)\/)?[a-zA-Z0-9_-]+\.webp$/.test(path))return file('assets/'+path.split('/').pop(),'image/webp')
@@ -896,11 +921,6 @@ async function handle(req,res){
   if(path==='/assets/how.mp4'||path==='/how.mp4'||path==='/store/how.mp4')return file('assets/how.mp4','video/mp4')
   if(path==='/admin/fonts.js')return file('admin/fonts.js','text/javascript')
   if(['/terms','/privacy','/refund'].includes(path))return file('pages'+path+'.html','text/html; charset=utf-8')
-  if(path==='/Fushar.zip'&&authorized&&role==='owner'&&!existsSync('Fushar.zip'))return send(404,{message:'احتفظ بنسخة المشروع الأصلية'})
-  if(!authorized && ['/index-download.html','/storefront.zip','/Fushar.zip'].includes(path)){
-   res.writeHead(302,{Location:'/admin/'})
-   return res.end()
-  }
   if(!cloud&&path==='/admin'){res.writeHead(302,{Location:'/admin/'});return res.end()}
   if(path==='/admin/'||path==='/admin')return file(authorized?'admin/index.html':'admin/login.html','text/html;charset=utf-8')
   if(path==='/api/data'&&!authorized)return send(401,{})
@@ -924,10 +944,7 @@ async function handle(req,res){
    res.setHeader('Content-Disposition','attachment; filename="fushar-'+filename+'"')
    return file(folder+'/'+filename,'application/octet-stream')
   }
-  if(['/Fushar.zip','/storefront.zip','/index-download.html'].includes(path)&&authorized&&role==='owner'){
-   res.setHeader('Content-Disposition','attachment; filename="'+(path==='/index-download.html'?'index.html':path.slice(1))+'"')
-   return file(path==='/index-download.html'?'offline.html':path.slice(1),'application/octet-stream')
-  }
+
   return send(404,{})
  }
  if(req.method==='POST'&&path==='/api/payhook'){
@@ -1013,6 +1030,29 @@ async function handle(req,res){
    const owned=db.prepare("SELECT k FROM records WHERE kind='customerOrder' AND v=? ORDER BY CAST(k AS INTEGER) DESC LIMIT 100").all(JSON.stringify(customer.uid))
    for(const row of owned)if(!found.some(c=>c.id===Number(row.k)))found.push({id:Number(row.k)})
   }
+  if(body.receipt===true||body.changeMethod!==undefined){
+   if(!Number.isSafeInteger(body.id)||!found.some(c=>claimMatchesOrder(c.id,body.id))){
+    hit('claimFail',ip);return send(404,{message:'الطلب غير متاح'})
+   }
+   const id=body.id
+   if(limited('receipt',ip,30,600000))return send(429,{message:'حاول لاحقاً'})
+   hit('receipt',ip)
+   if(body.changeMethod!==undefined){
+    const method=body.changeMethod
+    check(Number.isInteger(method)&&method>=0&&method<=4)
+    const result=db.prepare('UPDATE orders SET method=? WHERE id=? AND status=2').run(method,id)
+    check(result.changes===1,'لم يعد الطلب بانتظار الدفع')
+    log('العميل','تعديل طريقة الدفع المفضلة · طلب #'+id)
+    return send(200,{method})
+   }
+   const o=db.prepare('SELECT total,created,items FROM orders WHERE id=? AND status IN (0,1)').get(id)
+   check(o,'يتاح الإيصال بعد تأكيد الدفع')
+   const {default:QR}=await import('qrcode')
+   const summary='Fushar TV #'+id+' | '+o.created+' UTC | SAR '+(o.total/100).toFixed(2)
+   const qr=await QR.toDataURL(summary,{width:220,margin:4})
+   const lines=JSON.parse(o.items).map(x=>({name:productName(x.id),duration:durationsOf(x.id)[x.d],qty:x.q,price:x.price}))
+   return send(200,{total:o.total,created:o.created,lines,qr})
+  }
   if(body.unit!==undefined){
    check(Number.isInteger(body.id)&&Number.isInteger(body.unit)&&body.unit>=0&&['view','copy'].includes(body.action))
    if(!found.some(c=>claimMatchesOrder(c.id,body.id))){hit('claimFail',ip);return send(404,{message:'غير موجود'})}
@@ -1074,14 +1114,15 @@ async function handle(req,res){
    if(!active(voucher)){hit('coupon',ip);return send(400,{message:voucher?.end&&voucher.end<today()?'انتهت صلاحية الكوبون':voucher?.start&&voucher.start>today()?'لم يبدأ عرض الكوبون بعد':'الكوبون غير صالح'})}
   }
   expire()
-  if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
+  const renewal=loyalty(customer?.uid)
+  if(path==='/api/quote')return send(200,{total:calculate(items,code,prices,renewal).total,renewal,pairRate})
   if(limited('order',ip,10,600000))return send(429,{message:'طلبات كثيرة من نفس الجهاز، حاول بعد ١٠ دقائق'})
   hit('order',ip)
   check(typeof phone==='string'&&/^(05[0-9]{8}|\+9715[0-9]{8}|\+96[58][0-9]{8}|\+97[34][0-9]{8})$/.test(phone)&&typeof key==='string'&&/^[-a-f0-9]{36}$/.test(key)&&Number.isInteger(method)&&method>=0&&method<=4)
   const result=transaction(()=>{
    const old=db.prepare('SELECT id,phone FROM orders WHERE token=?').get(key)
    if(old){check(old.phone===phone);return {id:old.id,claim:issueClaim(old.id)}}
-   const {lines,total}=calculate(items,code,JSON.parse(settings().prices))
+   const {lines,total}=calculate(items,code,JSON.parse(settings().prices),renewal)
    check(body.cents===total,'تغيّر السعر. أعد حساب الإجمالي')
    for(const line of lines){
     const k=line.id+'-'+line.d

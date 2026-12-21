@@ -1,3 +1,4 @@
+import {applyPolicy} from '../page-policy.mjs'
 import {waitUntil} from '@vercel/functions'
 import {get,put,list,BlobPreconditionFailedError} from '@vercel/blob'
 import {timingSafeEqual,randomBytes,createCipheriv,createDecipheriv,createHmac} from 'node:crypto'
@@ -144,7 +145,7 @@ export default async function handler(req,res){
  const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({message}))}
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
  if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
- if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite|storefront\.zip|index-download\.html)?$/.test(route))return fail(404,'غير موجود')
+ if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite)?$/.test(route))return fail(404,'غير موجود')
  if(req.method!=='GET'&&req.method!=='POST')return fail(405,'طلب غير صالح')
  if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
  if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
@@ -169,9 +170,7 @@ export default async function handler(req,res){
    const headers={...baseHeaders}
    let value=rawValue
    if(headers['Content-Type']?.startsWith('text/html')&&code===200){
-    const nonce=randomBytes(18).toString('base64')
-    value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
-    headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"' https://www.googletagmanager.com https://analytics.tiktok.com https://sc-static.net https://connect.facebook.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://analytics.tiktok.com https://analytics-ipv6.tiktokw.us https://tr.snapchat.com https://tr-shadow.snapchat.com https://www.facebook.com https://connect.facebook.net; upgrade-insecure-requests"
+    value=applyPolicy(route,headers,value,anonymousStore)
    }
    if(code===200&&route.startsWith('/image/'))headers['Cache-Control']='public, max-age=31536000, immutable'
    res.statusCode=code

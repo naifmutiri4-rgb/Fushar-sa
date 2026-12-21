@@ -31,7 +31,17 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
   box.innerHTML=`<div class="gc-head">${back?'<button data-back aria-label="رجوع">→</button>':''}<b>${['السلة','بياناتك','الدفع','تفاصيل الطلب'][step]}</b><button data-close aria-label="إغلاق">×</button></div>
    ${step<3?'<div class="gc-steps">'+['السلة','بياناتك','الدفع'].map((s,i)=>'<span '+(i===step?'aria-current="step"':'')+'>'+(i+1)+' · '+s+'</span>').join('')+'</div>':''}
    <div class="gc-body">${body}</div><div class="gc-total"><div role="alert"></div><div data-summary></div>${next?'<button class="gc-primary" data-next>'+next+'</button>':''}</div>`
-  $('[data-close]').onclick=()=>{if(!busy)close()}
+  $('[data-close]').onclick=()=>{
+   if(busy)return
+   const wa=document.getElementById('ftWa')
+   if(!step&&cart.length&&wa&&!wa.hidden&&!sessionStorage.getItem('exitHelp')){
+    sessionStorage.setItem('exitHelp','1')
+    layout(0,'<h3>تحتاج مساعدة قبل ما تطلع؟</h3><a data-help target="_blank" rel="noopener">تواصل مع الدعم</a>','متابعة الطلب',basket)
+    $('[data-help]').href=wa.href
+    return
+   }
+   close()
+  }
   if(back)$('[data-back]').onclick=()=>{if(!busy)back()}
   if(next)$('[data-next]').onclick=go
   box.scrollTop=0
@@ -51,7 +61,8 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
    if(version!==seq||!box.open)return
    cents=result.total;summary()
    $('[data-next]').disabled=false
-   if(code)$('[role=alert]').textContent='تم تطبيق الكوبون'
+   $('[role=alert]').textContent=[code?'الكوبون صالح':'',result.renewal?'خصم التجديد المبكر '+result.renewal+'%':'',result.pairRate&&cart.some(x=>x.q===2)?'عرض اشتراكين '+result.pairRate+'%':''].filter(Boolean).join(' · ')
+   if($('[role=alert]').textContent)$('[role=alert]').textContent+=' · يُحتسب أعلى خصم فقط'
   }catch(e){
    if(version!==seq||!box.open)return
    $('[role=alert]').textContent=ui.error(e)
@@ -85,6 +96,11 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
    row.querySelector('select').onchange=e=>update(x.q,plans[+e.target.value])
    row.querySelector('[data-minus]').onclick=()=>update(x.q-1)
    row.querySelector('[data-plus]').onclick=()=>update(x.q+1)
+   if(x.q===1&&x.id==='fushartv'){
+    const extra=document.createElement('button')
+    extra.textContent=publicData.pairRate?'اشتراكين لك ولخويك · خصم '+publicData.pairRate+'%':'أضف اشتراكًا ثانيًا لجهاز آخر · '+ui.money(x.price)
+    extra.onclick=()=>update(2);row.append(extra)
+   }
    row.querySelector('[data-remove]').onclick=()=>update(0)
    const upgrade=row.querySelector('[data-up]')
    if(upgrade)upgrade.onclick=()=>update(x.q,plans.find(y=>y.m===12))
@@ -93,7 +109,7 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
  }
  function guest(){
   layout(1,'<section><h3>سجّل دخولك واحفظ اشتراكك</h3><p>بحسابك تقدر تتابع مدة اشتراكك، تعرف المتبقي للتجديد، وتوصل لبياناتك بأي وقت.</p><button class="gc-primary" data-login>تسجيل الدخول أو إنشاء حساب</button><button data-guest>المتابعة للدفع كضيف</button><small>بدون حساب — نرسل بيانات اشتراكك مباشرة بعد إتمام الطلب والتسليم.</small></section>',null,null,basket)
-  $('[data-login]').onclick=()=>ui.login(contact)
+  $('[data-login]').onclick=()=>ui.login(async()=>{try{const result=await ui.request('quote',{items:items(),code});cents=result.total;contact()}catch{basket()}})
   $('[data-guest]').onclick=contact
  }
  function contact(){

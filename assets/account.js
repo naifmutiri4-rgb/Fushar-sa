@@ -35,7 +35,8 @@
  trigger.onclick=desk.onclick=()=>open()
  ui.login=fn=>{afterLogin=fn;open('login')}
  ui.guide=()=>open('guide')
- ui.ready.then(()=>{if(!ui.profile)return;ui.request('claim',{subscriptions:true}).then(j=>{if(j.subscriptions?.some(o=>o.status===1&&o.start<=o.today&&o.end>o.today&&Date.parse(o.end)-Date.parse(o.today)<=7*86400000))trigger.classList.add('due')}).catch(()=>{})})
+ function due(){if(!ui.profile)return;ui.request('claim',{subscriptions:true}).then(j=>{if(j.subscriptions?.some(o=>o.status===1&&o.start<=o.today&&o.end>o.today&&Date.parse(o.end)-Date.parse(o.today)<=7*86400000))trigger.classList.add('due')}).catch(()=>{})}
+ ui.ready.then(()=>{if(ui.profile&&menu.open&&box.hidden)reset();due()})
  function login(email=false){
    box.replaceChildren()
    box.innerHTML=email?'<label for="acEmail">البريد الإلكتروني</label><input type="email" autocomplete="email" id="acEmail" dir="ltr">':ui.phoneField('acPhone','رقم الجوال')
@@ -70,7 +71,7 @@
    submit.disabled=true
    try{
     ui.profile=(await ui.request('customerverify',{to,code})).profile
-    navigator.vibrate?.(15)
+    due();navigator.vibrate?.(15)
     if(!submit.isConnected)return
     if(afterLogin){const fn=afterLogin;menu.close();fn()}else home()
    }catch(e){toast.textContent=ui.error(e);fields.forEach(f=>f.value='');fields[0].focus()}finally{submit.disabled=false}
@@ -105,6 +106,12 @@
     const b=add('button',name,()=>{
      for(const t of tabs.children)t.setAttribute('aria-pressed',String(t===b))
      text.textContent=['افتح App Store على جهازك.','افتح App Store على Apple TV باستخدام الريموت.','افتح متجر التطبيقات في الشاشة أو Google Play.','افتح رابط المشغّل المتوافق مع نظام جهازك من تعليمات طلبك.'][i]+' اتبع تعليمات التطبيق المرفقة مع الطلب، ثم أدخل عنوان السيرفر واسم المستخدم وكلمة المرور من بيانات التفعيل.'
+     const help=box.querySelector('[data-help]')
+     help?.remove()
+     if(i===1||i===2){
+      const more=add('a',i===1?'دليل Apple TV':'دليل Samsung وLG')
+      more.dataset.help='';more.href=i===1?'/apple-tv':'/smart-tv'
+     }
      if(support)support.href=wa()+'?text='+encodeURIComponent('أحتاج مساعدة لتشغيل اشتراكي على '+name)
     },tabs);if(!i)b.click()
    })
@@ -143,7 +150,7 @@
      const from=date(start),to=date(end),now=date(today)
      const valid=status===1&&from<to&&Number.isFinite(now)
      const left=(to-now)/day,total=(to-from)/day
-     const label=['شهر واحد','٣ أشهر','٦ أشهر','١٢ شهر','١٢ شهر + ٣ مجاناً'][d]||'اشتراك'
+     const label=['شهر واحد','3 أشهر','6 أشهر','12 شهر','12 شهر + 3 مجاناً'][d]||'اشتراك'
      const state=status===2?'بانتظار الدفع':status===0?'بانتظار التسليم':!valid?'التاريخ غير متاح':now<from?'لم يبدأ بعد':left<=0?'منتهي':left<=7?'قارب على الانتهاء':'نشط'
      const tone=valid&&left<=0?' d':state==='نشط'?'':' w'
      const card=node(box,'div','acs-sub'+tone)
@@ -174,7 +181,7 @@
        }
        renew(card,'تجديد الاشتراك الآن')
      }
-     else node(card,'button','acs-cta','متابعة الطلب').onclick=()=>{reset();view(list.querySelector('[data-view=orders]'))}
+     else node(card,'button','acs-cta','متابعة الطلب').onclick=()=>{reset();view({dataset:{view:'orders'}})}
    }
    async function load(){
      box.replaceChildren()

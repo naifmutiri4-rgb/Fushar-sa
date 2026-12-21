@@ -789,7 +789,7 @@ const extraForms={
  product:['بيانات المنتج',['name','الاسم'],['description','وصف البطاقة'],['color','لون البطاقة','color'],['image','رابط صورة HTTPS اختياري'],['rank','ترتيب العرض','number'],['state','الظهور',[['visible','متاح'],['hidden','مخفي']]]],
  appearance:['مظهر المتجر',['color','اللون الأساسي','color'],['banner','إعلان قسم الاشتراكات'],['maintenance','حالة المتجر',[['off','مفتوح'],['on','صيانة']]]],
  policy:['مهلة الدفع',['minutes','دقائق حجز الطلبات الجديدة من ٥ إلى ١٤٤٠','number']],
- expense:['مصروف',['title','البند'],['amount','القيمة بالريال','number'],['date','التاريخ','date']],
+ expense:['مصروف',['title','البند'],['campaign','اسم الحملة في الرابط (اختياري)'],['amount','القيمة بالريال','number'],['date','التاريخ','date']],
  supplier:['مورد',['name','اسم المورد'],['contact','وسيلة التواصل'],['products','الباقات وشروط التوريد']],
  benefit:['ميزة يوتيوب',['title','اسم الميزة'],['text','وصف مختصر'],['rank','ترتيب العرض','number'],['state','الظهور',[['visible','ظاهرة'],['hidden','مخفية']]]],
  review:['تقييم',['name','اسم العميل'],['text','نص التقييم'],['rating','النجوم من ١ إلى ٥','number'],['state','حالة النشر',[['pending','مراجعة'],['published','منشور']]]],
@@ -1102,7 +1102,25 @@ function profitability(paid){
  const fees=paid.reduce((sum,o)=>sum+Number(data.records.fees[o.id]?.amount||0),0)
  const expenses=entries("expense").reduce((n,[k,v])=>n+Number(v.amount),0)
  const margin=paid.reduce((s,o)=>s+o.total/100,0)-expenses-fees-costs.reduce((s,x)=>s+(x.cost||0)*x.q,0)
- return line('المبيعات المحصّلة',money(paid))+line('الرسوم المسجّلة',num(fees)+' ريال')+line('الربح بعد الرسوم والمصروفات المسجلة',missing?'تكلفة بعض الطلبات غير مسجّلة':num(margin)+' ريال')+names.map((n,i)=>!live(i)?'':line(n,num(costs.filter(x=>x.id===i).reduce((v,x)=>v+x.q,0))+' اشتراك')).join('')
+ const campaigns=new Map()
+ for(const order of paid.filter(o=>!o.test)){
+  const key=order.campaign||''
+  if(!campaigns.has(key))campaigns.set(key,{total:0,missing:false})
+  const group=campaigns.get(key)
+  group.total+=order.total/100-Number(data.records.fees[order.id]?.amount||0)
+  for(const item of order.items){
+   if(item.cost==null)group.missing=true
+   else group.total-=item.cost*item.q
+  }
+ }
+ for(const [,expense] of entries('expense')){
+  if(expense.campaign) {
+   if(!campaigns.has(expense.campaign))campaigns.set(expense.campaign,{total:0})
+   campaigns.get(expense.campaign).total-=Number(expense.amount)
+  }
+ }
+ const breakdown=[...campaigns].map(([key,g])=>line(escapeText(key||'دون حملة'),g.missing?'التكلفة ناقصة':riyal(g.total))).join('')
+ return '<h3>صافي الحملات بعد التكاليف والرسوم ومصروفات الحملة المسجّلة</h3>'+breakdown+'<h3>إجمالي المتجر</h3>'+line('المبيعات المحصّلة',money(paid))+line('الرسوم المسجّلة',num(fees)+' ريال')+line('الربح بعد الرسوم والمصروفات المسجلة',missing?'تكلفة بعض الطلبات غير مسجّلة':num(margin)+' ريال')+names.map((n,i)=>!live(i)?'':line(n,num(costs.filter(x=>x.id===i).reduce((v,x)=>v+x.q,0))+' اشتراك')).join('')
 }
 // ---------- section insights: one card per section, built from live data ----------
 const tile=(label,value,sub='')=>'<div class="it"><small>'+label+'</small>'+(value==='٠'||value==='٠ ريال'?'<b class="zero">لا يوجد</b>':'<b>'+value+'</b>')+(sub?'<span>'+sub+'</span>':'')+'</div>'

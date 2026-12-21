@@ -107,3 +107,45 @@
   for(const d of dialogs)if(d.open&&d.id!==history.state?.overlay)d.close()
  })
 })()
+
+;(()=>{
+ let notice
+ function offline(){
+  if(notice?.isConnected)return
+  notice=document.createElement('aside')
+  notice.setAttribute('role','alert')
+  notice.id='connectionNotice'
+  notice.textContent='انقطع الاتصال بالإنترنت. '
+  const refresh=document.createElement('button')
+  refresh.textContent='تحديث'
+  refresh.onclick=()=>location.reload()
+  notice.append(refresh)
+  document.body.append(notice)
+ }
+ addEventListener('offline',offline)
+ addEventListener('online',()=>notice?.remove())
+ if(!navigator.onLine)offline()
+})()
+
+;(()=>{
+ if(publicData.match){
+  const offer=document.createElement('a')
+  offer.textContent=publicData.match+' · اختر اشتراكك'
+  offer.href='#shop';offer.className='btn'
+  document.getElementById('trustCount').before(offer)
+ }
+ let lastCheck=Date.now()
+ document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||Date.now()-lastCheck<60000||document.querySelector('dialog[open]'))return
+  lastCheck=Date.now()
+  try{
+   const config=await storeUI.request('config')
+   if(['prices','availability','offers'].some(k=>JSON.stringify(publicData[k])!==JSON.stringify(config[k]))&&!document.getElementById('refreshPrices')){
+    const update=document.createElement('button')
+    update.className='btn';update.id='refreshPrices';update.textContent='تغيّرت الباقات · حدّث الأسعار'
+    update.onclick=()=>location.reload()
+    document.getElementById('ftvPk').before(update)
+   }
+  }catch{}
+ })
+})()

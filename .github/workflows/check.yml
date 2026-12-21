@@ -1,0 +1,26 @@
+name: Storefront
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
+      - run: node -e "JSON.parse(require('fs').readFileSync('manifest.json'))"
+      - run: npm test && node test/customer.mjs && node test/ads-readiness.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node -p 'require("./vercel.json").buildCommand' | bash -e
+      - run: node test/web.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: dist/screens/
