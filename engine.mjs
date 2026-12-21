@@ -860,6 +860,7 @@ async function handle(req,res){
    }catch{return send(503,{})}
   }
   if(path==='/api/me')return send(200,{profile:customer?.profile||null})
+  if(path==='/assets/library/catalog.json')return file('assets/library/catalog.json','application/json; charset=utf-8')
   if(path==='/manifest.json')return file('manifest.json','application/manifest+json')
   if(/^\/assets\/[a-z0-9.-]+\.(js|css|png)$/.test(path)&&existsSync('.'+path))return file('.'+path,({js:'text/javascript',css:'text/css',png:'image/png'})[path.split('.').pop()])
   if(/^\/image\/[a-f0-9]{64}$/.test(path)){
@@ -880,6 +881,7 @@ async function handle(req,res){
    const availability=Object.fromEntries(Object.entries(records('stock')).map(([k,v])=>[k,+v.qty]))
    for(const k of Object.keys(records('auto')))availability[k]=free(k)
    const publicData={prices:displayPrices,benefits:Object.values(records("benefit")).filter(b=>b.state==="visible").sort((a,b)=>a.rank-b.rank),products,appearance:get('appearance','main'),bundles:records('bundle'),reviews:Object.values(records('review')).filter(r=>r.state==='published').map(({name,text,rating})=>({name,text,rating})),availability,today:today(),theme:get('theme','main'),contact:get('integration','main')?{whatsapp:get('integration','main').whatsapp}:null,shows:records('show'),offers:Object.fromEntries(Object.entries(records('offer')).filter(([,v])=>active(v)))}
+   publicData.weekly=db.prepare("SELECT COUNT(DISTINCT phone) AS n FROM orders o WHERE status IN (0,1) AND created>=datetime('now','-7 days') AND NOT EXISTS(SELECT 1 FROM records WHERE kind='testOrder' AND k=CAST(o.id AS TEXT))").get().n
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
    publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
@@ -1068,7 +1070,8 @@ async function handle(req,res){
   const ip=ipOf(req)
   if(code){
    if(limited('coupon',ip,8,600000))return send(429,{message:'محاولات كثيرة للكوبون، حاول بعد ١٠ دقائق'})
-   if(!active(get('coupon',code))){hit('coupon',ip);return send(400,{message:'الكوبون غير صالح أو انتهت مدته'})}
+   const voucher=get('coupon',code)
+   if(!active(voucher)){hit('coupon',ip);return send(400,{message:voucher?.end&&voucher.end<today()?'انتهت صلاحية الكوبون':voucher?.start&&voucher.start>today()?'لم يبدأ عرض الكوبون بعد':'الكوبون غير صالح'})}
   }
   expire()
   if(path==='/api/quote')return send(200,{total:calculate(items,code,prices).total})
