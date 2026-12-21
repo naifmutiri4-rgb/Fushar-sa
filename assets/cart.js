@@ -23,7 +23,7 @@ window.storeUI=(()=>{
 window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,close}){
  const ui=window.storeUI,$=s=>box.querySelector(s)
  const items=()=>cart.map(x=>({id:SP.findIndex(p=>p.id===x.id),d:SP.find(p=>p.id===x.id).plans.findIndex(p=>p.d===x.d),q:x.q}))
- let cents=0,version=0,method=0,busy=false,details,code=coupon||''
+ let cents=0,version=0,method=0,busy=false,details,code=coupon||sessionStorage.getItem('fushar-coupon')||''
  const original=()=>cart.reduce((n,x)=>n+Math.round(x.price*100)*x.q,0)
  const money=n=>ui.money(n/100)
  function layout(step,body,next,go,back){
@@ -49,7 +49,10 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
  }
  function summary(){
   const diff=original()-cents
-  $('[data-summary]').innerHTML=(diff>0?'<small>قبل الخصم '+money(original())+' · وفّرت '+money(diff)+'</small>':'')+'<p>الإجمالي <b>'+money(cents)+'</b></p>'
+  const ftv=SP.find(p=>p.id==='fushartv'),mp=ftv?.plans?.[0]?.price||19
+  const savedM=cart.reduce((s,x)=>{const pl=ftv?.plans?.find(y=>y.d===x.d);if(x.id!=='fushartv'||!pl||pl.m<=1)return s;return s+Math.max(0,pl.m-x.price/mp)*x.q},0)
+  const pill=savedM>=0.8?'<div class="gc-save-pill">توفّر '+(savedM>=4?'+'+Math.floor(savedM)+' أشهر مجاناً':Math.round(savedM)<=1?'شهر مجاناً':Math.round(savedM)+' أشهر مجاناً')+' مقارنة بالاشتراك الشهري</div>':''
+  $('[data-summary]').innerHTML=pill+(diff>0?'<small>قبل الخصم '+money(original())+' · وفّرت '+money(diff)+'</small>':'')+'<p>الإجمالي <b>'+money(cents)+'</b></p>'
  }
  async function quote(){
   const seq=++version
@@ -72,17 +75,26 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
   }
  }
  function basket(){
-  if(!cart.length)return layout(0,'<h3>سلّتك فارغة</h3>','تصفّح الباقات',()=>{close();setTimeout(()=>document.getElementById('shop').scrollIntoView(),250)})
+  if(!cart.length){
+   const ftv=SP.find(p=>p.id==='fushartv');
+   const picks=ftv?[ftv.plans[4],ftv.plans[0]].filter(x=>x&&x.price!=null):[];
+   const qhtml=picks.length?'<div class="gc-quick">'+picks.map((x,idx)=>'<div class="gc-qcard'+(idx===0?' best':'')+'"><div><b>فشار TV – '+esc(x.d)+'</b><small>'+ui.money(x.price)+(idx===0?' · الأوفر (+9 أشهر مجاناً)':' · جرّب الخدمة')+'</small></div><button type="button" data-qadd="'+esc(x.d)+'">أضف للسلة</button></div>').join('')+'</div>':'';
+   layout(0,'<section><h3>سلّتك فارغة</h3><p style="color:#C7C2E4;margin:4px 0 0">اختر باقة سريعة من هنا أو تصفّح كل الباقات.</p></section>'+qhtml+'<div class="gc-trust"><span>تسليم فوري</span><span>•</span><span>ضمان كامل المدة</span><span>•</span><span>دعم واتساب</span></div>','تصفّح كل الباقات',()=>{close();setTimeout(()=>document.getElementById('shop').scrollIntoView(),250)});
+   box.querySelectorAll('[data-qadd]').forEach(btn=>btn.onclick=()=>{const p=ftv.plans.find(y=>y.d===btn.dataset.qadd);if(p){cart.push({id:'fushartv',name:ftv.name,c:ftv.c,d:p.d,price:p.price,img:'',q:1});render();basket()}});
+   return;
+  }
   layout(0,cart.map((x,i)=>{
    const plans=SP.find(p=>p.id===x.id).plans,annual=plans.find(y=>y.m===12)
    const plan=plans.find(y=>y.d===x.d)
    const saving=annual&&plan.m?Math.round((x.price*12/plan.m-annual.price)*x.q*100):0
    return `<section data-line="${i}"><b>${esc(x.name)}</b><select aria-label="مدة الباقة">${plans.map((y,j)=>y.price==null?'':'<option value="'+j+'" '+(x.d===y.d?'selected':'')+'>'+esc(y.d)+' · '+ui.money(y.price)+'</option>').join('')}</select>
     <div class="gc-row"><button data-minus aria-label="إنقاص">−</button>${x.q}<button data-plus aria-label="زيادة">+</button><button data-remove>حذف</button></div>
-    ${x.id==='fushartv'&&annual?.price!=null&&[1,3,6].includes(plan.m)&&saving>0?'<button class="gc-up" data-up>رقِّ للسنة · '+(plan.m===6?'بفرق '+ui.money((annual.price-x.price)*x.q):'وفّر '+money(saving)+' مقارنة بتكرار الباقة')+'</button>':''}</section>`
-  }).join('')+'<div class="gc-row"><input aria-label="الكوبون" placeholder="كود الخصم" maxlength="40" id="gcCode"><button data-apply>تطبيق</button></div>', 'متابعة للدفع',async()=>{await ui.ready;if(box.open)ui.profile?contact():guest()})
+    ${x.id==='fushartv'&&annual?.price!=null&&[1,3,6].includes(plan.m)&&saving>0?'<button class="gc-up" data-up>رقِّ للسنة · '+(plan.m===6?'بفرق '+ui.money((annual.price-x.price)*x.q)+' لـ 6 أشهر إضافية':'وفّر أكثر من 7 أشهر مجاناً مقارنة بالشهري')+'</button>':''}</section>`
+  }).join('')+'<div class="gc-row"><input aria-label="الكوبون" placeholder="كود الخصم" maxlength="40" id="gcCode"><button data-apply>تطبيق</button></div><div class="gc-tools"><button type="button" data-share-cart>مشاركة السلة</button><button type="button" data-clear>تفريغ السلة</button></div><div class="gc-trust"><span>تسليم فوري</span><span>•</span><span>ضمان كامل المدة</span><span>•</span><span>دعم واتساب</span></div>', 'متابعة للدفع',async()=>{await ui.ready;if(box.open)ui.profile?contact():guest()})
   $('#gcCode').value=code
-  $('[data-apply]').onclick=()=>{code=$('#gcCode').value.trim().toUpperCase();quote()}
+  $('[data-apply]').onclick=()=>{code=$('#gcCode').value.trim().toUpperCase();try{sessionStorage.setItem('fushar-coupon',code)}catch{};quote()}
+  const shBtn=$('[data-share-cart]');if(shBtn)shBtn.onclick=async()=>{const txt='سلّتي في فشار TV:\n'+cart.map(x=>'- '+x.name+' ('+x.d+') × '+x.q).join('\n')+'\nhttps://fushar-sa.com/#shop';if(navigator.share){try{await navigator.share({title:'سلة فشار TV',text:txt})}catch{}}else if(navigator.clipboard){try{await navigator.clipboard.writeText(txt);shBtn.textContent='تم نسخ السلة ✓';setTimeout(()=>shBtn.textContent='مشاركة السلة',1600)}catch{}}};
+  const clBtn=$('[data-clear]');if(clBtn)clBtn.onclick=()=>{cart.length=0;render();basket()};
   box.querySelectorAll('[data-line]').forEach(row=>{
    const i=+row.dataset.line,x=cart[i],plans=SP.find(p=>p.id===x.id).plans
    const update=(q,plan)=>{
@@ -98,6 +110,7 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
    row.querySelector('[data-plus]').onclick=()=>update(x.q+1)
    if(x.q===1&&x.id==='fushartv'){
     const extra=document.createElement('button')
+    extra.className='gc-extra'
     extra.textContent=publicData.pairRate?'اشتراكين لك ولخويك · خصم '+publicData.pairRate+'%':'أضف اشتراكًا ثانيًا لجهاز آخر · '+ui.money(x.price)
     extra.onclick=()=>update(2);row.append(extra)
    }

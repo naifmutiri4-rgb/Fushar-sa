@@ -18,7 +18,16 @@
     const label=add('span',names[k],null,b)
     if(k==='renew'){b.dataset.sub='mysub';add('small','مدة اشتراكك والمتبقي للتجديد',null,label)}
    }
-   if(!ui.profile){add('b','سجل دخول إلى حسابك في المتجر',null,list);entry('login')}
+   if(!ui.profile){
+    const perks=document.createElement('div');perks.className='ac-perks';
+    perks.innerHTML='<span><b>تتبع</b>مدة اشتراكك</span><span><b>تنبيه</b>قبل الانتهاء</span><span><b>بياناتك</b>بأي وقت</span>';
+    list.append(perks);
+    entry('login');
+   }else{
+    const uc=document.createElement('div');uc.className='ac-user-card';
+    uc.innerHTML='<div><b>'+(ui.profile.name||'عميل فشار')+'</b><small>'+(ui.profile.phone||ui.profile.email||'حساب موثّق ✓')+'</small></div>';
+    list.append(uc);
+   }
    entry('renew')
    if(ui.profile)['alerts','orders','pending','wishlist','profile','settings'].forEach(entry)
    ;['currency','guide','share','links'].forEach(entry)
