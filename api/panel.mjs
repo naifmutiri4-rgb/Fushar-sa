@@ -146,7 +146,8 @@ export default async function handler(req,res){
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
  if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
  if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite)?$/.test(route))return fail(404,'غير موجود')
- if(req.method!=='GET'&&req.method!=='POST')return fail(405,'طلب غير صالح')
+ const isHead=req.method==='HEAD'
+ if(req.method!=='GET'&&req.method!=='POST'&&!isHead)return fail(405,'طلب غير صالح')
  if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
  if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
  let body=req.body||{}
@@ -164,8 +165,9 @@ export default async function handler(req,res){
  const memo=new Map()
  for(let i=0;i<MAX_ATTEMPTS;i++){
   try{
-   const load=()=>run(route,req,body,undefined,memo)
-   const anonymousStore=route==='/'&&req.method==='GET'&&!/(?:^|; *)fushar=/.test(req.headers.cookie||'')&&!req.headers.authorization
+   const effReq=isHead?{...req,method:'GET'}:req
+   const load=()=>run(route,effReq,body,undefined,memo)
+   const anonymousStore=route==='/'&&(req.method==='GET'||isHead)&&!/(?:^|; *)fushar=/.test(req.headers.cookie||'')&&!req.headers.authorization
    const [code,baseHeaders,rawValue]=await (anonymousStore?getPublicStorefront(load):load())
    const headers={...baseHeaders}
    let value=rawValue
@@ -175,7 +177,7 @@ export default async function handler(req,res){
    if(code===200&&route.startsWith('/image/'))headers['Cache-Control']='public, max-age=31536000, immutable'
    res.statusCode=code
    for(const [k,v] of Object.entries(headers))res.setHeader(k,v)
-   return res.end(value)
+   return res.end(isHead?undefined:value)
   }catch(e){
    if(e instanceof BlobPreconditionFailedError&&i<MAX_ATTEMPTS-1){await pauseForConflict(i);continue}
    console.error('Storage operation failed')
