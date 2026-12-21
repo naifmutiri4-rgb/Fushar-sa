@@ -656,7 +656,7 @@ async function post(path,body){
  await load()
  notice('تم حفظ التغيير')
 }
-async function logout(){await fetch('/api/logout',{method:'POST',headers:{'X-Fushar':'1'},body:'{}'});location.reload()}
+async function logout(){await fetch('/api/logout',{method:'POST',headers:{'X-Fushar':'1'},body:JSON.stringify({admin:true})});location.reload()}
 
 const num=n=>n.toLocaleString('ar-SA',{maximumFractionDigits:2})
 const platform=i=>'<span><i style="background:'+colors[i]+'"></i><bdi>'+names[i]+'</bdi></span>'
@@ -1666,6 +1666,7 @@ function detail(k){
  const s=o.status
  editor.innerHTML='<h2>طلب #'+o.id+'</h2>'+o.items.map(x=>'<p>'+platform(x.id)+'<span>'+dur(x.id)[x.d]+' × '+num(x.q)+' — '+num(x.price*x.q)+' ريال</span></p>').join('')+(o.info?'<p><span>الجهاز</span><b>'+escapeText(o.info.device||'—')+'</b></p>'+(o.info.mac?'<p><span>MAC (طلب سابق)</span><bdi dir="ltr">'+escapeText(o.info.mac)+'</bdi></p>':''):'')+
  '<p>الإجمالي '+num(o.total/100)+' ريال</p><p>رقم التواصل للاستلام <bdi>'+o.phone+'</bdi></p><p>طريقة الدفع المختارة <bdi>'+['Apple Pay','مدى','Visa','Mastercard','STC Pay'][o.method]+'</bdi></p><p>'+new Date(o.created.replace(' ','T')+'Z').toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+'</p><p>حالة الطلب '+statusText(s)+(o.test?'<span class="testTag">تجربة</span>':'')+(o.paid?' <small>· مدفوع عبر البوابة</small>':'')+'</p>'+(o.manual?'<p><span>بانتظار التسليم اليدوي</span><small>'+escapeText(o.manual)+'</small></p>':'')+(s===2?button('إلغاء الطلب',`if(confirm('إلغاء الطلب وإرجاع المخزون؟'))post('cancel',{id:${o.id}})`):'')+(s===1||s===3?'':'<button class="active">'+(s===0?'تسجيل التسليم اليدوي':'تأكيد استلام المبلغ يدويًا')+'</button>')
+ if(o.info?.giftPhone)editor.innerHTML+='<p>هدية إلى '+escapeText(o.info.giftName||'المستلم')+' · <bdi>'+escapeText(o.info.giftPhone)+'</bdi></p>'
  if(data.role==='owner'&&o.manual&&data.server?.provider)editor.innerHTML+=button('إعادة الطلب من المزوّد',`act('providerretry',{id:${o.id}},'تم التسليم عبر المزوّد').then(()=>modal.close())`)
  if(data.role==='owner'&&s<2)editor.innerHTML+=button('تسجيل استرداد كامل تم خارجيًا',`if(confirm('هل أرجعت كامل المبلغ فعليًا للعميل؟ سيُسجل الإجراء فقط ولن يُعاد استخدام الرمز.'))post('refund',{id:${o.id}})`)
  if((data.role==='owner'||data.role==='sales')&&s!==3){

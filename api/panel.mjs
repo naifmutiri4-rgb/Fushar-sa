@@ -75,7 +75,7 @@ async function run(path,req,body,raw,memo){
   const current=await get(file,{access,useCache:false})
   if(!current&&!(path==='/api/login'&&req.method==='POST'&&body?.name===bootstrapLogin()&&verifyBootstrapPassword(body?.password))){
    if(path==='/admin')return [200,{'Content-Type':'text/html;charset=utf-8'},readFileSync('admin/login.html')]
-   if(path==='/')return [200,{'Content-Type':'text/html;charset=utf-8'},readFileSync('index.html')]
+   if(path==='/')return [503,{'Content-Type':'text/html;charset=utf-8'},'المتجر غير متاح مؤقتًا']
    return [401,{},'{}']
   }
   const original=current?await unpack(current):null
@@ -110,7 +110,7 @@ async function run(path,req,body,raw,memo){
   try{await app.handle(input,response)}finally{app.finish()}
   const next=readFileSync(db)
   // rate-limit counters must persist even when the request is refused
-  if(code<400||['/api/login','/api/quote','/api/order','/api/claim','/api/providerretry','/api/resend','/api/notifytest'].includes(path)){
+  if(code<400||['/api/customerotp','/api/customerverify','/api/login','/api/quote','/api/order','/api/claim','/api/providerretry','/api/resend','/api/notifytest'].includes(path)){
    await persist(next)
    await cloud.after?.()
   }
@@ -171,8 +171,6 @@ export default async function handler(req,res){
    if(headers['Content-Type']?.startsWith('text/html')&&code===200){
     const nonce=randomBytes(18).toString('base64')
     value=String(value).replace(/<script(?=[ >])/g,'<script nonce="'+nonce+'"')
-    // The static checkout srcdoc inherits the parent page's script policy.
-    if(route==='/')value=value.replace(/\\u003cscript(?=[ >])/g,tag=>tag+" nonce='"+nonce+"'")
     headers['Content-Security-Policy']="default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'nonce-"+nonce+"' https://www.googletagmanager.com https://analytics.tiktok.com https://sc-static.net https://connect.facebook.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://analytics.tiktok.com https://analytics-ipv6.tiktokw.us https://tr.snapchat.com https://tr-shadow.snapchat.com https://www.facebook.com https://connect.facebook.net; upgrade-insecure-requests"
    }
    if(code===200&&route.startsWith('/image/'))headers['Cache-Control']='public, max-age=31536000, immutable'

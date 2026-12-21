@@ -1,3 +1,4 @@
+import {customerService,gulf} from './customer.mjs'
 
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
@@ -828,6 +829,7 @@ function payOrder(p){
  watchStock(items.map(x=>x.id+'-'+x.d))
  return {code:200,body:{received:true},provider:mayDeliver&&a.delivery==='api'&&!allLocal&&reserved&&providerReady()}
 }
+const customers=customerService({get,put,drop,vaultKey,limited,hit,ipOf,db})
 async function handle(req,res){
  const path=req.url.split('?')[0]
  const send=(code,value,type='application/json')=>{
@@ -844,10 +846,22 @@ async function handle(req,res){
  const {actor,role,expires}=live?session:{}
  const authorized=live
  try{applySchedules()}catch(e){console.error('schedules',e.message)}
+ const customer=customers.session(req)
  const config=settings()
  const ownerLogin=unseal(Buffer.from(get('security','ownerLoginSealed'),'base64'))
  const prices=JSON.parse(config.prices)
  if(req.method==='GET'){
+  if(path==='/api/rates'){
+   try{
+    const r=await fetch('https://open.er-api.com/v6/latest/SAR',{signal:AbortSignal.timeout(4000)})
+    const {rates,base_code}=await r.json()
+    if(!r.ok||base_code!=='SAR'||!rates)throw Error()
+    return send(200,{rates:Object.fromEntries(['SAR','AED','KWD','QAR','BHD','OMR'].map(c=>[c,rates[c]]))})
+   }catch{return send(503,{})}
+  }
+  if(path==='/api/me')return send(200,{profile:customer?.profile||null})
+  if(path==='/manifest.json')return file('manifest.json','application/manifest+json')
+  if(/^\/assets\/[a-z0-9.-]+\.(js|css|png)$/.test(path)&&existsSync('.'+path))return file('.'+path,({js:'text/javascript',css:'text/css',png:'image/png'})[path.split('.').pop()])
   if(/^\/image\/[a-f0-9]{64}$/.test(path)){
    const image=get('image',path.slice(7))
    if(!image)return send(404,{})
@@ -933,6 +947,7 @@ async function handle(req,res){
  let raw=''
  for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&((role==='owner'&&path==='/api/import')||(['owner','catalog'].includes(role)&&path==='/api/image'))?1800000:60000))return send(413,{})}
  const body=JSON.parse(raw)
+ if(['/api/customerotp','/api/customerverify','/api/profile'].includes(path)||(path==='/api/logout'&&body?.admin!==true&&(!authorized||body?.customer===true)))return await customers.route(path,req,res,send,body,customer)
  if(path==='/api/review'){
   const {name,text,rating}=body||{}
   check(typeof name==='string'&&name.trim().length>=2&&name.length<=40&&typeof text==='string'&&text.trim().length>=3&&text.length<=240&&typeof rating==='string'&&/^[1-5]$/.test(rating),'تحقق من الاسم والتعليق واختر عدد النجوم')
@@ -992,6 +1007,10 @@ async function handle(req,res){
    found.push(c)
   }
   if(direct&&!jar.includes(body.token))res.setHeader('Set-Cookie',jarCookie([...jar,body.token]))
+  if(customer&&!direct){
+   const owned=db.prepare("SELECT k FROM records WHERE kind='customerOrder' AND v=? ORDER BY CAST(k AS INTEGER) DESC LIMIT 100").all(JSON.stringify(customer.uid))
+   for(const row of owned)if(!found.some(c=>c.id===Number(row.k)))found.push({id:Number(row.k)})
+  }
   if(body.unit!==undefined){
    check(Number.isInteger(body.id)&&Number.isInteger(body.unit)&&body.unit>=0&&['view','copy'].includes(body.action))
    if(!found.some(c=>claimMatchesOrder(c.id,body.id))){hit('claimFail',ip);return send(404,{message:'غير موجود'})}
@@ -1070,7 +1089,13 @@ async function handle(req,res){
    reserve(id,lines);if(code)put('orderCoupon',id,code)
    const device=typeof body.device==='string'?body.device.trim().slice(0,30):'',mac=typeof body.mac==='string'?body.mac.trim().slice(0,40):''
    const customerName=typeof body.customerName==='string'?body.customerName.trim().slice(0,80):''
+   if(customer)put('customerOrder',id,customer.uid)
    const orderInfo={}
+   if(body.gift){
+    check(typeof body.gift.phone==='string'&&gulf.test(body.gift.phone),'تحقق من رقم مستلم الهدية')
+    orderInfo.giftPhone=body.gift.phone
+    orderInfo.giftName=String(body.gift.name||'').trim().slice(0,50)
+   }
    if((device||mac)&&/^[\p{L}\p{N} .:_@+-]*$/u.test(device+mac))Object.assign(orderInfo,{device,mac})
    if(customerName&&/^[\p{L}\p{M} .'-]+$/u.test(customerName))orderInfo.customerName=customerName
    if(Object.keys(orderInfo).length)put('orderInfo',id,orderInfo)
@@ -1414,7 +1439,7 @@ async function handle(req,res){
     if(order&&order.status!==1)db.prepare('UPDATE codes SET assigned=NULL WHERE assigned=?').run(id)
     db.prepare('DELETE FROM orders WHERE id=?').run(id)
     db.prepare('DELETE FROM holds WHERE id=?').run(id)
-    db.prepare("DELETE FROM records WHERE (kind IN ('delivery','orderInfo','orderAttribution','orderCoupon','testOrder','providerJob','claimOf','payment') AND k=?) OR (kind='expiry' AND k LIKE ?)").run(String(id),id+'-%')
+    db.prepare("DELETE FROM records WHERE (kind IN ('customerOrder','delivery','orderInfo','orderAttribution','orderCoupon','testOrder','providerJob','claimOf','payment') AND k=?) OR (kind='expiry' AND k LIKE ?)").run(String(id),id+'-%')
    }
    log(actor,'حذف طلبات التجربة · '+ids.length)
   })
