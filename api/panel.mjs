@@ -1,3 +1,4 @@
+import {isFSPreview,runFSPreview} from '../fs-preview.mjs'
 import {applyPolicy} from '../page-policy.mjs'
 import {waitUntil} from '@vercel/functions'
 import {get,put,list,BlobPreconditionFailedError} from '@vercel/blob'
@@ -124,6 +125,7 @@ async function run(path,req,body,raw,memo){
 }
 // Used by api/payhook.mjs, which needs the exact raw body to check the gateway signature.
 export async function execute(route,headers,raw){
+ if(isFSPreview(process.env))return [403,{'Content-Type':'application/json; charset=utf-8'},'{}']
  if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return [503,{'Content-Type':'application/json'},'{}']
  const memo=new Map()
  for(let i=0;i<MAX_ATTEMPTS;i++){
@@ -142,16 +144,24 @@ export default async function handler(req,res){
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
  res.setHeader('X-Content-Type-Options','nosniff')
- const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({message}))}
+ const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({message}))}
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
  if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
  if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite)?$/.test(route))return fail(404,'غير موجود')
  const isHead=req.method==='HEAD'
  if(req.method!=='GET'&&req.method!=='POST'&&!isHead)return fail(405,'طلب غير صالح')
  if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
- if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
  let body=req.body||{}
  try{if(typeof body==='string'||Buffer.isBuffer(body))body=JSON.parse(String(body))}catch{return fail(400,'بيانات غير صالحة')}
+ if(isFSPreview(process.env)){
+  try{
+   const [code,headers,value]=await runFSPreview(route,req,body)
+   res.statusCode=code
+   for(const [k,v] of Object.entries(headers))res.setHeader(k,v)
+   return res.end(isHead?undefined:value)
+  }catch{console.error('FS preview failed');return fail(503,'تعذّر فتح المعاينة، أعد المحاولة')}
+ }
+ if(key.length!==32||!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'التخزين غير متاح')
  if(route==='/api/verifyupload'){
   const {id,proof}=body||{}
   if(req.method!=='POST'||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||typeof proof!=='string'||!/^\d{13}\.[a-f0-9]{64}$/.test(proof))return fail(403,'')

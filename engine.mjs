@@ -18,10 +18,12 @@ CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, pho
 const token=()=>randomBytes(24).toString('hex')
 db.exec('CREATE INDEX IF NOT EXISTS orders_status_created ON orders(status,created); CREATE INDEX IF NOT EXISTS orders_phone_status ON orders(phone,status)')
 const settings=()=>db.prepare('SELECT * FROM settings WHERE id=1').get()
+const previewBootstrap=cloud?.demo?cloud.previewBootstrap:null
 const firstSetup=!settings()
 if(firstSetup){
  if(!/^[a-zA-Z0-9_-]{3,24}$/.test(bootstrapLogin()))throw Error('Invalid administrator login configuration')
- const {salt,hash}=bootstrapPassword()
+ const saltHash=previewBootstrap?(()=>{const salt=newSalt();return {salt,hash:hashPw(previewBootstrap.password,salt)}})():bootstrapPassword()
+ const {salt,hash}=saltHash
  db.prepare('INSERT INTO settings VALUES(1,?,?,?)').run(salt,hash,JSON.stringify([[11,33,132],[10,30,120],[10,30,120],[],[]]))
 }
 const sessions=new Map()
@@ -226,7 +228,7 @@ if(stockKey){
 }
 if(!get('security','ownerLoginSealed')){
  const previous=get('security','ownerLogin')
- const login=previous||(firstSetup?bootstrapLogin():'owner')
+ const login=previous||(firstSetup?(previewBootstrap?.name||bootstrapLogin()):'owner')
  if(!/^[a-zA-Z0-9_-]{3,24}$/.test(login))throw Error('Invalid administrator login configuration')
  db.exec('PRAGMA secure_delete=ON')
  transaction(()=>{
@@ -473,6 +475,7 @@ function useRecovery(input){
 }
 // automatic backups with a size log; a failure is logged and alerted
 function autoBackup(trigger){
+ if(cloud?.demo)return
  const freq=get('backupsched','main')?.freq||'daily'
  if(freq==='off')return
  const last=Math.max(0,...Object.values(records('backuplog')).filter(x=>x.ok).map(x=>x.at))
@@ -548,8 +551,9 @@ function masterKey(){return Buffer.from(unseal(Buffer.from(get('security','otp')
 // Everything here is off until the owner fills the value and switches it on.
 // Secrets (bot token, webhook secret, provider key) are read from the server env only.
 const automation=()=>({delivery:'local',pauseDelivery:'off',testMode:'off',telegramOn:'on',cartMinutes:'30',claimDays:'30',...(get('automation','main')||{})})
-const telegramReady=()=>!!(process.env.TELEGRAM_BOT_TOKEN&&/^-?\d{3,20}$|^@\w{4,40}$/.test(process.env.TELEGRAM_CHAT_ID||''))
+const telegramReady=()=>!cloud?.demo&&!!(process.env.TELEGRAM_BOT_TOKEN&&/^-?\d{3,20}$|^@\w{4,40}$/.test(process.env.TELEGRAM_CHAT_ID||''))
 function webhookUrl(){
+ if(cloud?.demo)return ''
  const t=get('tracking','main')
  if(t?.webhookOn!=='on'||(process.env.WEBHOOK_SECRET||'').length<32)return ''
  try{
@@ -640,6 +644,7 @@ async function sendOne(key){
 // A durable lease is written before external delivery. Expired leases are
 // replayable for webhook receivers with stable delivery IDs, not for Telegram.
 async function flush({drain=false,interactive=false}={}){
+ if(cloud?.demo){queue=[];return}
  if(cloud?.deferAutomation&&!drain&&!interactive){queue=[];return}
  const now=Date.now()
  const keys=new Set(queue.splice(0))
@@ -903,7 +908,7 @@ async function handle(req,res){
    if(path==='/api/config')return send(200,{prices:displayPrices,availability,offers:publicData.offers,today:publicData.today})
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
-   publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
+   publicData.tracking=!cloud?.demo&&process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    const fsStyle=themeCSS(get('fsDesign','main')?.active)
    if(fsStyle)markup=markup.replace('</head>',()=>'<style id="fs-design-style">'+fsStyle+'</style></head>')
