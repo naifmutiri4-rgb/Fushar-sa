@@ -1039,7 +1039,7 @@ function moderate(key){
  return post('record',{kind:'review',key,values:{name,text,rating,state:state==='published'?'pending':'published'}})
 }
 function editRecord(kind,key=''){
- if(kind==='appearance')return editAppearance()
+ if(kind==='appearance')return fsOpenOperational()
  if(kind==='tracking')return editTracking()
  if(kind==='automation')return editAutomation()
  const [title,...fields]=forms[kind]
@@ -1527,7 +1527,7 @@ function extra(name){
  case 'الإعدادات':return line('حجز الطلب · '+(rec.policy.main?.minutes||30)+' دقيقة',editButton('policy','main'))+ line('العملة والتوقيت','ريال سعودي · توقيت الرياض<br><small>ثابتة في النظام، لأن الأسعار والفواتير والتقارير كلها مبنية عليها</small>')+line('حد انخفاض الرصيد · '+num(limit),editButton('settings','main'))
  case 'مكتبة العرض':return '<p>هذه الأعمال تظهر في صفوف البوسترات بالمتجر، مرتبة حسب التقييم. التقييم ٠ يخفي العمل من الصفوف.</p>'+data.catalog.map((title,i)=>{const r=rec.show[i]?.rating,hidden=r!==undefined&&+r===0
   return line('<img class="showthumb" alt="" '+(i<9?'':'loading="lazy" ')+'src="/assets/'+(data.slugs?.[i]||'popcorn')+'-poster.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'.webp\',\'.jpg\')}else{this.onerror=null;this.src=\'/assets/popcorn.jpg\'}">'+escapeText(rec.show[i]?.title||title)+'<small>'+(hidden?'مخفي من المتجر':r?'التقييم '+escapeText(r):'العنوان الأصلي')+'</small>',editButton('show',i)+(data.role==='owner'||data.role==='catalog'?button(hidden?'إظهار':'إخفاء',"post('record',{kind:'show',key:'"+i+"',values:{title:"+JSON.stringify(rec.show[i]?.title||title).replace(/"/g,'&quot;')+",rating:'"+(hidden?'8':'0')+"'}})"):''))}).join('')
- case 'تخصيص الواجهة':return editButton('appearance','main','اللون والإعلان')+ line(escapeText(rec.theme.main?.first||'كل اللي تبي تشوفه،')+' '+escapeText(rec.theme.main?.second||'في فشار TV.'),editButton('theme','main'))+'<a href="/" target="_blank" rel="noopener">معاينة الواجهة ↖</a>'
+ case 'تخصيص الواجهة':return (data.role==='owner'?'<button class="active" onclick="fsOpenDesign()">مدير تصاميم FS</button> <button onclick="fsOpenOperational()">إعدادات التشغيل</button>':'')+ line(escapeText(rec.theme.main?.first||'كل اللي تبي تشوفه،')+' '+escapeText(rec.theme.main?.second||'في فشار TV.'),editButton('theme','main'))+'<a href="/" target="_blank" rel="noopener">معاينة الواجهة ↖</a>'
  case 'الموظفون والصلاحيات':return data.role==='owner'?line('المالك','الحساب الرئيسي')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':x.role==='catalog'?'إدارة المنتجات فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
  }
 }
@@ -1543,7 +1543,7 @@ function sectionAction(){
  const kind=actions[page]
  const controls={
  6:['＋ إضافة مخزون','importDialog()'],
- 8:['تعديل الواجهة',"editRecord('appearance','main')"],
+ 8:['مدير تصاميم FS','fsOpenDesign()'],
  17:['تعديل الربط',"editRecord('integration','main')"],
  19:['ضبط التنبيهات',"editRecord('settings','main')"],
  24:['تغيير كلمة المرور',"editRecord('password')"]
@@ -2690,3 +2690,5 @@ table.st-root .identity{width:100%;min-width:0}table.st-root .identity img{width
 }
 @media (prefers-reduced-motion:reduce){.s-skeleton,#modal.productEditor.resource-page-sheet{animation:none}}
 </style>
+
+<script src="/assets/fs-admin.js?v=1"></script>

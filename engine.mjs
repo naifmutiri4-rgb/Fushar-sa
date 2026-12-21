@@ -1,3 +1,4 @@
+import {changeDesign,initialDesign,themeCSS} from './fs-design.mjs'
 import {customerService,gulf} from './customer.mjs'
 
 import {DatabaseSync} from 'node:sqlite'
@@ -501,6 +502,7 @@ function adminData(role,actor,prices,sid){
  }
  const result={prices,role,actor,catalog,slugs,durations:prices.map((_,i)=>durationsOf(i)),orders,records:datasets,staff:[],audit:[],visits:[],devices:[],codes:{},backups:[]}
  if(owner){
+  result.fsDesign=get('fsDesign','main')||initialDesign()
   result.otp=!!get('security','otp')
   result.telegram=telegramReady()
   result.server={telegram:telegramReady(),webhookSecret:!!process.env.WEBHOOK_SECRET,provider:providerReady(),payment:paymentReady(),stockKey:!!stockKey}
@@ -903,6 +905,8 @@ async function handle(req,res){
    publicData.testMode=automation().testMode==='on'
    publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
+   const fsStyle=themeCSS(get('fsDesign','main')?.active)
+   if(fsStyle)markup=markup.replace('</head>',()=>'<style id="fs-design-style">'+fsStyle+'</style></head>')
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
    const root='https://fushar-sa.com/'
    const discount=Number(publicData.offers[5]?.percent||0)
@@ -1218,8 +1222,23 @@ async function handle(req,res){
    log(actor,(isNew?'إضافة منتج · ':'تعديل منتج · ')+values.name)
   })
  }else if(path==='/api/record'){
+  if(body.kind==='fsDesign'){
+   if(role!=='owner')return send(403,{})
+   transaction(()=>{const next=changeDesign(get('fsDesign','main'),body);put('fsDesign','main',next);log(actor,'FS Design · '+body.action)})
+   await flush();return send(200,{})
+  }
   transaction(()=>{
-   saveRecord(body,actor)
+   if(body.kind==='appearance'){
+    check(role==='owner'&&body.key==='main'&&!body.remove,'إعدادات المظهر الأساسي محمية')
+    const current=get('appearance','main')||{}
+    const permitted=['banner','maintenance','moreOn','moreTitle']
+    check(body.values&&Object.keys(body.values).every(k=>permitted.includes(k)),'تغييرات الهوية العامة محمية؛ استخدم مدير FS')
+    check(['on','off'].includes(body.values.maintenance)&&['on','off'].includes(body.values.moreOn),'راجع إعدادات التشغيل')
+    const values={...current,...body.values}
+    check(typeof values.banner==='string'&&values.banner.length<=120&&typeof values.moreTitle==='string'&&values.moreTitle.length<=40,'راجع طول النص')
+    check([values.banner,values.moreTitle].every(v=>!/[<>"&]/.test(v)),'نص غير صالح')
+    put('appearance','main',values)
+   }else saveRecord(body,actor)
    if(body.kind==='stock')watchStock([body.key])
    log(actor,(body.remove?'حذف ':'حفظ ')+({stock:'مخزون',coupon:'كوبون',offer:'عرض',ticket:'تذكرة',note:'ملاحظة',show:'عرض الواجهة',theme:'المظهر',settings:'الإعدادات',integration:'الربط',expiry:'انتهاء اشتراك',alert:'تنبيه',cart:'سلة',delivery:'التسليم',fees:'الرسوم',otag:'وسوم الطلب',psched:'جدولة سعر',notify:'التنبيهات',backupsched:'جدولة النسخ',reportsched:'التقارير المجدولة'}[body.kind]||body.kind)+(/^([a-f0-9-]{16,}|main)$/i.test(body.key)?'':' · '+body.key))
   })
