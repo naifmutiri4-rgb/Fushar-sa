@@ -1447,8 +1447,8 @@ body svg[stroke-width]{stroke-width:1.8}
 #tab2.reading:not(:focus-within){transform:translateY(110%)}
 #tab2 .on{background:#ab94ff20;border-radius:18px}
 #tab2 button,#tab2 a{font-size:clamp(12px,3.55vw,16px)}
-#compare,#filters button,#found button,#peek button,#writeReview,.plan-tabs button{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;background:#1A1631;color:#F8F7FF;font:600 16px THs,sans-serif;border:1px solid #AB94FF50;border-radius:14px;cursor:pointer}
-#compare{margin-top:10px;color:#DAFF55}
+#filters button,#found button,#peek button,#writeReview,.plan-tabs button{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;background:#1A1631;color:#F8F7FF;font:600 16px THs,sans-serif;border:1px solid #AB94FF50;border-radius:14px;cursor:pointer}
+
 #wall,#reviews,#faq,#why,.hf{padding-block:48px}
 #wall,#reviews{background:radial-gradient(60% 30% at 50% 0,#AB94FF0C,transparent)}
 #librarySearch,#questions{width:100%;background:#1A1631;color:#F8F7FF;padding:10px 16px;border:1px solid #ab94ff60;font:16px THs,sans-serif;border-radius:14px;margin:12px 0}
@@ -1596,3 +1596,103 @@ nav .acc2.in{background:#AB94FF!important;width:34px!important;height:34px!impor
 #acSh .ac-user-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,#1E1938,#1A1631);border:1px solid #AB94FF45;margin:0 0 10px}
 #acSh .ac-user-card b{display:block;font:700 16px THd,THs,sans-serif;color:#F8F7FF}
 #acSh .ac-user-card small{color:#DAFF55;font-size:13px}
+
+/* === v35 Layout Refinements === */
+/* 1. Top bar sits strictly above hero (zero overlap) */
+nav.site-header{position:sticky!important;top:0!important;inset-inline:0!important;z-index:45!important;background:#120F22!important;border-bottom:1px solid #FFFFFF14!important;padding:0!important}
+nav.site-header .pill{border-radius:0!important;background:#120F22!important;box-shadow:none!important;height:60px!important;max-width:100%!important;padding-inline:16px!important}
+/* 2. Larger, richer hero showcasing the library posters */
+#top.ohero{margin-top:0!important;min-height:480px!important;padding:88px 18px 80px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#top .pwall{opacity:.72!important}
+#top .pshade{background:radial-gradient(65% 55% at 50% 48%,#120F2230,#120F22AA 76%,#120F22 100%)!important}
+#top .hc{padding:0!important;max-width:680px!important}
+/* 3. Poem directly on clean page background (no dark card) */
+#poem{padding:36px 16px 26px!important;background:transparent!important}
+#poem::before{display:none!important}
+#poem blockquote{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;width:min(820px,100%)!important;margin:0 auto!important}
+#poem .ln{font-size:clamp(26px,6.4vw,46px)!important;line-height:1.4!important;text-align:center!important}
+#poem .ln.a,#poem .ln.b,#poem .seg,#poem .seg.sa,#poem .seg.sb{text-align:center!important}
+#poem .ln.b{margin-top:.22em!important}
+#poem cite{margin-top:14px!important;text-align:center!important;color:#AB94FF!important;font-size:15px!important}
+/* 4. Specs/trust bar right below poem, closing the top group with a clean border */
+section.trust{background:#1A163166!important;border-top:1px solid #FFFFFF14!important;border-bottom:1px solid #FFFFFF1F!important;padding-block:14px!important;margin-bottom:8px!important}
+section.trust ul{max-width:960px!important;margin:0 auto!important;padding-inline:16px!important;gap:10px 18px!important;justify-content:center!important}
+/* 5. Enlarged, balanced full-width specs strip (#shop .nums) */
+#shop .nums{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:100%!important;margin:14px 0 24px!important;padding:16px!important;border-radius:20px!important;background:#1A1631!important;border:1px solid #AB94FF38!important;box-shadow:none!important}
+#shop .nums li{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:10px 8px!important;border-radius:12px!important;background:#120F22!important;border:1px solid #FFFFFF10!important;font-size:15px!important;font-weight:600!important;color:#E6E2FA!important;text-align:center!important}
+#shop .nums li b{color:#DAFF55!important;font-size:17px!important}
+#shop .nums li:last-child{grid-column:1/-1!important;background:#DAFF5512!important;border-color:#DAFF5538!important;color:#DAFF55!important;font-size:14.5px!important}
+@media(min-width:761px){
+ #top.ohero{min-height:560px!important;padding:100px 24px 96px!important}
+ #shop .nums{grid-template-columns:repeat(4,minmax(0,1fr))!important;padding:18px!important}
+ #shop .nums li:last-child{grid-column:1/-1!important}
+}
+/* 6. Card 5 full-width horizontal hero card on mobile (no empty half-screen gap) */
+@media(max-width:760px){
+ #ftvPk .ftv-card:last-child:nth-child(odd){grid-column:1/-1!important;width:100%!important;display:grid!important;grid-template-columns:138px minmax(0,1fr)!important;align-items:stretch!important}
+ #ftvPk .ftv-card:last-child:nth-child(odd)>.s-product-card-image{grid-column:1!important;grid-row:1!important;height:100%!important;aspect-ratio:auto!important;border-radius:0 16px 16px 0!important}
+ #ftvPk .ftv-card:last-child:nth-child(odd)>.s-product-card-image img{width:100%!important;height:100%!important;object-fit:cover!important}
+ #ftvPk .ftv-card:last-child:nth-child(odd)>.s-product-card-content{grid-column:2!important;grid-row:1!important}
+}
+
+/* === Restore Video Reference: Crisp Poster Hero + Ambient Glow Poem + Sticky Stacked Step Cards === */
+/* Hero poster wall visibility (matching 00:00) */
+#top.ohero{min-height:min(78svh,640px)!important;padding:86px 18px 80px!important}
+#top .pwall{opacity:.92!important;filter:saturate(1.06)!important}
+#top .pshade{background:radial-gradient(58% 50% at 50% 48%,#120F2266 0%,#120F22C4 62%,#120F22 100%)!important}
+
+/* Poem directly on page with subtle ambient glow (no rectangular card box, matching 00:04) */
+#poem{position:relative!important;overflow:hidden!important;padding:clamp(54px,10vw,96px) 16px clamp(44px,8vw,80px)!important;background:radial-gradient(55% 65% at 50% 50%,#AB94FF24 0%,transparent 72%)!important}
+#poem blockquote{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}
+#poem .ln{font-size:clamp(25px,6.4vw,58px)!important;line-height:1.42!important}
+#poem .hl,#poem .pc{color:#DAFF55!important}
+
+/* Sticky Stacked Scroll Motion for #how (1 -> 2 -> 3 slides over as you scroll, matching 00:35-00:40) */
+#how .stack,.hf>#how .stack{
+  display:block!important;
+  position:relative!important;
+  width:min(960px,100%)!important;
+  margin:24px auto 0!important;
+  padding:0 0 18vh!important;
+}
+#how .sslot,.hf>#how .sslot{
+  position:sticky!important;
+  top:calc(68px + env(safe-area-inset-top,0px))!important;
+  height:auto!important;
+  min-height:46svh!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:flex-start!important;
+  padding:0 0 36px!important;
+  margin-bottom:26px!important;
+}
+#how .scard,.hf>#how .scard{
+  position:relative!important;
+  top:calc(var(--i,0) * 20px)!important;
+  width:min(920px,calc(100% - 28px))!important;
+  height:auto!important;
+  margin-inline:auto!important;
+  border-radius:28px!important;
+  padding:clamp(24px,4vw,42px)!important;
+  box-shadow:0 -10px 36px #07051299,inset 0 0 0 1px #FFFFFF1C!important;
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr)!important;
+  gap:18px 24px!important;
+  align-items:start!important;
+  will-change:transform!important;
+}
+#how .sslot:nth-child(1) .scard{background:#1A1631!important;color:#F8F7FF!important;z-index:1!important}
+#how .sslot:nth-child(2) .scard{background:#AB94FF!important;color:#131124!important;z-index:2!important}
+#how .sslot:nth-child(3) .scard{background:#DAFF55!important;color:#131124!important;z-index:3!important}
+#how .sslot:nth-child(1) .scard .n{color:#DAFF55!important}
+#how .sslot:nth-child(2) .scard .n,#how .sslot:nth-child(2) .scard p,#how .sslot:nth-child(3) .scard .n,#how .sslot:nth-child(3) .scard p{color:#131124!important}
+#how .scard .n{font-size:clamp(54px,11vw,96px)!important;line-height:.95!important;min-width:.85em!important}
+#how .scard h3{font-size:clamp(22px,3vw,32px)!important;margin:0 0 6px!important}
+#how .scard p{font-size:clamp(15px,1.5vw,17px)!important;line-height:1.65!important}
+/* Prevent sticky break inside ancestor overflow wrappers */
+#how,.hf{overflow:visible!important}
+@media(max-width:640px){
+  #how .sslot,.hf>#how .sslot{min-height:42svh!important;padding-bottom:28px!important}
+  #how .scard,.hf>#how .scard{grid-template-columns:1fr!important;gap:8px!important;padding:22px 20px!important}
+  #how .scard .n{font-size:48px!important}
+}
