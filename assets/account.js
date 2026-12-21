@@ -57,13 +57,13 @@
     try{await ui.request('customerotp',{to});if(send.isConnected)otp(to)}
     catch(e){info.textContent=ui.error(e)}finally{send.disabled=false}
    })
-   send.className='acs-cta'
+   send.className='acs-cta fs-auth fs-login fs-register'
    add('button',email?'الدخول برقم الجوال':'تسجيل الدخول بالبريد الإلكتروني',()=>{if(!send.disabled)login(!email)})
  }
  function otp(to){
   box.replaceChildren()
-  const toast=add('p','تم إرسال كود التحقق، يرجى إدخاله للاستمرار ✓');toast.role='status';toast.className='ac-toast'
-  const row=add('div','');row.className='ac-otp';row.dir='ltr'
+  const toast=add('p','تم إرسال كود التحقق، يرجى إدخاله للاستمرار ✓');toast.role='status';toast.className='ac-toast fs-notification'
+  const row=add('div','');row.className='ac-otp fs-otp';row.dir='ltr'
   const fields=Array.from({length:4},(_,i)=>{
    const f=add('input','',null,row);f.inputMode='numeric';f.autocomplete='one-time-code';f.setAttribute('aria-label','الرقم '+(i+1))
    f.onkeydown=e=>{if(e.key==='Backspace'&&!f.value)fields[i-1]?.focus()}
@@ -94,7 +94,7 @@
   tick();const timer=setInterval(tick,1000);restore=()=>clearInterval(timer);fields[0].focus()
  }
  function orders(type){
-  const loading=add('p','جارٍ تحميل الطلبات…');loading.role='status'
+  const loading=add('p','جارٍ تحميل الطلبات…');loading.role='status';loading.className='fs-loading'
   ui.request('claim',{}).then(({orders})=>{
    if(!loading.isConnected)return
    loading.remove()
@@ -104,7 +104,7 @@
     window.showDelivery(add('section',''),order,null)
    }
    if(!box.children.length)add('p',type==='pending'?'ما عندك طلبات بانتظار الدفع':'لا توجد طلبات حتى الآن')
-  }).catch(()=>{if(loading.isConnected){loading.textContent='تعذّر تحميل الطلبات';add('button','إعادة المحاولة',()=>{box.replaceChildren();orders(type)})}})
+  }).catch(()=>{if(loading.isConnected){loading.classList.replace('fs-loading','fs-error');loading.textContent='تعذّر تحميل الطلبات';add('button','إعادة المحاولة',()=>{box.replaceChildren();orders(type)})}})
  }
  function guide(){
    add('h3','اختر جهازك')
@@ -151,7 +151,7 @@
      const el=document.createElement(tag);el.className=cls;el.textContent=label;parent.append(el);return el
    }
    const renew=(parent,label)=>{
-     const btn=node(parent,'button','acs-cta',label)
+     const btn=node(parent,'button','acs-cta fs-subscription-renewal',label)
      btn.type='button';btn.dataset.renew='1'
      btn.onclick=()=>{reset();view(list.querySelector('[data-view=renew]'),true)}
    }
@@ -162,10 +162,10 @@
      const label=['شهر واحد','3 أشهر','6 أشهر','12 شهر','12 شهر + 3 مجاناً'][d]||'اشتراك'
      const state=status===2?'بانتظار الدفع':status===0?'بانتظار التسليم':!valid?'التاريخ غير متاح':now<from?'لم يبدأ بعد':left<=0?'منتهي':left<=7?'قارب على الانتهاء':'نشط'
      const tone=valid&&left<=0?' d':state==='نشط'?'':' w'
-     const card=node(box,'div','acs-sub'+tone)
+     const card=node(box,'div','acs-sub fs-subscription'+tone)
      const head=node(card,'div','acs-sub-hd')
      node(head,'b','','فشار TV · '+label+(q>1?' × '+q:''))
-     node(head,'span','acs-badge',state)
+     node(head,'span','acs-badge fs-subscription-status',state)
      if(valid){
        const rem=node(card,'div','acs-rem')
        const pct=Math.max(0,Math.min(100,Math.ceil(left/total*100)))

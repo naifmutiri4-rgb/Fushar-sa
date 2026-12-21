@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node test/admin-credentials.mjs && node test/formal-workflows.mjs && node test/fs-design.mjs && node test/fs-preview.mjs",
+    "test": "node test/admin-credentials.mjs && node test/formal-workflows.mjs && node test/fs-design.mjs && node test/fs-preview.mjs && node test/fs-class-contract.mjs",
     "test:campaign": "node test/campaign-load.mjs"
   },
   "dependencies": {

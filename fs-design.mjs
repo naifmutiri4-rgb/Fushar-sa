@@ -38,10 +38,10 @@ export function themeCSS(theme){
  if(!theme)return ''
  const t=validateTheme(theme)
  return [
- '#top.fs-hero .hc h1 .ln .ap{color:'+t.heroTitle+'}',
- '#top.fs-hero .hc h1 em{color:'+t.heroAccent+'}',
+ '#top.fs-hero .fs-hero__headline-text{color:'+t.heroTitle+'}',
+ '#top.fs-hero .fs-hero__headline-accent{color:'+t.heroAccent+'}',
  '#ftvPk > .fs-plan-card,#xpG .fs-product-card{outline:1px solid '+t.cardOutline+';outline-offset:-1px;box-shadow:'+(t.cardShadow==='soft'?'0 8px 24px rgb(0 0 0 / 22%)':'none')+'}',
- '#shop.fs-section h2,#more.fs-section h2,#why.fs-features h2,#wall.fs-slider h2,#reviews.fs-testimonials h2,#faq.fs-faq h2{color:'+t.sectionAccent+'}',
+ '#shop.fs-section h2.fs-section-title,#more.fs-section h2.fs-section-title,#why.fs-features h2.fs-section-title,#wall.fs-slider h2.fs-section-title,#reviews.fs-testimonials h2.fs-section-title,#faq.fs-faq h2.fs-section-title{color:'+t.sectionAccent+'}',
  '#faq.fs-faq details{outline:1px solid '+t.faqOutline+';outline-offset:-1px}'
  ].join('\n')
 }

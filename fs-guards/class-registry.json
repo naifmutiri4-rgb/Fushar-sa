@@ -1,0 +1,1187 @@
+{
+  "version": "1.1.0",
+  "scope": "public storefront",
+  "policy": "Legacy aliases are compatibility hooks, not editable theme selectors. Treat all compatibility hooks as locked until classified. Do not use them for new theme settings.",
+  "contracts": [
+    {
+      "name": "fs-app",
+      "kind": "locked",
+      "description": "الهيكل العام للمتجر",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-container",
+      "kind": "locked",
+      "description": "حاوية المحتوى وحدود العرض",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-layout",
+      "kind": "locked",
+      "description": "تخطيط الصفحات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-grid",
+      "kind": "locked",
+      "description": "نظام الشبكة الأساسي",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-responsive",
+      "kind": "locked",
+      "description": "قواعد توافق الأجهزة",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-header",
+      "kind": "locked",
+      "description": "الهيدر",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-footer",
+      "kind": "locked",
+      "description": "الفوتر",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-navbar",
+      "kind": "locked",
+      "description": "التنقل الرئيسي",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-mobile-nav",
+      "kind": "locked",
+      "description": "تنقل الجوال",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-sidebar",
+      "kind": "locked",
+      "description": "القائمة الجانبية",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-auth",
+      "kind": "locked",
+      "description": "المصادقة",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js",
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-login",
+      "kind": "locked",
+      "description": "تسجيل الدخول",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js",
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-register",
+      "kind": "locked",
+      "description": "التسجيل",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js",
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-otp",
+      "kind": "locked",
+      "description": "التحقق بالجوال",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-account",
+      "kind": "locked",
+      "description": "حساب العميل",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-cart",
+      "kind": "locked",
+      "description": "السلة",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-cart-item",
+      "kind": "locked",
+      "description": "عناصر السلة",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-cart-summary",
+      "kind": "locked",
+      "description": "ملخص السلة",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-cart-quantity",
+      "kind": "locked",
+      "description": "التحكم بالكميات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js",
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-checkout",
+      "kind": "locked",
+      "description": "إتمام الطلب",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-checkout-form",
+      "kind": "locked",
+      "description": "نموذج الطلب",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-checkout-summary",
+      "kind": "locked",
+      "description": "ملخص الطلب",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-payment",
+      "kind": "locked",
+      "description": "نظام الدفع",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-payment-methods",
+      "kind": "locked",
+      "description": "وسائل الدفع",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js",
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-payment-status",
+      "kind": "locked",
+      "description": "حالة الدفع",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-coupon",
+      "kind": "locked",
+      "description": "كوبونات الخصم",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js",
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-price-calculator",
+      "kind": "locked",
+      "description": "حساب الأسعار",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-order-confirmation",
+      "kind": "locked",
+      "description": "تأكيد الطلب",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/cart.js"
+      ]
+    },
+    {
+      "name": "fs-order-history",
+      "kind": "locked",
+      "description": "سجل الطلبات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-order-tracking",
+      "kind": "locked",
+      "description": "متابعة الطلب",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-subscription",
+      "kind": "locked",
+      "description": "إدارة الاشتراكات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-subscription-status",
+      "kind": "locked",
+      "description": "حالة الاشتراك",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-subscription-renewal",
+      "kind": "locked",
+      "description": "تجديد الاشتراك",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-modal",
+      "kind": "locked",
+      "description": "النوافذ المنبثقة الأساسية",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-notification",
+      "kind": "locked",
+      "description": "الإشعارات الأساسية",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-error",
+      "kind": "locked",
+      "description": "معالجة الأخطاء",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js",
+        "assets/cart.js",
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-loading",
+      "kind": "locked",
+      "description": "حالات التحميل",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js",
+        "assets/account.js"
+      ]
+    },
+    {
+      "name": "fs-hero",
+      "kind": "custom",
+      "description": "الواجهة الرئيسية",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-section",
+      "kind": "custom",
+      "description": "أقسام المتجر",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-section-title",
+      "kind": "custom",
+      "description": "عناوين الأقسام",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-banner",
+      "kind": "custom",
+      "description": "البنرات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-promo-banner",
+      "kind": "custom",
+      "description": "البنرات الترويجية",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-card",
+      "kind": "custom",
+      "description": "البطاقات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-product-card",
+      "kind": "custom",
+      "description": "بطاقة المنتج",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-product-image",
+      "kind": "custom",
+      "description": "صورة المنتج",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-product-gallery",
+      "kind": "custom",
+      "description": "معرض الصور",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-product-layout",
+      "kind": "custom",
+      "description": "تخطيط صفحة المنتج",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-product-description",
+      "kind": "custom",
+      "description": "وصف المنتج",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-product-options",
+      "kind": "custom",
+      "description": "المظهر البصري للخيارات فقط",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-category-card",
+      "kind": "custom",
+      "description": "بطاقة التصنيف",
+      "status": "reserved",
+      "sourceFiles": []
+    },
+    {
+      "name": "fs-category-grid",
+      "kind": "custom",
+      "description": "توزيع التصنيفات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-plan-card",
+      "kind": "custom",
+      "description": "بطاقة الاشتراك",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-plan-comparison",
+      "kind": "custom",
+      "description": "المقارنة البصرية للباقات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-platform-card",
+      "kind": "custom",
+      "description": "بطاقة منصة المشاهدة",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-platform-logo",
+      "kind": "custom",
+      "description": "شعارات المنصات المصرح بها",
+      "status": "reserved",
+      "sourceFiles": []
+    },
+    {
+      "name": "fs-slider",
+      "kind": "custom",
+      "description": "السلايدر",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-carousel",
+      "kind": "custom",
+      "description": "العرض المتحرك",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-button-style",
+      "kind": "custom",
+      "description": "مظهر الأزرار غير المحمية",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-badge",
+      "kind": "custom",
+      "description": "الشارات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-icon",
+      "kind": "custom",
+      "description": "الأيقونات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-typography",
+      "kind": "custom",
+      "description": "الخطوط والنصوص",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-background",
+      "kind": "custom",
+      "description": "الخلفيات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-gradient",
+      "kind": "custom",
+      "description": "التدرجات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html",
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-animation",
+      "kind": "custom",
+      "description": "الحركات",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-transition",
+      "kind": "custom",
+      "description": "الانتقالات",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-hover",
+      "kind": "custom",
+      "description": "تأثيرات التفاعل",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-shadow",
+      "kind": "custom",
+      "description": "الظلال",
+      "status": "mapped",
+      "sourceFiles": [
+        "assets/catalog.js"
+      ]
+    },
+    {
+      "name": "fs-border",
+      "kind": "custom",
+      "description": "الحدود",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-testimonials",
+      "kind": "custom",
+      "description": "آراء العملاء",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-faq",
+      "kind": "custom",
+      "description": "الأسئلة الشائعة",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-features",
+      "kind": "custom",
+      "description": "مميزات المتجر",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-landing",
+      "kind": "custom",
+      "description": "صفحات الهبوط",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    },
+    {
+      "name": "fs-custom-section",
+      "kind": "custom",
+      "description": "الأقسام المخصصة",
+      "status": "mapped",
+      "sourceFiles": [
+        "store/index.html"
+      ]
+    }
+  ],
+  "compatibilityAliases": {
+    "a": "fs-ui-a",
+    "ac-otp": "fs-ui-ac-otp",
+    "ac-perks": "fs-ui-ac-perks",
+    "ac-tabs": "fs-ui-ac-tabs",
+    "ac-toast": "fs-ui-ac-toast",
+    "ac-user-card": "fs-ui-ac-user-card",
+    "acc2": "fs-ui-acc2",
+    "acs-badge": "fs-ui-acs-badge",
+    "acs-bar": "fs-ui-acs-bar",
+    "acs-cta": "fs-ui-acs-cta",
+    "acs-rem": "fs-ui-acs-rem",
+    "acs-sub": "fs-ui-acs-sub",
+    "acs-sub-cell": "fs-ui-acs-sub-cell",
+    "acs-sub-hd": "fs-ui-acs-sub-hd",
+    "acs-sub-meta": "fs-ui-acs-sub-meta",
+    "actionRow": "fs-ui-action-row",
+    "add2": "fs-ui-add2",
+    "ap": "fs-ui-ap",
+    "ap2": "fs-ui-ap2",
+    "app": "fs-ui-app",
+    "app-cats": "fs-ui-app-cats",
+    "app-ch": "fs-ui-app-ch",
+    "app-f": "fs-ui-app-f",
+    "app-grid": "fs-ui-app-grid",
+    "app-home": "fs-ui-app-home",
+    "app-ic": "fs-ui-app-ic",
+    "app-lg": "fs-ui-app-lg",
+    "app-p": "fs-ui-app-p",
+    "app-q": "fs-ui-app-q",
+    "app-row": "fs-ui-app-row",
+    "app-s": "fs-ui-app-s",
+    "app-side": "fs-ui-app-side",
+    "app-t": "fs-ui-app-t",
+    "app-tabs": "fs-ui-app-tabs",
+    "app-top": "fs-ui-app-top",
+    "app-v": "fs-ui-app-v",
+    "arc": "fs-ui-arc",
+    "art": "fs-ui-art",
+    "ask": "fs-ui-ask",
+    "au-st": "fs-ui-au-st",
+    "aum": "fs-ui-aum",
+    "aux": "fs-ui-aux",
+    "b": "fs-ui-b",
+    "barq": "fs-ui-barq",
+    "bdg3": "fs-ui-bdg3",
+    "best": "fs-ui-best",
+    "bgp": "fs-ui-bgp",
+    "bkt": "fs-ui-bkt",
+    "bq2": "fs-ui-bq2",
+    "btn": "fs-ui-btn",
+    "bump": "fs-ui-bump",
+    "buy": "fs-ui-buy",
+    "bx": "fs-ui-bx",
+    "c": "fs-ui-c",
+    "c-surf": "fs-ui-c-surf",
+    "card": "fs-ui-card",
+    "caret": "fs-ui-caret",
+    "cart2": "fs-ui-cart2",
+    "cbar": "fs-ui-cbar",
+    "cbub-b": "fs-ui-cbub-b",
+    "cbub-n": "fs-ui-cbub-n",
+    "cbub-t": "fs-ui-cbub-t",
+    "cd-c": "fs-ui-cd-c",
+    "cd-n": "fs-ui-cd-n",
+    "cd-t": "fs-ui-cd-t",
+    "ch": "fs-ui-ch",
+    "clipBox": "fs-ui-clip-box",
+    "co": "fs-ui-co",
+    "copy": "fs-ui-copy",
+    "copyright-text": "fs-ui-copyright-text",
+    "creatorWall": "fs-ui-creator-wall",
+    "d": "fs-ui-d",
+    "daily": "fs-ui-daily",
+    "dataset": "fs-ui-dataset",
+    "decoded": "fs-ui-decoded",
+    "deliverySteps": "fs-ui-delivery-steps",
+    "description": "fs-ui-description",
+    "dev": "fs-ui-dev",
+    "dev-l": "fs-ui-dev-l",
+    "dl": "fs-ui-dl",
+    "dn": "fs-ui-dn",
+    "done": "fs-ui-done",
+    "dr": "fs-ui-dr",
+    "draft": "fs-ui-draft",
+    "drag": "fs-ui-drag",
+    "ds": "fs-ui-ds",
+    "du": "fs-ui-du",
+    "due": "fs-ui-due",
+    "dv": "fs-ui-dv",
+    "f": "fs-ui-f",
+    "f-alx": "fs-ui-f-alx",
+    "f0": "fs-ui-f0",
+    "f1": "fs-ui-f1",
+    "f2": "fs-ui-f2",
+    "facts": "fs-ui-facts",
+    "failedArt": "fs-ui-failed-art",
+    "fan": "fs-ui-fan",
+    "fapp": "fs-ui-fapp",
+    "fapp-h": "fs-ui-fapp-h",
+    "fapp-l": "fs-ui-fapp-l",
+    "faq": "fs-ui-faq",
+    "faq-l": "fs-ui-faq-l",
+    "fbtn": "fs-ui-fbtn",
+    "fe": "fs-ui-fe",
+    "filmArt": "fs-ui-film-art",
+    "finale": "fs-ui-finale",
+    "fine": "fs-ui-fine",
+    "fld": "fs-ui-fld",
+    "fly2": "fs-ui-fly2",
+    "fly3": "fs-ui-fly3",
+    "fpad": "fs-ui-fpad",
+    "fpad-b": "fs-ui-fpad-b",
+    "fpad-cam": "fs-ui-fpad-cam",
+    "fpad-d": "fs-ui-fpad-d",
+    "fpad-s": "fs-ui-fpad-s",
+    "ft-ab": "fs-ui-ft-ab",
+    "ft-bt": "fs-ui-ft-bt",
+    "ft-col": "fs-ui-ft-col",
+    "ft-leg": "fs-ui-ft-leg",
+    "ft-lg": "fs-ui-ft-lg",
+    "ft-o": "fs-ui-ft-o",
+    "ft-pay": "fs-ui-ft-pay",
+    "ft-ph": "fs-ui-ft-ph",
+    "ft-pm": "fs-ui-ft-pm",
+    "ft-top": "fs-ui-ft-top",
+    "ftr": "fs-ui-ftr",
+    "ftv-art": "fs-ui-ftv-art",
+    "ftv-assure": "fs-ui-ftv-assure",
+    "ftv-badge": "fs-ui-ftv-badge",
+    "ftv-card": "fs-ui-ftv-card",
+    "ftv-g": "fs-ui-ftv-g",
+    "ftv-note": "fs-ui-ftv-note",
+    "ftv-plan-cover": "fs-ui-ftv-plan-cover",
+    "ftv-sh": "fs-ui-ftv-sh",
+    "ftv-stock": "fs-ui-ftv-stock",
+    "fx": "fs-ui-fx",
+    "fx-ball2": "fs-ui-fx-ball2",
+    "fx-c": "fs-ui-fx-c",
+    "fx-cd": "fs-ui-fx-cd",
+    "fx-chips": "fs-ui-fx-chips",
+    "fx-d": "fs-ui-fx-d",
+    "fx-dv": "fs-ui-fx-dv",
+    "fx-grid": "fs-ui-fx-grid",
+    "fx-h": "fs-ui-fx-h",
+    "fx-lib": "fs-ui-fx-lib",
+    "fx-mh": "fs-ui-fx-mh",
+    "fx-mt": "fs-ui-fx-mt",
+    "fx-nums": "fs-ui-fx-nums",
+    "fx-roll": "fs-ui-fx-roll",
+    "fx-rows": "fs-ui-fx-rows",
+    "fx-rw": "fs-ui-fx-rw",
+    "fx-tag": "fs-ui-fx-tag",
+    "fx-up": "fs-ui-fx-up",
+    "fx-uptx": "fs-ui-fx-uptx",
+    "g": "fs-ui-g",
+    "gc-body": "fs-ui-gc-body",
+    "gc-extra": "fs-ui-gc-extra",
+    "gc-head": "fs-ui-gc-head",
+    "gc-method": "fs-ui-gc-method",
+    "gc-phone": "fs-ui-gc-phone",
+    "gc-primary": "fs-ui-gc-primary",
+    "gc-qcard": "fs-ui-gc-qcard",
+    "gc-quick": "fs-ui-gc-quick",
+    "gc-row": "fs-ui-gc-row",
+    "gc-save-pill": "fs-ui-gc-save-pill",
+    "gc-steps": "fs-ui-gc-steps",
+    "gc-tools": "fs-ui-gc-tools",
+    "gc-total": "fs-ui-gc-total",
+    "gc-trust": "fs-ui-gc-trust",
+    "gc-up": "fs-ui-gc-up",
+    "gch": "fs-ui-gch",
+    "ghost": "fs-ui-ghost",
+    "gift": "fs-ui-gift",
+    "grain": "fs-ui-grain",
+    "hand": "fs-ui-hand",
+    "hbtn": "fs-ui-hbtn",
+    "hc": "fs-ui-hc",
+    "header-action": "fs-ui-header-action",
+    "hero": "fs-ui-hero",
+    "hf": "fs-ui-hf",
+    "hl": "fs-ui-hl",
+    "hlink": "fs-ui-hlink",
+    "hop": "fs-ui-hop",
+    "how": "fs-ui-how",
+    "hwgrid": "fs-ui-hwgrid",
+    "in": "fs-ui-in",
+    "inc": "fs-ui-inc",
+    "is-in": "fs-ui-is-in",
+    "kick": "fs-ui-kick",
+    "lap": "fs-ui-lap",
+    "lbo": "fs-ui-lbo",
+    "lead": "fs-ui-lead",
+    "lg": "fs-ui-lg",
+    "lib": "fs-ui-lib",
+    "live": "fs-ui-live",
+    "ln": "fs-ui-ln",
+    "logo": "fs-ui-logo",
+    "logoImg": "fs-ui-logo-img",
+    "lv": "fs-ui-lv",
+    "mag": "fs-ui-mag",
+    "main-content": "fs-ui-main-content",
+    "main-nav-container": "fs-ui-main-nav-container",
+    "mb": "fs-ui-mb",
+    "mc": "fs-ui-mc",
+    "mc2": "fs-ui-mc2",
+    "mcap": "fs-ui-mcap",
+    "mdone": "fs-ui-mdone",
+    "meta": "fs-ui-meta",
+    "mf": "fs-ui-mf",
+    "mf-bg": "fs-ui-mf-bg",
+    "mf-grid": "fs-ui-mf-grid",
+    "mf-i": "fs-ui-mf-i",
+    "mf-k": "fs-ui-mf-k",
+    "mfl": "fs-ui-mfl",
+    "mit": "fs-ui-mit",
+    "mo": "fs-ui-mo",
+    "mobile-bottom-bar": "fs-ui-mobile-bottom-bar",
+    "mobile-bottom-bar__item": "fs-ui-mobile-bottom-bar--item",
+    "mood": "fs-ui-mood",
+    "more": "fs-ui-more",
+    "mpg": "fs-ui-mpg",
+    "mph": "fs-ui-mph",
+    "mpo": "fs-ui-mpo",
+    "mrow": "fs-ui-mrow",
+    "ms": "fs-ui-ms",
+    "mscr": "fs-ui-mscr",
+    "mslip": "fs-ui-mslip",
+    "mt": "fs-ui-mt",
+    "mtb": "fs-ui-mtb",
+    "mtc": "fs-ui-mtc",
+    "mtot": "fs-ui-mtot",
+    "n": "fs-ui-n",
+    "nav-ic": "fs-ui-nav-ic",
+    "nav-icons": "fs-ui-nav-icons",
+    "navbar-brand": "fs-ui-navbar-brand",
+    "nd": "fs-ui-nd",
+    "nl": "fs-ui-nl",
+    "nl2": "fs-ui-nl2",
+    "none2": "fs-ui-none2",
+    "num": "fs-ui-num",
+    "nums": "fs-ui-nums",
+    "off": "fs-ui-off",
+    "offv": "fs-ui-offv",
+    "ohero": "fs-ui-ohero",
+    "ok": "fs-ui-ok",
+    "on": "fs-ui-on",
+    "on2": "fs-ui-on2",
+    "option": "fs-ui-option",
+    "opts": "fs-ui-opts",
+    "out": "fs-ui-out",
+    "ownArt": "fs-ui-own-art",
+    "p": "fs-ui-p",
+    "pArt": "fs-ui-p-art",
+    "pbar": "fs-ui-pbar",
+    "pc": "fs-ui-pc",
+    "pcol": "fs-ui-pcol",
+    "pd": "fs-ui-pd",
+    "ph": "fs-ui-ph",
+    "phone": "fs-ui-phone",
+    "pill": "fs-ui-pill",
+    "plan-tabs": "fs-ui-plan-tabs",
+    "plans": "fs-ui-plans",
+    "plats": "fs-ui-plats",
+    "pm": "fs-ui-pm",
+    "poem": "fs-ui-poem",
+    "pol-d": "fs-ui-pol-d",
+    "pop": "fs-ui-pop",
+    "pp-on": "fs-ui-pp-on",
+    "ppage": "fs-ui-ppage",
+    "ppend": "fs-ui-ppend",
+    "ppin": "fs-ui-ppin",
+    "pptop": "fs-ui-pptop",
+    "pr2": "fs-ui-pr2",
+    "press": "fs-ui-press",
+    "productIntro": "fs-ui-product-intro",
+    "psec": "fs-ui-psec",
+    "pshade": "fs-ui-pshade",
+    "pwall": "fs-ui-pwall",
+    "querySelector": "fs-ui-query-selector",
+    "reached": "fs-ui-reached",
+    "read": "fs-ui-read",
+    "reading": "fs-ui-reading",
+    "receipt": "fs-ui-receipt",
+    "reviewHeading": "fs-ui-review-heading",
+    "ripple": "fs-ui-ripple",
+    "roll": "fs-ui-roll",
+    "round": "fs-ui-round",
+    "row": "fs-ui-row",
+    "rows": "fs-ui-rows",
+    "rp": "fs-ui-rp",
+    "run": "fs-ui-run",
+    "rvadm": "fs-ui-rvadm",
+    "rvb": "fs-ui-rvb",
+    "rvbox": "fs-ui-rvbox",
+    "rvc": "fs-ui-rvc",
+    "rvdh": "fs-ui-rvdh",
+    "rvdlg": "fs-ui-rvdlg",
+    "rvdn": "fs-ui-rvdn",
+    "rvdw": "fs-ui-rvdw",
+    "rvh": "fs-ui-rvh",
+    "rvi": "fs-ui-rvi",
+    "rvq": "fs-ui-rvq",
+    "rvs": "fs-ui-rvs",
+    "rvst": "fs-ui-rvst",
+    "s": "fs-ui-s",
+    "s-add-product-button-buy-now": "fs-ui-s-add-product-button-buy-now",
+    "s-add-product-button-main": "fs-ui-s-add-product-button-main",
+    "s-add-product-button-with-apple-pay": "fs-ui-s-add-product-button-with-apple-pay",
+    "s-block": "fs-ui-s-block",
+    "s-block--custom-testimonials": "fs-ui-s-block--custom-testimonials",
+    "s-block--faq": "fs-ui-s-block--faq",
+    "s-block--featured-products": "fs-ui-s-block--featured-products",
+    "s-block--features": "fs-ui-s-block--features",
+    "s-block--latest-products": "fs-ui-s-block--latest-products",
+    "s-block--photos-slider": "fs-ui-s-block--photos-slider",
+    "s-block--products": "fs-ui-s-block--products",
+    "s-block--steps": "fs-ui-s-block--steps",
+    "s-block--store-features": "fs-ui-s-block--store-features",
+    "s-block--testimonials": "fs-ui-s-block--testimonials",
+    "s-block__title": "fs-ui-s-block--title",
+    "s-blocks-wrapper": "fs-ui-s-blocks-wrapper",
+    "s-button-btn": "fs-ui-s-button-btn",
+    "s-button-primary": "fs-ui-s-button-primary",
+    "s-button-solid": "fs-ui-s-button-solid",
+    "s-cart-summary-card-bar": "fs-ui-s-cart-summary-card-bar",
+    "s-cart-summary-card-bar-button": "fs-ui-s-cart-summary-card-bar-button",
+    "s-cart-summary-card-bar-count": "fs-ui-s-cart-summary-card-bar-count",
+    "s-cart-summary-card-bar-total": "fs-ui-s-cart-summary-card-bar-total",
+    "s-cart-summary-card-bar-totals": "fs-ui-s-cart-summary-card-bar-totals",
+    "s-cart-summary-wrapper": "fs-ui-s-cart-summary-wrapper",
+    "s-payments-list": "fs-ui-s-payments-list",
+    "s-product-card-content": "fs-ui-s-product-card-content",
+    "s-product-card-content-footer": "fs-ui-s-product-card-content-footer",
+    "s-product-card-content-main": "fs-ui-s-product-card-content-main",
+    "s-product-card-content-sub": "fs-ui-s-product-card-content-sub",
+    "s-product-card-content-subtitle": "fs-ui-s-product-card-content-subtitle",
+    "s-product-card-content-title": "fs-ui-s-product-card-content-title",
+    "s-product-card-entry": "fs-ui-s-product-card-entry",
+    "s-product-card-image": "fs-ui-s-product-card-image",
+    "s-product-card-old": "fs-ui-s-product-card-old",
+    "s-product-card-promotion-title": "fs-ui-s-product-card-promotion-title",
+    "s-product-card-regular-price": "fs-ui-s-product-card-regular-price",
+    "s-product-card-sale-price": "fs-ui-s-product-card-sale-price",
+    "s-product-card-saving": "fs-ui-s-product-card-saving",
+    "s-product-card-vertical": "fs-ui-s-product-card-vertical",
+    "s-products-list": "fs-ui-s-products-list",
+    "s-products-list-vertical-cards": "fs-ui-s-products-list-vertical-cards",
+    "s-products-list-wrapper": "fs-ui-s-products-list-wrapper",
+    "s-quantity-input": "fs-ui-s-quantity-input",
+    "s-quantity-input-button": "fs-ui-s-quantity-input-button",
+    "s-quantity-input-container": "fs-ui-s-quantity-input-container",
+    "s-quantity-input-decrease-button": "fs-ui-s-quantity-input-decrease-button",
+    "s-quantity-input-increase-button": "fs-ui-s-quantity-input-increase-button",
+    "s-quantity-input-input": "fs-ui-s-quantity-input-input",
+    "s-testimonials": "fs-ui-s-testimonials",
+    "s-user-menu-login-btn": "fs-ui-s-user-menu-login-btn",
+    "sa": "fs-ui-sa",
+    "salla-theme-raed": "fs-ui-salla-theme-raed",
+    "say": "fs-ui-say",
+    "sb": "fs-ui-sb",
+    "scard": "fs-ui-scard",
+    "seg": "fs-ui-seg",
+    "seg2": "fs-ui-seg2",
+    "sh-art": "fs-ui-sh-art",
+    "sh-b": "fs-ui-sh-b",
+    "sh-btns": "fs-ui-sh-btns",
+    "sh-buy": "fs-ui-sh-buy",
+    "sh-d": "fs-ui-sh-d",
+    "sh-how": "fs-ui-sh-how",
+    "sh-inc": "fs-ui-sh-inc",
+    "sh-k": "fs-ui-sh-k",
+    "sh-price": "fs-ui-sh-price",
+    "sh-row": "fs-ui-sh-row",
+    "sh-sel": "fs-ui-sh-sel",
+    "sh-w": "fs-ui-sh-w",
+    "sh-x": "fs-ui-sh-x",
+    "shop": "fs-ui-shop",
+    "shopBanner": "fs-ui-shop-banner",
+    "show": "fs-ui-show",
+    "shows": "fs-ui-shows",
+    "sim": "fs-ui-sim",
+    "site-header": "fs-ui-site-header",
+    "site-header--default": "fs-ui-site-header--default",
+    "site-header__brand": "fs-ui-site-header--brand",
+    "site-header__topnav-action": "fs-ui-site-header--topnav-action",
+    "skip": "fs-ui-skip",
+    "slip": "fs-ui-slip",
+    "sm": "fs-ui-sm",
+    "sm2": "fs-ui-sm2",
+    "smi": "fs-ui-smi",
+    "snd": "fs-ui-snd",
+    "solo": "fs-ui-solo",
+    "spec": "fs-ui-spec",
+    "spin": "fs-ui-spin",
+    "sr": "fs-ui-sr",
+    "sr-body": "fs-ui-sr-body",
+    "sr-chips": "fs-ui-sr-chips",
+    "sr-close": "fs-ui-sr-close",
+    "sr-clr": "fs-ui-sr-clr",
+    "sr-empty": "fs-ui-sr-empty",
+    "sr-faq": "fs-ui-sr-faq",
+    "sr-grid": "fs-ui-sr-grid",
+    "sr-head": "fs-ui-sr-head",
+    "sr-in": "fs-ui-sr-in",
+    "sr-inp-w": "fs-ui-sr-inp-w",
+    "sr-item": "fs-ui-sr-item",
+    "sr-meta": "fs-ui-sr-meta",
+    "sr-plan": "fs-ui-sr-plan",
+    "sr-plans": "fs-ui-sr-plans",
+    "sr-sec": "fs-ui-sr-sec",
+    "sr-trend": "fs-ui-sr-trend",
+    "sr-wa": "fs-ui-sr-wa",
+    "srj": "fs-ui-srj",
+    "sslot": "fs-ui-sslot",
+    "stack": "fs-ui-stack",
+    "starPick": "fs-ui-star-pick",
+    "store-footer": "fs-ui-store-footer",
+    "store-footer--columns": "fs-ui-store-footer--columns",
+    "store-footer__inner": "fs-ui-store-footer--inner",
+    "store-footer__logo": "fs-ui-store-footer--logo",
+    "store-footer__menu": "fs-ui-store-footer--menu",
+    "store-header": "fs-ui-store-header",
+    "sub": "fs-ui-sub",
+    "sv": "fs-ui-sv",
+    "sw": "fs-ui-sw",
+    "sx": "fs-ui-sx",
+    "synopsis": "fs-ui-synopsis",
+    "t": "fs-ui-t",
+    "tab2": "fs-ui-tab2",
+    "tapd": "fs-ui-tapd",
+    "th": "fs-ui-th",
+    "th-ready": "fs-ui-th-ready",
+    "tile": "fs-ui-tile",
+    "titlebar": "fs-ui-titlebar",
+    "tm": "fs-ui-tm",
+    "toast2": "fs-ui-toast2",
+    "top": "fs-ui-top",
+    "topnav-link-item": "fs-ui-topnav-link-item",
+    "trk": "fs-ui-trk",
+    "trust": "fs-ui-trust",
+    "tv": "fs-ui-tv",
+    "up": "fs-ui-up",
+    "v": "fs-ui-v",
+    "vi": "fs-ui-vi",
+    "vib": "fs-ui-vib",
+    "vid": "fs-ui-vid",
+    "viewer": "fs-ui-viewer",
+    "visual": "fs-ui-visual",
+    "viz": "fs-ui-viz",
+    "w": "fs-ui-w",
+    "w3": "fs-ui-w3",
+    "w6": "fs-ui-w6",
+    "wall": "fs-ui-wall",
+    "wall-all": "fs-ui-wall-all",
+    "wem": "fs-ui-wem",
+    "whead": "fs-ui-whead",
+    "why-g": "fs-ui-why-g",
+    "why-h": "fs-ui-why-h",
+    "why-k": "fs-ui-why-k",
+    "why-l": "fs-ui-why-l",
+    "why-r": "fs-ui-why-r",
+    "why-t": "fs-ui-why-t",
+    "why-x": "fs-ui-why-x",
+    "word": "fs-ui-word",
+    "wrap": "fs-ui-wrap",
+    "wside": "fs-ui-wside",
+    "x": "fs-ui-x",
+    "x2": "fs-ui-x2",
+    "xp": "fs-ui-xp",
+    "xp-add": "fs-ui-xp-add",
+    "xp-art": "fs-ui-xp-art",
+    "xp-b": "fs-ui-xp-b",
+    "xp-big": "fs-ui-xp-big",
+    "xp-card": "fs-ui-xp-card",
+    "xp-ds": "fs-ui-xp-ds",
+    "xp-from": "fs-ui-xp-from",
+    "xp-g": "fs-ui-xp-g",
+    "xp-groups": "fs-ui-xp-groups",
+    "xp-grp": "fs-ui-xp-grp",
+    "xp-gt": "fs-ui-xp-gt",
+    "xp-open": "fs-ui-xp-open",
+    "xp-sb": "fs-ui-xp-sb",
+    "xp-sd": "fs-ui-xp-sd",
+    "xp-sh": "fs-ui-xp-sh",
+    "xp-sw": "fs-ui-xp-sw",
+    "xp-x": "fs-ui-xp-x",
+    "yt": "fs-ui-yt",
+    "ytb": "fs-ui-ytb",
+    "ytb2": "fs-ui-ytb2",
+    "z": "fs-ui-z"
+  },
+  "protectedPaths": [
+    "engine.mjs",
+    "payment.mjs",
+    "provider.mjs",
+    "customer.mjs",
+    "api/",
+    "assets/cart.js",
+    "assets/account.js",
+    "assets/store.css",
+    "fs-design.mjs",
+    "fs-guards/",
+    "assets/fs-class-contract.js",
+    "test/"
+  ]
+}

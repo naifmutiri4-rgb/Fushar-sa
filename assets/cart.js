@@ -30,7 +30,7 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
   version++
   box.innerHTML=`<div class="gc-head">${back?'<button data-back aria-label="رجوع">→</button>':''}<b>${['السلة','بياناتك','الدفع','تفاصيل الطلب'][step]}</b><button data-close aria-label="إغلاق">×</button></div>
    ${step<3?'<div class="gc-steps">'+['السلة','بياناتك','الدفع'].map((s,i)=>'<span '+(i===step?'aria-current="step"':'')+'>'+(i+1)+' · '+s+'</span>').join('')+'</div>':''}
-   <div class="gc-body">${body}</div><div class="gc-total"><div role="alert"></div><div data-summary></div>${next?'<button class="gc-primary" data-next>'+next+'</button>':''}</div>`
+   <div class="gc-body ${['fs-cart__body','fs-checkout-form','fs-payment fs-payment-methods','fs-order-confirmation'][step]}">${body}</div><div class="gc-total fs-cart-summary fs-checkout-summary"><div role="alert" class="fs-error"></div><div data-summary class="fs-price-calculator"></div>${next?'<button class="gc-primary" data-next>'+next+'</button>':''}</div>`
   $('[data-close]').onclick=()=>{
    if(busy)return
    const wa=document.getElementById('ftWa')
@@ -87,10 +87,10 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
    const plans=SP.find(p=>p.id===x.id).plans,annual=plans.find(y=>y.m===12)
    const plan=plans.find(y=>y.d===x.d)
    const saving=annual&&plan.m?Math.round((x.price*12/plan.m-annual.price)*x.q*100):0
-   return `<section data-line="${i}"><b>${esc(x.name)}</b><select aria-label="مدة الباقة">${plans.map((y,j)=>y.price==null?'':'<option value="'+j+'" '+(x.d===y.d?'selected':'')+'>'+esc(y.d)+' · '+ui.money(y.price)+'</option>').join('')}</select>
-    <div class="gc-row"><button data-minus aria-label="إنقاص">−</button>${x.q}<button data-plus aria-label="زيادة">+</button><button data-remove>حذف</button></div>
+   return `<section class="fs-cart-item" data-line="${i}"><b>${esc(x.name)}</b><select aria-label="مدة الباقة">${plans.map((y,j)=>y.price==null?'':'<option value="'+j+'" '+(x.d===y.d?'selected':'')+'>'+esc(y.d)+' · '+ui.money(y.price)+'</option>').join('')}</select>
+    <div class="gc-row fs-cart-quantity"><button data-minus aria-label="إنقاص">−</button>${x.q}<button data-plus aria-label="زيادة">+</button><button data-remove>حذف</button></div>
     ${x.id==='fushartv'&&annual?.price!=null&&[1,3,6].includes(plan.m)&&saving>0?'<button class="gc-up" data-up>رقِّ للسنة · '+(plan.m===6?'بفرق '+ui.money((annual.price-x.price)*x.q)+' لـ 6 أشهر إضافية':'وفّر أكثر من 7 أشهر مجاناً مقارنة بالشهري')+'</button>':''}</section>`
-  }).join('')+'<div class="gc-row"><input aria-label="الكوبون" placeholder="كود الخصم" maxlength="40" id="gcCode"><button data-apply>تطبيق</button></div><div class="gc-tools"><button type="button" data-share-cart>مشاركة السلة</button><button type="button" data-clear>تفريغ السلة</button></div><div class="gc-trust"><span>تسليم فوري</span><span>•</span><span>ضمان كامل المدة</span><span>•</span><span>دعم واتساب</span></div>', 'متابعة للدفع',async()=>{await ui.ready;if(box.open)ui.profile?contact():guest()})
+  }).join('')+'<div class="gc-row fs-coupon"><input aria-label="الكوبون" placeholder="كود الخصم" maxlength="40" id="gcCode"><button data-apply>تطبيق</button></div><div class="gc-tools"><button type="button" data-share-cart>مشاركة السلة</button><button type="button" data-clear>تفريغ السلة</button></div><div class="gc-trust"><span>تسليم فوري</span><span>•</span><span>ضمان كامل المدة</span><span>•</span><span>دعم واتساب</span></div>', 'متابعة للدفع',async()=>{await ui.ready;if(box.open)ui.profile?contact():guest()})
   $('#gcCode').value=code
   $('[data-apply]').onclick=()=>{code=$('#gcCode').value.trim().toUpperCase();try{sessionStorage.setItem('fushar-coupon',code)}catch{};quote()}
   const shBtn=$('[data-share-cart]');if(shBtn)shBtn.onclick=async()=>{const txt='سلّتي في فشار TV:\n'+cart.map(x=>'- '+x.name+' ('+x.d+') × '+x.q).join('\n')+'\nhttps://fushar-sa.com/#shop';if(navigator.share){try{await navigator.share({title:'سلة فشار TV',text:txt})}catch{}}else if(navigator.clipboard){try{await navigator.clipboard.writeText(txt);shBtn.textContent='تم نسخ السلة ✓';setTimeout(()=>shBtn.textContent='مشاركة السلة',1600)}catch{}}};
@@ -121,7 +121,7 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
   quote()
  }
  function guest(){
-  layout(1,'<section><h3>سجّل دخولك واحفظ اشتراكك</h3><p>بحسابك تقدر تتابع مدة اشتراكك، تعرف المتبقي للتجديد، وتوصل لبياناتك بأي وقت.</p><button class="gc-primary" data-login>تسجيل الدخول أو إنشاء حساب</button><button data-guest>المتابعة للدفع كضيف</button><small>بدون حساب — نرسل بيانات اشتراكك مباشرة بعد إتمام الطلب والتسليم.</small></section>',null,null,basket)
+  layout(1,'<section><h3>سجّل دخولك واحفظ اشتراكك</h3><p>بحسابك تقدر تتابع مدة اشتراكك، تعرف المتبقي للتجديد، وتوصل لبياناتك بأي وقت.</p><button class="gc-primary fs-auth fs-login fs-register" data-login>تسجيل الدخول أو إنشاء حساب</button><button data-guest>المتابعة للدفع كضيف</button><small>بدون حساب — نرسل بيانات اشتراكك مباشرة بعد إتمام الطلب والتسليم.</small></section>',null,null,basket)
   $('[data-login]').onclick=()=>ui.login(async()=>{try{const result=await ui.request('quote',{items:items(),code});cents=result.total;contact()}catch{basket()}})
   $('[data-guest]').onclick=contact
  }
@@ -144,7 +144,7 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
   if(details?.gift){$('#gcGift').checked=true;$('#gcGift').onchange();fill('giftTel',details.gift.phone);$('#giftName').value=details.gift.name}
  }
  function payment(){
-  layout(2,'<h3>طريقة الدفع المفضلة</h3>'+PAYM.map((m,i)=>`<button class="gc-method" data-method="${i}" aria-pressed="${i===method}"><span>${m.m}</span>${m.t}</button>`).join('')+'<p>إرسال الطلب لا يخصم مبلغًا. يبدأ التسليم بعد تأكيد الدفع. لا نحفظ بيانات بطاقتك.</p><small>التحصيل بالريال السعودي · '+(cents/100).toFixed(2)+'</small>','إرسال الطلب',submit,contact)
+  layout(2,'<h3>طريقة الدفع المفضلة</h3>'+PAYM.map((m,i)=>`<button class="gc-method fs-payment-methods__option" data-method="${i}" aria-pressed="${i===method}"><span>${m.m}</span>${m.t}</button>`).join('')+'<p>إرسال الطلب لا يخصم مبلغًا. يبدأ التسليم بعد تأكيد الدفع. لا نحفظ بيانات بطاقتك.</p><small>التحصيل بالريال السعودي · '+(cents/100).toFixed(2)+'</small>','إرسال الطلب',submit,contact)
   box.querySelectorAll('[data-method]').forEach(el=>el.onclick=()=>{if(!busy){method=+el.dataset.method;payment()}})
  }
  async function submit(){

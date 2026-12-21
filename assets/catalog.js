@@ -67,7 +67,7 @@ if(publicData.contact&&/^\d{8,15}$/.test(String(publicData.contact.whatsapp||'')
   if(/^(\/image\/[a-f0-9]{64}|https:\/\/[^"'<>\s]+)$/i.test(style.logo||''))document.querySelectorAll('nav a.logo svg.bkt,footer .ft-lg svg.bkt').forEach(svg=>{const img=new Image();img.src=style.logo;img.alt='';img.className='bkt logoImg';img.decoding='async';svg.replaceWith(img)})
   if(style.banner?.trim()){
    const banner=document.createElement('div')
-   banner.className='shopBanner'
+   banner.className='shopBanner fs-banner fs-promo-banner'
    banner.textContent=style.banner
    document.querySelector('#shop .wrap')?.prepend(banner)
   }
@@ -131,7 +131,7 @@ if(publicData.contact&&/^\d{8,15}$/.test(String(publicData.contact.whatsapp||'')
   }
   const btn=(parent,label)=>{const b=add(parent,'button',label);b.type='button';b.style.cssText='padding:10px 16px;background:#E0DCFD;color:#151327;border:0;border-radius:12px;font:inherit;cursor:pointer;margin-inline-end:8px';return b}
   host.replaceChildren()
-  add(host,'h3','طلب رقم '+String(order.id)+' — '+['بانتظار التسليم','تم التسليم','بانتظار الدفع','ملغي','مسترد'][order.status])
+  add(host,'h3','طلب رقم '+String(order.id)+' — '+['بانتظار التسليم','تم التسليم','بانتظار الدفع','ملغي','مسترد'][order.status]).className='fs-payment-status'
   if(order.status===0||order.status===2)add(host,'p',order.manual?'تم تأكيد الدفع. طلبك بانتظار التسليم اليدوي.':order.status===2?'بانتظار تأكيد الدفع. تتحدث الحالة تلقائيًا.':'تم تأكيد الدفع، ونجهّز اشتراكك الآن.')
   const action=async data=>{
    const r=await claimPost({id:order.id,...(token?{token}:{}),...data})
@@ -140,14 +140,14 @@ if(publicData.contact&&/^\d{8,15}$/.test(String(publicData.contact.whatsapp||'')
    return value
   }
   if([0,1,2].includes(order.status)){
-   const progress=add(host,'ol','');progress.className='deliverySteps'
+   const progress=add(host,'ol','');progress.className='deliverySteps fs-order-tracking'
    ;['استلام الطلب','جاري التفعيل','تم التسليم'].forEach((title,i)=>{
     const li=add(progress,'li',title)
     if(i<=[1,2,0][order.status])li.className='reached'
    })
    const feedback=add(host,'p','');feedback.role='status'
    if(order.status===2){
-    const select=add(host,'select','');select.ariaLabel='طريقة الدفع المفضلة'
+    const select=add(host,'select','');select.ariaLabel='طريقة الدفع المفضلة';select.className='fs-payment-methods'
     PAYM.forEach((p,i)=>select.add(new Option(p.t,String(i),false,i===order.method)))
     const change=btn(host,'تغيير طريقة الدفع')
     change.onclick=async()=>{
@@ -258,19 +258,19 @@ if(publicData.contact&&/^\d{8,15}$/.test(String(publicData.contact.whatsapp||'')
   if(!receipts.open)return
   let orders=[]
   const message=document.createElement('p')
-  message.className='receipt';message.role='status';message.textContent='جارٍ تحميل الطلبات…';receipts.append(message)
+  message.className='receipt fs-loading';message.role='status';message.textContent='جارٍ تحميل الطلبات…';receipts.append(message)
   try{
    const r=await claimPost({})
    if(!r.ok)throw Error()
    orders=(await r.json()).orders
    if(!Array.isArray(orders))throw Error()
-  }catch{message.textContent='تعذّر تحميل الطلبات. أعد فتح القائمة للمحاولة.';return}
+  }catch{message.classList.replace('fs-loading','fs-error');message.textContent='تعذّر تحميل الطلبات. أعد فتح القائمة للمحاولة.';return}
   if(request!==receiptRequest||!receipts.open)return
   message.remove()
   if(!orders.length)receipts.insertAdjacentHTML('beforeend','<p class="receipt">ما عندك طلبات محفوظة على هذا الجهاز. افتح رابط الاستلام اللي وصلك.</p>')
   for(const order of orders){
    const row=document.createElement('div')
-   row.className='receipt'
+   row.className='receipt fs-order-history'
    receipts.append(row)
    renderDelivery(row,order,null)
   }
@@ -295,7 +295,7 @@ const M=ALL.length;
 /* ---------- wall: scroll-linked opposing rows ---------- */
 {const rows=[...document.querySelectorAll('.row')],half=Math.ceil(M/2);
  rows.forEach((row,ri)=>{const set=ALL.slice(ri?half:0,ri?M:half);let html='';
-   for(let c=0;c<3;c++)html+=set.map(o=>`<button class="tile" type="button"  data-p="${o.p.id}" data-s="${o.s.s}" data-t="${esc(o.s.t)}" ${c!==1?'tabindex="-1" aria-hidden="true"':`aria-label="${esc(o.s.t)}"`}><img alt="" loading="lazy" decoding="async" width="300" height="450" ${(u=>{const m=u.replace(/-poster\.webp(?=\?|$)/,'-poster-s.webp');return m!==u?`srcset="${m} 300w, ${u} 720w" sizes="(max-width:700px) 118px, 170px" `:''})(poster(o.p,o.s))}src="${poster(o.p,o.s)}"></button>`).join('');
+   for(let c=0;c<3;c++)html+=set.map(o=>`<button class="tile fs-card fs-hover fs-transition fs-shadow" type="button"  data-p="${o.p.id}" data-s="${o.s.s}" data-t="${esc(o.s.t)}" ${c!==1?'tabindex="-1" aria-hidden="true"':`aria-label="${esc(o.s.t)}"`}><img alt="" loading="lazy" decoding="async" width="300" height="450" ${(u=>{const m=u.replace(/-poster\.webp(?=\?|$)/,'-poster-s.webp');return m!==u?`srcset="${m} 300w, ${u} 720w" sizes="(max-width:700px) 118px, 170px" `:''})(poster(o.p,o.s))}src="${poster(o.p,o.s)}"></button>`).join('');
    row.innerHTML=html});
  window.fusharRatings=Object.fromEntries(P.flatMap(p=>p.shows.map(s=>[s.t,s.r])))
  const sec=$('#wall');let paused=false
@@ -371,7 +371,7 @@ const cinema={
 };
 const coverArt=p=>{
  const c=cinema[p.id];
- if(p.info?.image)return '<img class="ownArt" alt="" loading="lazy" decoding="async" src="'+esc(p.info.image)+'">';
+ if(p.info?.image)return '<img class="ownArt fs-product-image" alt="" loading="lazy" decoding="async" src="'+esc(p.info.image)+'">';
  if(!c)return '';
  if(p.id==='youtube')return `<span class="creatorWall" aria-hidden="true">${['yt-rayan.jpg','yt-og.jpg','yt-d7oomy.jpg'].map(file=>`<span><img src="${esc(AS(file))}" alt="" loading="lazy" decoding="async"></span>`).join('')}</span>`;
  return '<span class="filmArt" aria-hidden="true">'+c[4].map(id=>'<img alt="" loading="lazy" src="'+esc((u=>u.replace(/-poster\.webp(?=\?|$)/,'-poster-s.webp'))(AS(p.id+'/'+id+'-poster.jpg')))+'">').join('')+'</span>'
@@ -381,11 +381,11 @@ const card=(p,k)=>{
  if(p.info?.state==='hidden')return '';const label=p.info?.name||['NETFLIX','شاهد','OSN+','prime video','YouTube'][k]||p.name;
  const offer=publicData.offers[k]
  const offerText=offer&&offer.start<=publicData.today&&offer.end>=publicData.today?'خصم '+fa(+offer.percent)+'٪ عند الدفع · ':''
- return `<article class="option" data-pid="${p.id}" style="order:${Number(p.info?.rank??k)};--c:${p.c};--idx:${k}">
- <button class="visual" data-open="${p.id}" aria-label="تفاصيل ${esc(p.name)}">${coverArt(p)}${p.info?.image?'':`<span class="word" dir="auto">${esc(cinema[p.id]?.[0]||label)}</span>`}</button>
- <div class="description"><div class="titlebar"><h3><bdi>${esc(p.name)}</bdi></h3><button class="read" data-open="${p.id}">التفاصيل ‹</button></div>
+ return `<article class="option fs-product-card fs-platform-card fs-card" data-pid="${p.id}" style="order:${Number(p.info?.rank??k)};--c:${p.c};--idx:${k}">
+ <button class="visual fs-product-image" data-open="${p.id}" aria-label="تفاصيل ${esc(p.name)}">${coverArt(p)}${p.info?.image?'':`<span class="word" dir="auto">${esc(cinema[p.id]?.[0]||label)}</span>`}</button>
+ <div class="description fs-product-description"><div class="titlebar"><h3><bdi>${esc(p.name)}</bdi></h3><button class="read" data-open="${p.id}">التفاصيل ‹</button></div>
  <p>${offerText}${esc(p.info?.description||cinema[p.id]?.[1]||p.name)}</p></div>
- <div class="seg2" style="--d:${i}" role="group" aria-label="مدة اشتراك ${p.name}">${p.plans.map((pl,j)=>`<button data-p="${p.id}" data-di="${j}" aria-pressed="${i===j}">${pl.d}${available?'<strong>'+fa(pl.price)+' ريال</strong>':''}</button>`).join('')}</div>
+ <div class="seg2 fs-product-options" style="--d:${i}" role="group" aria-label="مدة اشتراك ${p.name}">${p.plans.map((pl,j)=>`<button data-p="${p.id}" data-di="${j}" aria-pressed="${i===j}">${pl.d}${available?'<strong>'+fa(pl.price)+' ريال</strong>':''}</button>`).join('')}</div>
  <div class="actionRow">${available?priceH(p,i)+buyBtn(p,i,'add2'):'<div class="pr2 ask"><b>السعر قريبًا</b></div><button class="btn ghost" data-open="'+p.id+'">عن الباقة</button>'}</div></article>`}
 const grid=$('#shopGrid');grid.innerHTML=SP.map(card).join('');
 {const FTV={id:'fushartv',name:'فشار TV',c:'#DAFF55',shows:[{s:'hotd'},{s:'got'},{s:'tlou'}],plans:CONFIG.plans.fushartv||[]};{const fi=Object.keys(CONFIG.plans).indexOf('fushartv');if(fi>=0&&!SP[fi])SP[fi]=FTV;else SP.push(FTV)}
@@ -426,21 +426,21 @@ SP.forEach(p=>{if(/^custom\d+$/.test(p.id))p.extra=true});
  const sale=i=>{const x=FTV.plans[i];return x.price==null?null:OFF?Math.round(x.price*(100-OFF))/100:x.price};
  const pmo=i=>{const x=FTV.plans[i];return x.price!=null&&x.m?Math.round(x.price/x.m*10)/10:null};
  const BEST=(()=>{const g=FTV.plans.findIndex(x=>x.m===15&&x.price!=null);if(g>=0)return g;let b=-1;FTV.plans.forEach((x,i)=>{if(x.price!=null&&(b<0||x.price/x.m<FTV.plans[b].price/FTV.plans[b].m))b=i});return b<0?FTV.plans.findIndex(x=>x.m===12):b})();const GIFT=FTV.plans.findIndex(x=>x.m===15);const TT=i=>'<bdi>فشار TV</bdi> – '+D[i].t;
- $('#ftvPk').innerHTML=FTV.plans.map((x,i)=>`<div class="s-product-card-entry s-product-card-vertical ftv-card fs-plan-card fs-product-card${OFF&&x.price!=null?' s-product-card-promotion':''}" data-ftv="${i}">${OFF&&x.price!=null?`<span class="s-product-card-promotion-title">خصم ${fa(OFF)}٪</span>`:''}${i===BEST?'<span class="ftv-badge">الأوفر</span>':i===GIFT?'<span class="ftv-badge gift">+٣ أشهر هدية</span>':''}
-  <button type="button" class="s-product-card-image" data-ftvo="${i}" aria-label="تفاصيل فشار TV ${D[i].t}">${art(i)}</button>
-  <div class="s-product-card-content"><div class="s-product-card-content-main"><h3 class="s-product-card-content-title"><button type="button" data-ftvo="${i}">${TT(i)}</button></h3><p class="s-product-card-content-subtitle">${D[i].sh}</p>${stockLabel(i)?`<small class="ftv-stock">${stockLabel(i)}</small>`:''}</div>
+ $('#ftvPk').innerHTML=FTV.plans.map((x,i)=>`<div class="s-product-card-entry s-product-card-vertical ftv-card fs-plan-card fs-product-card fs-card fs-gradient fs-shadow fs-transition${OFF&&x.price!=null?' s-product-card-promotion':''}" data-ftv="${i}">${OFF&&x.price!=null?`<span class="s-product-card-promotion-title fs-badge">خصم ${fa(OFF)}٪</span>`:''}${i===BEST?'<span class="ftv-badge">الأوفر</span>':i===GIFT?'<span class="ftv-badge gift">+٣ أشهر هدية</span>':''}
+  <button type="button" class="s-product-card-image fs-product-image" data-ftvo="${i}" aria-label="تفاصيل فشار TV ${D[i].t}">${art(i)}</button>
+  <div class="s-product-card-content"><div class="s-product-card-content-main"><h3 class="s-product-card-content-title fs-product-card__title"><button type="button" data-ftvo="${i}">${TT(i)}</button></h3><p class="s-product-card-content-subtitle fs-product-description">${D[i].sh}</p>${stockLabel(i)?`<small class="ftv-stock">${stockLabel(i)}</small>`:''}</div>
   <div class="s-product-card-content-sub">${x.price!=null?(OFF?`<span class="s-product-card-sale-price"><b data-sar="${sale(i)}">${storeUI.money(sale(i))}</b></span><span class="s-product-card-regular-price" title="السعر قبل الخصم">${fa(x.price)}</span><span class="s-product-card-saving">وفّر ${fa(Math.round((x.price-sale(i))*100)/100)} ريال</span>`:`<span class="s-product-card-sale-price"><b data-sar="${x.price}">${storeUI.money(x.price)}</b></span>${old(i)?`<span class="s-product-card-old" data-sar="${old(i)}" title="مقارنة بالاشتراك الشهري">${storeUI.money(old(i))}</span>`:''}`)+`<span class="pm">${x.m>1?'يعادل '+'<bdi data-sar="'+(sale(i)/x.m)+'">'+storeUI.money(sale(i)/x.m)+'</bdi> بالشهر':'جرّب الخدمة'}</span>`:'<span class="s-product-card-sale-price"><b style="font-size:16px">السعر قريبًا</b></span>'}</div>
   ${x.m>1&&x.price!=null?`<div class="daily">${(()=>{if(!mp||!(old(i)>sale(i)))return '';const raw=x.m-sale(i)/mp;if(raw<0.75)return '';const n=raw>=4?Math.floor(raw):Math.round(raw);return (n<=1?'وفّر شهر مجاناً':n===2?'وفّر شهرين مجاناً':raw>=4?'وفّر +'+fa(n)+' أشهر مجاناً':'وفّر '+fa(n)+' أشهر مجاناً')+' · '})()}<bdi data-sar="${sale(i)/[30,90,180,365,455][i]}">${storeUI.money(sale(i)/[30,90,180,365,455][i])}</bdi> باليوم</div>`:''}
   <div class="s-product-card-content-footer">${x.price!=null?`<button type="button" class="btn s-add-product-button-main s-button-btn s-button-primary s-button-solid" data-buy="fushartv" data-di="${i}">أضف للسلة</button>`:'<span class="btn ghost off" aria-disabled="true">قريبًا</span>'}<button type="button" class="more" data-ftvo="${i}">التفاصيل</button></div></div></div>`).join('');
  /* sheet */
- const sh=document.createElement('dialog');sh.className='ftv-sh';sh.id='ftvSh';sh.setAttribute('aria-labelledby','ftvShT');
+ const sh=document.createElement('dialog');sh.className='ftv-sh fs-modal fs-product-layout';sh.id='ftvSh';sh.setAttribute('aria-labelledby','ftvShT');
  const CART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
  const WAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-6a3 3 0 0 0 0 6h6z"/></svg>';
- sh.innerHTML=`<div class="sh-w"><button type="button" class="sh-x" aria-label="إغلاق">×</button><div class="sh-art"></div><div class="sh-b" tabindex="-1"><div class="sh-k" id="ftvShK"></div><h3 id="ftvShT"></h3><div class="plan-tabs" role="radiogroup" aria-label="المدة">${FTV.plans.map((p,i)=>`<button type="button" role="radio" data-sd="${i}">${esc(p.d)}</button>`).join('')}</div><p class="sh-d"></p>
+ sh.innerHTML=`<div class="sh-w"><button type="button" class="sh-x" aria-label="إغلاق">×</button><div class="sh-art fs-product-image"></div><div class="sh-b" tabindex="-1"><div class="sh-k" id="ftvShK"></div><h3 id="ftvShT"></h3><div class="plan-tabs fs-product-options" role="radiogroup" aria-label="المدة">${FTV.plans.map((p,i)=>`<button type="button" role="radio" data-sd="${i}">${esc(p.d)}</button>`).join('')}</div><p class="sh-d"></p>
   <h4>وش تحصل</h4><ul class="sh-inc"><li><bdi>+٤٨</bdi> ألف قناة مباشرة</li><li>بثوث المباريات مباشرة</li><li><bdi>+٣٣</bdi> ألف فيلم</li><li><bdi>+١٤</bdi> ألف مسلسل</li><li>جودة تصل إلى 8K</li><li>جوال، وتلفزيون، وApple TV، وأندرويد</li></ul>
   <h4>كيف يوصلك</h4><ol class="sh-how"><li>تضيف الباقة للسلة وتدفع من هنا.</li><li>توصلك بيانات الاشتراك وطريقة التشغيل على جهازك.</li><li>تفتح التطبيق وتبدأ تتفرّج.</li></ol></div>
   <section class="sh-buy" aria-label="الشراء"><div class="sh-row"><div class="sh-sel"><small id="ftvShS"></small><div class="sh-price"><span class="s-product-card-sale-price"><b></b> ريال</span><s></s></div></div>
-   <salla-quantity-input class="s-quantity-input"><div class="s-quantity-input-container"><button type="button" class="s-quantity-input-button s-quantity-input-decrease-button" aria-label="أنقص">−</button><input class="s-quantity-input-input" value="1" readonly inputmode="numeric" aria-label="الكمية"><button type="button" class="s-quantity-input-button s-quantity-input-increase-button" aria-label="زد">+</button></div></salla-quantity-input></div>
+   <salla-quantity-input class="s-quantity-input fs-cart-quantity"><div class="s-quantity-input-container"><button type="button" class="s-quantity-input-button s-quantity-input-decrease-button" aria-label="أنقص">−</button><input class="s-quantity-input-input" value="1" readonly inputmode="numeric" aria-label="الكمية"><button type="button" class="s-quantity-input-button s-quantity-input-increase-button" aria-label="زد">+</button></div></salla-quantity-input></div>
    <div class="s-add-product-button-with-apple-pay sh-btns"><button type="button" class="s-add-product-button-main" data-a="add">${CART}أضف للسلة</button><button type="button" class="s-add-product-button-buy-now" data-a="buy">${WAL}اشترِ الآن</button></div><p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p></section></div>`;
  document.body.appendChild(sh);let si=0,sq=1;
  const fill=()=>{const x=FTV.plans[si];sh.querySelector('.sh-art').innerHTML=art(si,true);sh.querySelector('#ftvShT').innerHTML=TT(si);sh.querySelector('.sh-d').textContent=D[si].d;sh.querySelector('#ftvShK').innerHTML=(si===BEST?'<span class="b">الأوفر</span>':si===GIFT?'<span class="b g">+٣ أشهر هدية</span>':'')+(x.price!=null&&OFF?'<span class="b">خصم '+fa(OFF)+'٪ · '+fa(sale(si))+' ريال بدل '+fa(x.price)+'</span>':'')+(x.price!=null?'<span>'+(x.m>1?'يعادل '+fa(Math.round(sale(si)/x.m*10)/10)+' ريال بالشهر':'جرّب الخدمة شهر')+'</span>':'');
@@ -507,10 +507,10 @@ const add=(id,i,btn)=>{const p=SP.find(p=>p.id===id),x=p.plans[i];if(!x||x.price
  const artH=p=>{const im=/^(\/image\/[a-f0-9]{64}|\/assets\/[\w\/-]+\.(webp|jpe?g|png)|https:\/\/[^"'<>\s]+)$/i.test(p.info?.image||'')?p.info.image:'';return im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async">`:`<span>${esc(p.name)}</span>`};
  const from=p=>Math.min(...p.plans.filter(x=>x.price!=null).map(x=>x.price));
  const AP=publicData.appearance||{};if(sec&&g&&E.length&&AP.moreOn!=='off'){sec.hidden=false;if(typeof AP.moreTitle==='string'&&AP.moreTitle.trim())$('#xpH').textContent=AP.moreTitle.trim();
-  const cardH=p=>`<article class="xp-card fs-product-card s-product-card-entry s-product-card-vertical" style="--c:${p.c};--on:${on(p.c)}"><div class="xp-art s-product-card-image">${artH(p)}</div><div class="xp-b s-product-card-content"><h3 class="s-product-card-content-title"><bdi>${esc(p.name)}</bdi></h3>${p.info?.description?`<p>${esc(p.info.description)}</p>`:'<p aria-hidden="true"></p>'}<div class="xp-from s-product-card-content-sub">يبدأ من <b>${fa(from(p))}</b> ريال</div><button type="button" class="xp-open s-button-btn s-button-primary s-button-solid" data-xp="${p.id}">عرض الباقات</button></div></article>`;
+  const cardH=p=>`<article class="xp-card fs-product-card fs-card fs-shadow s-product-card-entry s-product-card-vertical" style="--c:${p.c};--on:${on(p.c)}"><div class="xp-art s-product-card-image fs-product-image">${artH(p)}</div><div class="xp-b s-product-card-content"><h3 class="s-product-card-content-title fs-product-card__title"><bdi>${esc(p.name)}</bdi></h3>${p.info?.description?`<p>${esc(p.info.description)}</p>`:'<p aria-hidden="true"></p>'}<div class="xp-from s-product-card-content-sub">يبدأ من <b>${fa(from(p))}</b> ريال</div><button type="button" class="xp-open s-button-btn s-button-primary s-button-solid" data-xp="${p.id}">عرض الباقات</button></div></article>`;
   const groups=new Map();E.slice().sort((x,y)=>(+x.info.rank||0)-(+y.info.rank||0)).forEach(p=>{const c=(p.info.category||'').trim();if(!groups.has(c))groups.set(c,[]);groups.get(c).push(p)});
   /* uncategorised products first, then one block per section the owner named in the admin */
-  g.innerHTML=[...groups].sort(([a],[b])=>(a?1:0)-(b?1:0)).map(([c,ps])=>`<div class="xp-grp s-products-list">${c?`<h3 class="xp-gt s-block__title"><bdi>${esc(c)}</bdi></h3>`:''}<div class="xp-g s-products-list s-products-list-vertical-cards">${ps.map(cardH).join('')}</div></div>`).join('');
+  g.innerHTML=[...groups].sort(([a],[b])=>(a?1:0)-(b?1:0)).map(([c,ps])=>`<div class="xp-grp s-products-list fs-section">${c?`<h3 class="xp-gt s-block__title fs-section-title"><bdi>${esc(c)}</bdi></h3>`:''}<div class="xp-g fs-category-grid s-products-list s-products-list-vertical-cards">${ps.map(cardH).join('')}</div></div>`).join('');
   let cur=null,di=0;
   const fill=()=>{const p=cur,ok=p.plans.map((x,j)=>[x,j]).filter(([x])=>x.price!=null);if(!ok.some(([,j])=>j===di))di=ok[0][1];
    const a=sh.querySelector('.xp-art');a.style.setProperty('--c',p.c);a.style.setProperty('--on',on(p.c));a.innerHTML=artH(p);
@@ -554,7 +554,7 @@ const ytFe=typeof ytF!=='undefined'?ytF:[];
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 const fromP=p=>{const ps=p.plans.filter(x=>x.price!=null).map(x=>x.price);return ps.length?`من ${fa(Math.min(...ps))} ريال`:'السعر عند الطلب'};
-const optsH=(p,i)=>`<div class="opts" role="radiogroup" aria-label="اختر المدة">${p.plans.map((x,j)=>`<button type="button" role="radio" aria-checked="${j===i}" data-p="${p.id}" data-di="${j}"><b>${esc(x.d)}</b><span>${x.price!=null?fa(x.price)+' ريال':'السعر عند الطلب'}</span>${x.best?'<i>مقترحة</i>':''}</button>`).join('')}</div>`;
+const optsH=(p,i)=>`<div class="opts fs-product-options" role="radiogroup" aria-label="اختر المدة">${p.plans.map((x,j)=>`<button type="button" role="radio" aria-checked="${j===i}" data-p="${p.id}" data-di="${j}"><b>${esc(x.d)}</b><span>${x.price!=null?fa(x.price)+' ريال':'السعر عند الطلب'}</span>${x.best?'<i>مقترحة</i>':''}</button>`).join('')}</div>`;
 const genres=p=>[...new Set(p.shows.flatMap(s=>(s.g||'').split('·').map(t=>t.trim()).filter(Boolean)))];
 const moH=p=>{const i=sel[p.id]??best(p),x=p.plans[i]||{},pr=x.price!=null?fa(x.price)+' ريال':'السعر عند الطلب',img=posters(p)[0];
   const th=img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`:`<span class="ytb2"></span>`;
@@ -589,29 +589,29 @@ const pg=p=>{const i=sel[p.id]??best(p),c=cinema[p.id],yt=p.id==='youtube';
   return `<div class="pptop"><button type="button" class="btn ghost sm" data-back>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
     <button type="button" class="btn sm" data-cart>السلة · <span data-n>${fa(cnt())}</span></button></div>
-  <div class="productIntro"><section class="mood" style="--c:${p.c}">
-    <div class="pArt" aria-hidden="true">${coverArt(p)}</div>
+  <div class="productIntro fs-product-layout"><section class="mood" style="--c:${p.c}">
+    <div class="pArt fs-product-image" aria-hidden="true">${coverArt(p)}</div>
     <div class="mc ppin"><span class="kick ap2" style="--d:.15s"><i></i>اشتراك رقمي</span>
       <h1 class="ap2" style="--d:.25s"><bdi>${esc(p.name)}</bdi></h1>
-      <p class="ds ap2" style="--d:.38s">${ds}</p><p class="synopsis">${long}</p>
+      <p class="ds ap2" style="--d:.38s">${ds}</p><p class="synopsis fs-product-description">${long}</p>
       <div class="facts ap2" style="--d:.5s"><span>توصلك البيانات على جوالك</span></div></div>
   </section>
   <div class="buy ppin ap2" style="--c:${p.c};--d:.6s" data-pid2="${p.id}"><p class="lbo">اختر مدة الاشتراك</p>${optsH(p,i)}<div class="bx">${priceH(p,i)}${buyBtn(p,i,'',' data-pg')}</div></div>
   </div>
-  ${yt?`<section class="psec"><div class="clipBox"><h2>وش تبي تشوف؟</h2><p>اختر مقطعًا من قناة صاحبه. المعاينة تستخدم حسابك الحالي في يوتيوب، وقد تظهر إعلانات إذا ما كان عندك بريميوم.</p>
+  ${yt?`<section class="psec fs-section"><div class="clipBox"><h2>وش تبي تشوف؟</h2><p>اختر مقطعًا من قناة صاحبه. المعاينة تستخدم حسابك الحالي في يوتيوب، وقد تظهر إعلانات إذا ما كان عندك بريميوم.</p>
   <button type="button" data-video="ZsnSLJrU45g" aria-pressed="false">▶ عبدالله OG</button>
   <button type="button" data-video="cEsH9TLoV3s" aria-pressed="false">▶ دحومي 999</button>
   <button type="button" data-video="OCUsO0eugxk" aria-pressed="false">▶ مجرم قيمز</button>
   <div class="viewer"></div><p>المقاطع من قنوات أصحابها، ولا تعني توصيتهم بالمتجر.</p></div></section>`:''}
-  <section class="psec" style="--c:${p.c}"><h2>عن الباقة</h2>
+  <section class="psec fs-section" style="--c:${p.c}"><h2>عن الباقة</h2>
     <div class="pd"><div><h3>وش تشمل الباقة؟</h3><ul class="inc">${inc.map(f=>`<li>${CK}<span>${f[0]}<small>${f[1]}</small></span></li>`).join('')}</ul></div>
     <dl class="spec"><div><dt>المنصة</dt><dd><bdi>${esc(p.name)}</bdi></dd></div><div><dt>المدد</dt><dd>${p.plans.map(x=>esc(x.d)).join(' · ')}</dd></div><div><dt>السعر</dt><dd>${fromP(p)}</dd></div><div><dt>التسليم</dt><dd>على رقم جوالك</dd></div><div><dt>الدفع</dt><dd>Apple Pay · مدى · فيزا · ماستركارد · STC Pay</dd></div>${G.length?`<div><dt>التصنيفات</dt><dd>${G.map(esc).join(' · ')}</dd></div>`:''}</dl></div></section>
-  <section class="psec"><h2>كيف تطلب؟</h2><p class="lead">كذا يمشي طلبك من البداية للنهاية.</p>${moH(p)}</section>
-  ${p.shows.length?`<section class="psec"><h2>وش فيها؟</h2><p class="lead">عيّنة من اللي تلقاه في <bdi>${esc(p.name)}</bdi>.</p>
-    <div class="shows">${p.shows.map(s=>`<figure><img src="${esc(AS(p.id+'/'+s.s+'-poster.jpg'))}" alt="${esc(s.t)}" loading="lazy"><figcaption><bdi>${esc(s.t)}</bdi><small>${esc(s.y)} · ${esc(s.g)}</small></figcaption></figure>`).join('')}</div></section>`:''}
-  <section class="psec"><h2>منتجات مشابهة</h2><p class="lead">اشتراكات ثانية ممكن تعجبك.</p>
-    <div class="sim">${SP.filter(x=>x.id!==p.id&&x.info?.state!=='hidden').map(x=>{const im=posters(x)[0];return `<button type="button" class="sm2" data-open="${x.id}" style="--c:${x.c}"><div class="smi${im?'':' ytb'}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:PLAY}<span class="bdg3"><i></i><bdi>${esc(x.name)}</bdi></span></div><b>اشتراك <bdi>${esc(x.name)}</bdi></b><small>${fromP(x)}</small></button>`}).join('')}</div></section>
-  ${vibe.length?`<section class="psec"><h2>من نفس الجو</h2><p class="lead">مسلسلات بنفس التصنيف في منصات ثانية.</p><div class="gch">${G.map(g=>`<span>${esc(g)}</span>`).join('')}</div>
+  <section class="psec fs-section"><h2>كيف تطلب؟</h2><p class="lead">كذا يمشي طلبك من البداية للنهاية.</p>${moH(p)}</section>
+  ${p.shows.length?`<section class="psec fs-section"><h2>وش فيها؟</h2><p class="lead">عيّنة من اللي تلقاه في <bdi>${esc(p.name)}</bdi>.</p>
+    <div class="shows fs-product-gallery">${p.shows.map(s=>`<figure><img src="${esc(AS(p.id+'/'+s.s+'-poster.jpg'))}" alt="${esc(s.t)}" loading="lazy"><figcaption><bdi>${esc(s.t)}</bdi><small>${esc(s.y)} · ${esc(s.g)}</small></figcaption></figure>`).join('')}</div></section>`:''}
+  <section class="psec fs-section"><h2>منتجات مشابهة</h2><p class="lead">اشتراكات ثانية ممكن تعجبك.</p>
+    <div class="sim fs-grid">${SP.filter(x=>x.id!==p.id&&x.info?.state!=='hidden').map(x=>{const im=posters(x)[0];return `<button type="button" class="sm2 fs-product-card fs-card" data-open="${x.id}" style="--c:${x.c}"><div class="smi${im?'':' ytb'}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:PLAY}<span class="bdg3"><i></i><bdi>${esc(x.name)}</bdi></span></div><b>اشتراك <bdi>${esc(x.name)}</bdi></b><small>${fromP(x)}</small></button>`}).join('')}</div></section>
+  ${vibe.length?`<section class="psec fs-section"><h2>من نفس الجو</h2><p class="lead">مسلسلات بنفس التصنيف في منصات ثانية.</p><div class="gch">${G.map(g=>`<span>${esc(g)}</span>`).join('')}</div>
     <div class="vib">${vibe.map(({x,s})=>`<button type="button" data-open="${x.id}" style="--c:${x.c}"><div class="vi"><img src="${esc(AS(x.id+'/'+s.s+'-poster.jpg'))}" alt="${esc(s.t)}" loading="lazy"><span><i></i><bdi>${esc(x.name)}</bdi></span></div><b><bdi>${esc(s.t)}</bdi></b><small>${esc(s.g)}</small></button>`).join('')}</div></section>`:''}
   <div class="ppend"></div>
   <div class="pbar" data-pid2="${p.id}">${priceH(p,i)}${buyBtn(p,i,'',' data-pg')}</div>`};
