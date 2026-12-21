@@ -136,6 +136,20 @@ try{
 
  const owner=await request('login',{name:'owner',password})
  assert.equal(owner.status,200)
+ const auth={cookie:owner.cookie}
+ assert.equal((await request('design',{})).status,401)
+ const state=(await request('design',{}, {...auth,method:'GET'})).body
+ const edit=(action,revision,layout)=>request('design',{action,revision,layout},auth)
+ const layout={...state.live,order:state.live.order.slice().reverse(),disabled:['poem']}
+ assert.equal((await edit('save',0,{...layout,disabled:['products']})).status,400)
+ assert.equal((await edit('save',0,{...layout,mobile:'https://example.com'})).status,400)
+ const saved=await edit('save',0,layout)
+ assert.equal(saved.status,200)
+ assert.deepEqual(saved.body.live,state.live)
+ assert.equal((await edit('publish',0)).status,400)
+ assert.deepEqual((await edit('publish',1)).body.live,layout)
+ assert.deepEqual((await edit('restore',2)).body.live,state.live)
+ console.log('PASS: owner-only layout, validation, draft isolation, revision conflict and rollback')
  assert.equal((await request('logout',{}, {cookie:owner.cookie})).status,200)
  assert.equal((await request('data',{}, {method:'GET',cookie:owner.cookie})).status,401)
  console.log('PASS: expired reservation, payment binding, provider checkpoint and replay, claim binding and withdrawal, session revocation')

@@ -1,0 +1,34 @@
+/* فشار TV products: Raed (Salla) product card + purchase block */
+.fs-product-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:30px}
+.fs-product-card__badge.gift{background:#FF8FB1}
+@media (max-width:1180px){.fs-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.s-product-card-entry.fs-product-card{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--surface),#110E21);box-shadow:inset 0 0 0 1px #F8F7FF1f;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.fs-product-card:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #DAFF5580,0 24px 40px -24px #000}
+.fs-product-card .fs-product-card__image{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;aspect-ratio:4/3.4}
+.ftv-art{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:var(--bg);display:block;--g:var(--brand)}
+.ftv-art .bgp{position:absolute;inset:-12%;z-index:-3}.ftv-art .bgp img{width:100%;height:100%;object-fit:cover;filter:blur(22px) saturate(1.3) brightness(.55);transform:scale(1.1)}
+.ftv-art::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 55% at 50% 42%,color-mix(in srgb,var(--g) 30%,transparent),transparent 72%),linear-gradient(180deg,var(--bg)00 40%,var(--bg)d9 88%)}
+.ftv-art .fan{position:absolute;inset:13% 0 25%;display:block}
+.ftv-art .fan img{position:absolute;top:50%;left:50%;height:100%;aspect-ratio:2/3;width:auto;object-fit:cover;border-radius:10px;box-shadow:0 18px 30px -12px #000d,0 0 0 1px #F8F7FF26;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ftv-art .fan .f0{z-index:2;transform:translate(-50%,-50%)}
+.ftv-art .fan .f1{z-index:1;transform:translate(-112%,-46%) rotate(-10deg) scale(.86);filter:brightness(.72)}
+.ftv-art .fan .f2{z-index:1;transform:translate(12%,-46%) rotate(10deg) scale(.86);filter:brightness(.72)}
+.fs-product-card:hover .ftv-art .fan .f1{transform:translate(-122%,-47%) rotate(-13deg) scale(.86)}
+.fs-product-card:hover .ftv-art .fan .f2{transform:translate(22%,-47%) rotate(13deg) scale(.86)}
+.fs-product-card:hover .ftv-art .fan .f0{transform:translate(-50%,-53%)}
+.ftv-art .lg{position:absolute;top:10px;inset-inline-start:12px;z-index:3;display:flex;align-items:center;gap:6px;font:700 13px/1 var(--fs-display);color:var(--ink);text-shadow:0 2px 10px #000}.ftv-art .lg svg{width:22px;height:22px}
+.ftv-art .du{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:baseline;gap:6px;line-height:1;padding:7px 16px 8px;border-radius:99px;background:var(--bg)a6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 45%,transparent),0 10px 24px -10px #000}
+.ftv-art .du b{font:700 30px/1 var(--fs-display);color:var(--g)}
+.ftv-art .du small{font-size:14px;color:var(--ink)}
+.fs-product-card__badge{position:absolute;z-index:2;top:12px;inset-inline-end:12px;padding:4px 10px;border-radius:99px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:700}
+.fs-product-card .fs-product-card__content{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;flex:1}
+.fs-product-card .fs-product-card__title{margin:0;font-size:18px}.fs-product-card .fs-product-card__title button{all:unset;cursor:pointer}
+.fs-product-card .fs-product-card__description{margin:4px 0 0;font-size:13px;line-height:1.65;color:#CFCAFC}
+.fs-product-card .s-product-card-content-sub{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:auto}
+.fs-product-card__price{font-size:13px;color:#CFCAFC}.fs-product-card__price b{font-size:26px;color:var(--brand);font-weight:700}
+.s-product-card-old{font-size:14px;color:#8C87B5;text-decoration:line-through}
+.fs-product-card .pm{width:100%;font-size:12px;color:#9C97C8}
+.fs-product-card .fs-product-card__actions{display:grid;grid-template-columns:1fr auto;gap:8px}
+.fs-product-card .fs-product-card__actions .btn{width:100%;justify-content:center;min-height:var(--fs-touch)}
+.fs-product-card .more{min-width:44px;min-height:var(--fs-touch);border-radius:14px;border:0;background:#F8F7FF12;color:var(--ink);box-shadow:inset 0 0 0 1px #F8F7FF24;cursor:pointer;font:inherit;font-size:13px;padding:0 12px}
+.ftv-note{margin:14px 0 0;font-size:12.5px;color:#9C97C8;text-align:center}

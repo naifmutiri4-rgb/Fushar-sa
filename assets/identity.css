@@ -1,0 +1,102 @@
+body,input,textarea,select,button,p,.lead,.sub{font-family:var(--fs-body)}
+h1,h2,h3,.sv h2{font-family:"THd","THs","Alexandria",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+h1 em,h2 em,.sv em{color:var(--brand);font-style:normal}
+.logo svg.bkt{width:30px!important;height:30px!important}
+#storeName{font-family:var(--fs-display)!important;font-weight:700!important;font-size:23px!important;transform:none!important}
+#word{font-family:var(--fs-display)!important;font-weight:700!important;color:var(--brand)}
+.poem blockquote{color:var(--ink)}.poem .hl,.poem .pc{color:var(--brand)!important}.poem .pc{font-family:var(--fs-display)!important;font-weight:700;text-shadow:0 0 .5em #DAFF5540}
+.btn.ghost{border-color:#F8F7FF40}
+::selection{background:var(--brand);color:var(--brand-ink)}.finale .pop{z-index:0;opacity:.95!important;-webkit-mask:radial-gradient(closest-side,#000 66%,transparent)!important;mask:radial-gradient(closest-side,#000 66%,transparent)!important}.finale .copy,.finale .word{position:relative;z-index:1}
+
+.finale .copy::before{background:radial-gradient(closest-side,var(--bg)e6,var(--bg)99 60%,transparent)}
+.how .scard{background-image:none}
+.stack .sslot:nth-child(2) .scard,.stack .sslot:nth-child(3) .scard{background:var(--butter);color:var(--brand-ink)}.stack .sslot:nth-child(3) .scard{background-color:var(--brand)}
+
+.stack .sslot:nth-child(2) .scard p,.stack .sslot:nth-child(3) .scard p,.stack .sslot:nth-child(2) .scard .n,.stack .sslot:nth-child(3) .scard .n{color:var(--brand-ink)}
+#shopGrid [aria-pressed=true],#picker [aria-pressed=true],.clipBox button[aria-pressed=true]{background:var(--brand)!important;color:var(--brand-ink)!important}
+#ppage .opts button[aria-checked=true]{background:#1E1A3A;box-shadow:inset 0 0 0 2px var(--brand)}
+#ppage .opts button[aria-checked=true] i{background:var(--brand);color:var(--brand-ink)}
+.stack .slip>div{background:#ffffff8c}
+/* type scale */h1,h2,h3{text-wrap:balance}#top h1,.top h1{line-height:1.58}#wall h2,#shop h2,#reviews h2,#how h2{font-size:clamp(34px,4.6vw,60px)!important;line-height:1.22!important;font-weight:700!important}.finale h2{font-size:clamp(40px,6.4vw,84px)!important;line-height:1.2!important}#wall .lead,#shop .lead,#how .lead,.finale .lead{font-size:clamp(16px,1.5vw,19px)!important;line-height:1.85!important}#shopGrid h3{font-weight:700!important}#how h3{font-size:clamp(24px,2.6vw,34px)!important;line-height:1.3!important}#how h3+p{font-size:clamp(16px,1.3vw,18px)!important;line-height:1.8!important}body>footer,.finale+footer,footer{border-top:0!important}
+
+
+body{background:var(--bg);color:var(--ink)}
+body .site-header .pill{height:60px;padding-block:8px;backdrop-filter:blur(14px)}
+body button,body input,body select,body textarea,body summary{font-size:16px;min-height:var(--fs-touch)}
+body button:active{scale:.97}
+body svg[stroke-width]{stroke-width:1.8}
+#top{min-height:0;padding:112px 12px 62px}
+#shop .lead{font-size:16px;line-height:1.5;margin-block:6px}
+#ftvPk{align-items:stretch;gap:14px;margin-top:16px}
+#ftvPk .fs-product-card{display:flex;flex-direction:column;height:100%;background:var(--surface)}
+#ftvPk .best{box-shadow:inset 0 0 0 1.5px var(--brand),0 0 18px #DAFF5519}
+#ftvPk .fs-product-card__content{flex:1;display:flex;flex-direction:column}
+#ftvPk .s-product-card-content-sub{margin-top:auto;gap:5px}
+#ftvPk .fs-product-card__actions{display:grid;gap:6px}
+#ftvPk button,#ftvSh button,#acSh button,#tab2 button,#tab2 a{min-height:var(--fs-touch);font-size:16px;line-height:1.4}
+#ftvPk .daily{color:var(--brand);font-size:14px;display:block;width:100%}
+#ftvPk .pm,#ftvPk .fs-product-card__description{color:var(--mute)}
+#ftvPk .s-product-card-old{font-size:13px}
+#ftvPk .s-add-product-button-main{padding-inline:5px}
+#ftvPk .fs-product-card__title button{white-space:normal}
+#tab2{transition:transform .22s ease;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+#tab2.reading:not(:focus-within){transform:translateY(110%)}
+#tab2 .on{background:#ab94ff20;border-radius:var(--fs-radius)}
+#tab2 button,#tab2 a{font-size:clamp(12px,3.55vw,16px)}
+#filters button,#found button,#peek button,#writeReview,.plan-tabs button{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;background:var(--surface);color:var(--ink);font:600 16px THs,sans-serif;border:1px solid #AB94FF50;border-radius:14px;cursor:pointer}
+
+#wall,#reviews,#faq,#why,.hf{padding-block:48px}
+#wall,#reviews{background:radial-gradient(60% 30% at 50% 0,#AB94FF0C,transparent)}
+#librarySearch,#questions{width:100%;background:var(--surface);color:var(--ink);padding:10px 16px;border:1px solid #ab94ff60;font:16px THs,sans-serif;border-radius:14px;margin:12px 0}
+#filters,#found,.plan-tabs,#reviewWall{display:flex;overflow-x:auto;gap:9px;scroll-snap-type:x proximity;padding:6px 0;scrollbar-width:none}#filters::-webkit-scrollbar,#found::-webkit-scrollbar,.plan-tabs::-webkit-scrollbar,#reviewWall::-webkit-scrollbar{display:none}
+#filters button,.plan-tabs button,#reviewWall article{flex:none;scroll-snap-align:start}
+#reviewWall article{width:min(86%,330px)}
+#found button{flex:0 0 142px;flex-direction:column;gap:6px;padding:6px;scroll-snap-align:start;justify-content:start}
+#found img{width:100%;height:auto;border-radius:10px}
+#filters button[aria-pressed=true],.plan-tabs button[aria-checked=true],#peek button:last-child{background:var(--brand);color:var(--brand-ink)}
+#peek{margin:auto;background:var(--surface);padding:20px;color:var(--ink);border-radius:24px;border:0;width:min(410px,92vw);max-height:86dvh;text-align:center}
+#peek::backdrop{background:#080617ba;backdrop-filter:blur(9px)}
+#peek button{width:100%;margin-top:8px}
+#peek button:first-child{display:flex;width:44px;margin:0 auto 0 0;color:var(--danger);font-size:24px;padding:0}
+#peek h3{font-size:24px;margin-bottom:12px}
+#peek img{max-height:42dvh;border-radius:16px}
+.plan-tabs{max-width:100%;padding-bottom:8px}
+#ftvSh .sh-b{min-width:0}
+#toast2{bottom:auto;top:calc(66px + env(safe-area-inset-top));max-width:94vw;padding:0 14px}
+#toast2.on{pointer-events:auto}
+#toast2 button{background:transparent;font:700 16px THs;color:var(--brand-ink);text-decoration:underline;border:0;margin-inline-start:12px}
+#shareReview{scroll-margin-top:84px}
+#faq summary{min-height:52px}
+@media(max-width:760px){
+ #top{padding:82px 12px 20px;min-height:0;height:auto}
+ #top .hc{padding:0;min-height:0;width:100%}
+ #top h1{font-size:clamp(30px,8vw,42px);line-height:1.3}
+ #top .sub{font-size:16px;margin:12px auto;line-height:1.55}
+ #top .hbtn{margin:14px auto 0}
+ #top .hbtn a{min-height:46px}
+ .trust ul{gap:6px 14px;padding-block:9px}
+ #poem .ln .seg{white-space:normal}
+ #shop .nums{margin-bottom:14px;padding-block:4px;row-gap:0}
+ #shop .nums li{font-size:13px}
+ #shop .nums li:nth-child(5){padding:0}
+ #shop h2{font-size:29px!important}
+ #shop .wrap{padding-block:0}
+ #shop{padding:10px 0 28px!important}
+ #ftvPk{gap:10px}
+ #ftvPk .fs-product-card__content{padding:12px;gap:8px}
+ #wall,#reviews,#faq,#why,.hf{padding-block:32px}
+ .dev-l li{min-width:0}.dev-l b{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){body *,body *::before,body *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+#connectionNotice{position:fixed;inset:12px 12px auto;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);color:var(--ink);padding:10px 16px;border:1px solid var(--warning);border-radius:16px;box-shadow:0 12px 32px #0008}#connectionNotice button{min-height:40px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:12px;padding:6px 14px;cursor:pointer;font:700 15px THs,sans-serif}
+.deliverySteps{display:flex;gap:6px;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.deliverySteps li{flex:1;border-top:3px solid #51476F;padding-top:8px}
+.deliverySteps .reached{color:var(--brand);border-color:currentColor}
+#receiptSheet{background:var(--surface);color:var(--ink);border:0;border-radius:20px;padding:24px;max-width:90vw;font:16px THs,sans-serif}
+#receiptSheet img{display:block;width:180px;margin:16px auto}
+#receiptSheet button{min-height:var(--fs-touch)}
+@media print{
+ body:has(#receiptSheet[open])>*:not(#receiptSheet),#receiptSheet button{display:none!important}
+ #receiptSheet[open]{position:static;background:white;color:black;max-height:none}
+ #receiptSheet::backdrop{background:white}
+}

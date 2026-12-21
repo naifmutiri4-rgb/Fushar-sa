@@ -1,0 +1,25 @@
+html,body{background:var(--bg);margin:0}
+[hidden]{display:none!important}
+
+
+
+
+
+::selection{background:var(--brand);color:var(--brand-ink)}
+html{scrollbar-color:#F8F7FF40 var(--bg);caret-color:var(--brand);color-scheme:dark;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{color:var(--ink);font-family:var(--fs-body);overflow-x:hidden;-webkit-font-smoothing:antialiased;font-weight:400}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:10px}
+.wrap{width:min(1200px,100% - 2 * var(--fs-gutter));margin-inline:auto}
+.grain{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* entrance vocabulary: visible by default, hidden only through fill-mode */
+.ap{animation:var(--a,in-soft) 1.05s var(--e) var(--d,.08s) both}
+.ap.is-in{animation:none}
+@keyframes in-soft{from{opacity:0;transform:translateY(14px)}}
+@keyframes in-mask{from{opacity:0;transform:translateY(60%)}}
+@keyframes in-btn{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes in-blur{from{opacity:0;filter:blur(10px);transform:translateY(10px)}}

@@ -27,10 +27,12 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
  const original=()=>cart.reduce((n,x)=>n+Math.round(x.price*100)*x.q,0)
  const money=n=>ui.money(n/100)
  function layout(step,body,next,go,back){
+  box.classList.toggle('fs-checkout',step===1||step===2)
+  box.dataset.step=['cart','contact','payment','receipt'][step]
   version++
-  box.innerHTML=`<div class="gc-head">${back?'<button data-back aria-label="رجوع">→</button>':''}<b>${['السلة','بياناتك','الدفع','تفاصيل الطلب'][step]}</b><button data-close aria-label="إغلاق">×</button></div>
+  box.innerHTML=`<div class="fs-cart__header">${back?'<button data-back aria-label="رجوع">→</button>':''}<b>${['السلة','بياناتك','الدفع','تفاصيل الطلب'][step]}</b><button data-close aria-label="إغلاق">×</button></div>
    ${step<3?'<div class="gc-steps">'+['السلة','بياناتك','الدفع'].map((s,i)=>'<span '+(i===step?'aria-current="step"':'')+'>'+(i+1)+' · '+s+'</span>').join('')+'</div>':''}
-   <div class="gc-body">${body}</div><div class="gc-total"><div role="alert"></div><div data-summary></div>${next?'<button class="gc-primary" data-next>'+next+'</button>':''}</div>`
+   <div class="fs-cart__body">${body}</div><div class="fs-cart__total"><div role="alert"></div><div data-summary></div>${next?'<button class="fs-button-primary" data-next>'+next+'</button>':''}</div>`
   $('[data-close]').onclick=()=>{
    if(busy)return
    const wa=document.getElementById('ftWa')
@@ -121,7 +123,7 @@ window.openCheckout=function(box,{cart,SP,render,PAYM,esc,key,complete,coupon,cl
   quote()
  }
  function guest(){
-  layout(1,'<section><h3>سجّل دخولك واحفظ اشتراكك</h3><p>بحسابك تقدر تتابع مدة اشتراكك، تعرف المتبقي للتجديد، وتوصل لبياناتك بأي وقت.</p><button class="gc-primary" data-login>تسجيل الدخول أو إنشاء حساب</button><button data-guest>المتابعة للدفع كضيف</button><small>بدون حساب — نرسل بيانات اشتراكك مباشرة بعد إتمام الطلب والتسليم.</small></section>',null,null,basket)
+  layout(1,'<section><h3>سجّل دخولك واحفظ اشتراكك</h3><p>بحسابك تقدر تتابع مدة اشتراكك، تعرف المتبقي للتجديد، وتوصل لبياناتك بأي وقت.</p><button class="fs-button-primary" data-login>تسجيل الدخول أو إنشاء حساب</button><button data-guest>المتابعة للدفع كضيف</button><small>بدون حساب — نرسل بيانات اشتراكك مباشرة بعد إتمام الطلب والتسليم.</small></section>',null,null,basket)
   $('[data-login]').onclick=()=>ui.login(async()=>{try{const result=await ui.request('quote',{items:items(),code});cents=result.total;contact()}catch{basket()}})
   $('[data-guest]').onclick=contact
  }

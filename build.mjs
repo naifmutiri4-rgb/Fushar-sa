@@ -1,12 +1,13 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {minify} from 'terser'
 import CleanCSS from 'clean-css'
-for(const name of ['cart','catalog','account','ui']){
+for(const name of ['cart','catalog','account','ui','layout']){
  const path='dist/assets/'+name+'.js'
  const {code}=await minify(readFileSync(path,'utf8'),{mangle:false,compress:false})
  writeFileSync(path,code)
 }
-const css=new CleanCSS({level:0,rebase:false}).minify(readFileSync('assets/store.css','utf8'))
+const source=readFileSync('assets/store.css','utf8').replace(/@import "([a-z-]+\.css)";/g,(_,file)=>readFileSync('assets/'+file,'utf8'))
+const css=new CleanCSS({level:0,rebase:false}).minify(source)
 if(css.errors.length)throw Error(css.errors.join(' '))
 writeFileSync('dist/assets/store.css',css.styles)
 const pages={

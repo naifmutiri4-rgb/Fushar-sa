@@ -1,0 +1,16 @@
+:root{
+  --bg:#120F22;
+  --surface:#1A1631;
+  --brand:#DAFF55;
+  --brand-ink:#131124;
+  --butter:#AB94FF;
+  --ink:#F8F7FF;
+  --mute:#C7C2E4;
+  --warning:#F5B74F;
+  --danger:#FF5C7A;
+  --bg2:var(--brand-ink);--line:#F8F7FF1F;
+  --pc:var(--brand);--lime:var(--brand);--violet:var(--butter);--night:var(--brand-ink);
+  --e:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.65,0,.35,1);
+  --fs-body:"THs",system-ui,sans-serif;--fs-display:"THd","THs",sans-serif;
+  --fs-touch:44px;--fs-radius:18px;--fs-gutter:16px;
+}

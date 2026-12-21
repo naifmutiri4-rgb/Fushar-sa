@@ -9,6 +9,7 @@
  const paths={profile:'M4 21a8 8 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',renew:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',orders:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',wishlist:'M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z',guide:'M2 4h20v14H2zM8 21h8M10 8l5 3-5 3z',currency:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3Q4 12 12 21Q20 12 12 3',share:'M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2',links:'M9 15l6-6M9 9l4-4a4 4 0 0 1 6 6l-4 4M15 15l-4 4a4 4 0 0 1-6-6l4-4',pending:'M3 5h18v14H3zM3 10h18M7 15h4',alerts:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0',settings:'M3 6h6m4 0h8M3 18h10m4 0h4M9 4h4v4H9zM13 16h4v4h-4z',logout:'M12 3H4v18h8M9 12h12m-5-5 5 5-5 5'}
  const names={login:'تسجيل الدخول',renew:'متابعة وتجديد اشتراكي',alerts:'الإشعارات',orders:'الطلبات',pending:'طلبات بانتظار الدفع',wishlist:'قائمة الأمنيات',guide:'طريقة التشغيل',profile:'معلوماتي',settings:'الإعدادات',currency:'تغيير العملة',share:'شارك فشار مع خويك',links:'روابط مهمة',logout:'تسجيل الخروج'}
  function reset(){
+   box.className=''
    restore?.();restore=null;box.replaceChildren();box.hidden=true;list.hidden=false;list.replaceChildren()
    header.querySelector('[data-back]')?.remove()
    title.textContent=ui.profile?.name?'هلا، '+ui.profile.name:'حسابي'
@@ -162,7 +163,7 @@
      const label=['شهر واحد','3 أشهر','6 أشهر','12 شهر','12 شهر + 3 مجاناً'][d]||'اشتراك'
      const state=status===2?'بانتظار الدفع':status===0?'بانتظار التسليم':!valid?'التاريخ غير متاح':now<from?'لم يبدأ بعد':left<=0?'منتهي':left<=7?'قارب على الانتهاء':'نشط'
      const tone=valid&&left<=0?' d':state==='نشط'?'':' w'
-     const card=node(box,'div','acs-sub'+tone)
+     const card=node(box,'div','fs-subscription'+tone)
      const head=node(card,'div','acs-sub-hd')
      node(head,'b','','فشار TV · '+label+(q>1?' × '+q:''))
      node(head,'span','acs-badge',state)
@@ -221,6 +222,7 @@
  }
  function view(item,plans=false){
    const type=current=item.dataset.view
+   box.className='fs-'+(type==='renew'?'subscriptions':type)
    list.hidden=true;box.hidden=false;menu.scrollTop=0;title.textContent=plans?'اختر باقتك':names[type]
    const back=add('button','→',home,header);back.dataset.back='';back.setAttribute('aria-label','رجوع');header.prepend(back);back.focus({preventScroll:true})
    if(type==='renew'&&!plans)return openMySub()
@@ -248,7 +250,7 @@
     add('button','تأكيد تسجيل الخروج',async()=>{try{await ui.request('logout',{customer:true});favorites.clear();localStorage.removeItem('ftv-wishes');location.replace(location.pathname)}catch(e){add('p',ui.error(e))}});return
    }
    {
-     const cards=[...document.querySelectorAll('#ftvPk .s-product-card-image[data-ftvo]')];
+     const cards=[...document.querySelectorAll('#ftvPk .fs-product-card__image[data-ftvo]')];
      const saved=type==='wishlist';
      for(const card of cards){
        if(saved&&!favorites.has(card.dataset.ftvo))continue;

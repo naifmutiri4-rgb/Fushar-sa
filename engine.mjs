@@ -1,3 +1,4 @@
+import {designStore} from './storefront.mjs'
 import {customerService,gulf} from './customer.mjs'
 
 import {DatabaseSync} from 'node:sqlite'
@@ -843,6 +844,7 @@ function payOrder(p){
  watchStock(items.map(x=>x.id+'-'+x.d))
  return {code:200,body:{received:true},provider:mayDeliver&&a.delivery==='api'&&!allLocal&&reserved&&providerReady()}
 }
+const designs=designStore({get,put,check,log,transaction})
 const customers=customerService({get,put,drop,vaultKey,limited,hit,ipOf,db})
 async function handle(req,res){
  const path=req.url.split('?')[0]
@@ -865,6 +867,13 @@ async function handle(req,res){
  const ownerLogin=unseal(Buffer.from(get('security','ownerLoginSealed'),'base64'))
  const prices=JSON.parse(config.prices)
  if(req.method==='GET'){
+  const preview=path==='/api/designpreview'
+  if(preview||path==='/api/design'){
+   if(!authorized||role!=='owner')return send(403,{})
+   if(!preview)return send(200,{...designs.read(),
+    media:Object.entries(records('designMedia')).map(([key,item])=>({...item,url:'/image/'+key})).sort((a,b)=>b.at-a.at).slice(0,100),
+    sections:designs.sections,required:designs.required})
+  }
   if(path==='/api/rates'){
    try{
     const r=await fetch('https://open.er-api.com/v6/latest/SAR',{signal:AbortSignal.timeout(4000)})
@@ -883,7 +892,7 @@ async function handle(req,res){
    const bytes=Buffer.from(image,'base64')
    return send(200,bytes,bytes[0]===0x89?'image/png':'image/jpeg')
   }
-  if(['/api/config','/','/index.html','/store','/store/','/store/index.html'].includes(path)){
+  if(preview||['/api/config','/','/index.html','/store','/store/','/store/index.html'].includes(path)){
    if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#0C0A18;color:#F8F7FF;text-align:center;padding:18vh 2em;font:22px Arial"><h1><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
    const products=records('product')
   const displayPrices=prices.map((plan,i)=>gone(products[i])?[]:plan)
@@ -902,10 +911,14 @@ async function handle(req,res){
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
    publicData.tracking=process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
+   const layout=designs.read()
+   publicData.layout=preview?(layout.draft||layout.live):layout.live
+   if(preview)publicData.tracking={}
    let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
    const root='https://fushar-sa.com/'
    const discount=Number(publicData.offers[5]?.percent||0)
+   if(preview)markup=markup.replace('<body ', '<body inert ').replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="connect-src &apos;none&apos;; form-action &apos;none&apos;">')
    const schema=[
     {'@type':'Organization',name:'فشار',url:root,logo:root+'assets/icon512.png'},
     {'@type':'FAQPage',mainEntity:[...store.matchAll(/<details(?: open)?><summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(([,name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:text.replace(/<[^>]+>/g,'')}}))},
@@ -1164,6 +1177,10 @@ async function handle(req,res){
  if(path==='/api/logout'){res.setHeader('Set-Cookie','fushar=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0');sessions.delete(sid);return send(200,{})}
  if(!mayWritePanel(role,path,body.kind))return send(403,{})
  expire()
+ if(path==='/api/design'){
+  if(role!=='owner')return send(403,{})
+  return send(200,designs.update(body,actor))
+ }
  if(path==='/api/image'){
   const jpg=Buffer.from(body.jpg,'base64')
   const png=jpg[0]===0x89&&jpg[1]===0x50&&jpg[2]===0x4e&&jpg[3]===0x47
@@ -1172,6 +1189,7 @@ async function handle(req,res){
   const remote=png?null:await cloud?.uploadImage?.(key,jpg)
   if(remote)return send(200,{url:remote})
   put('image',key,jpg.toString('base64'))
+  if(png&&body.library===true&&role==='owner')put('designMedia',key,{name:String(body.name||'بنر').slice(0,80),at:Date.now()})
   return send(200,{url:'/image/'+key})
  }
  if(path==='/api/staff'){

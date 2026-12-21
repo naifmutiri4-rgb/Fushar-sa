@@ -1,0 +1,13 @@
+/* Top bar icon actions: Logo + Search + Cart + Profile */
+nav .nav-icons{display:flex;align-items:center;gap:4px;margin-inline-start:auto;flex-shrink:0}
+nav .nav-icons .acc2{margin-inline-start:0!important}
+nav .nav-ic,nav .cart2,nav .acc2{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;border:0!important;border-radius:99px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;position:relative;transition:background .2s ease}
+nav .nav-ic:hover,nav .cart2:hover,nav .acc2:hover{background:#F8F7FF14!important}
+nav .nav-ic svg,nav .cart2 svg,nav .acc2 svg{width:22px!important;height:22px!important;display:block!important;margin:0!important}
+nav .cart2{display:inline-flex!important;font-size:0!important;line-height:0!important}
+nav .cart2 b{top:2px!important;inset-inline-start:2px!important;min-width:18px!important;height:18px!important;font-size:11px!important;background:var(--butter)!important;color:var(--brand-ink)!important;box-shadow:0 0 0 2px var(--bg)!important}
+nav .acc2.in{background:var(--butter)!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;color:var(--brand-ink)!important;margin-inline-start:4px!important}
+@media(max-width:760px){
+ body .site-header .pill{padding-inline:12px!important;gap:8px!important}
+ nav .cart2{display:inline-flex!important}
+}

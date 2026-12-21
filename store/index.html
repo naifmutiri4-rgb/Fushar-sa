@@ -8,12 +8,12 @@
 <link rel="canonical" href="https://fushar-sa.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="فشار"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://fushar-sa.com/"><meta property="og:title" content="متجر فشار"><meta property="og:description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. باقات شهر و3 و6 و12 شهر."><meta property="og:image" content="https://fushar-sa.com/assets/ftv/plans/12-months-projector.webp"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary"><script type="application/ld+json">/*SCHEMA*/</script>
 <!-- logo wordmark only: Alexandria subset for the letters of «فشار» -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&text=%D9%81%D8%B4%D8%A7%D8%B1&display=swap">
-<link rel="stylesheet" href="/assets/store.css?v=36"><link rel="preload" href="/admin/fonts.js" as="script">
+<link rel="stylesheet" href="/assets/store.css?v=37"><link rel="preload" href="/admin/fonts.js" as="script">
 <script id="th-font" async src="/admin/fonts.js"></script>
 <script>(()=>{const d=document.documentElement,done=()=>d.classList.add("th-ready"),ok=()=>[...document.fonts].some(f=>f.family.replace(/"/g,"")==="THd"&&f.status==="loaded");setTimeout(done,1500);if(document.fonts){document.fonts.addEventListener("loadingdone",()=>{if(ok())done()});if(ok())done()}else done()})()</script>
 
 <link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/assets/icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
-<body class="salla-theme-raed">
+<body class="fs-store">
 <script>(()=>{
  function reveal(img){const url=img.src;const done=()=>{if(img.src!==url||!img.naturalWidth)return;img.classList.remove('failedArt');img.classList.add('decoded');};
  if(img.decode)img.decode().then(done,done);else done()}
@@ -26,7 +26,7 @@
 
 <div class="grain" aria-hidden="true"></div>
 
-<nav class="store-header site-header site-header--default"><div class="pill main-nav-container">
+<nav class="fs-header store-header site-header site-header--default"><div class="fs-navigation pill main-nav-container">
   <a class="logo navbar-brand site-header__brand" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><span id="storeName">فشار</span></a>
   <div class="nl"><a class="site-header__topnav-action topnav-link-item" href="#shop">المتجر</a><a href="#devices">طريقة التشغيل</a><a href="#faq">الدعم</a></div>
   <div class="nav-icons"><button class="nav-ic" id="searchBtn" type="button" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="btn sm cart2 header-action s-cart-summary-wrapper" id="cartBtn" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><b id="cartN">0</b></button><button class="acc2 s-user-menu-login-btn" id="accBtn" type="button" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button></div>
@@ -35,7 +35,7 @@
 <a class="skip" href="#main">تخطَّ للمحتوى</a>
 <main class="main-content s-blocks-wrapper" id="main" tabindex="-1">
 
-<header class="ohero" id="top">
+<header class="fs-hero ohero" id="top">
   <div class="pwall" id="pwall" aria-hidden="true"></div><div class="pshade" aria-hidden="true"></div>
   <div class="hc">
     <h1><span class="ln"><span class="ap" style="--a:in-mask;--d:.2s">كل اللي تبي تشوفه،</span></span><span class="ln"><span class="ap" style="--a:in-mask;--d:.34s">في <em>فشار TV.</em></span></span></h1>
@@ -44,7 +44,7 @@
   </div>
 </header>
 
-<section class="poem" id="poem" aria-label="بيت شعر">
+<section data-section="poem" class="fs-poem poem" id="poem" aria-label="بيت شعر">
   <blockquote>
     <p class="ln a"><span class="seg sa"><span class="w" style="--k:0;--r:-2deg">عن</span> <span class="w" style="--k:1;--r:1.5deg">الملل</span> <span class="w" style="--k:2;--r:-1deg">لا</span> <span class="w" style="--k:3;--r:2deg">تغشّى</span></span> <span class="seg sb"><span class="w" style="--k:4;--r:-2deg">روحك</span> <span class="w" style="--k:5;--r:1.5deg">ودارك</span></span></p>
     <p class="ln b"><span class="seg sa"><span class="w" style="--k:6;--r:-1deg">أزهم</span> <span class="w" style="--k:7;--r:2deg">منصة</span> <span class="w hl" style="--k:8;--r:-2deg"><i class="pc">فشار</i></span></span> <span class="seg sb"><span class="w" style="--k:9;--r:1.5deg">وودّع</span> <span class="w" style="--k:10;--r:-1deg">الضيقة</span></span></p>
@@ -52,20 +52,20 @@
   </blockquote>
 </section>
 
-<section class="trust s-block s-block--store-features s-block--features" aria-label="ليش تطمّن"><ul class="wrap"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>تسليم فوري</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10h6M9 13.5h4"/></svg>دعم واتساب</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.6"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="12" rx="1.2"/></svg>يعمل على جميع الأجهزة</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>دفع آمن</li></ul></section>
+<section data-section="features" class="fs-features trust s-block s-block--store-features s-block--features" aria-label="ليش تطمّن"><ul class="wrap"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>تسليم فوري</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10h6M9 13.5h4"/></svg>دعم واتساب</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.6"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="12" rx="1.2"/></svg>يعمل على جميع الأجهزة</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>دفع آمن</li></ul></section>
 
-<section class="shop s-block s-block--products s-block--latest-products" id="shop">
+<section data-section="products" class="fs-products shop s-block s-block--products s-block--latest-products" id="shop">
   <div class="wrap">
     <ul class="nums sv" aria-label="فشار TV بالأرقام"><li>الجودة حتى <b>8K</b></li><li><b><bdi>+48</bdi> ألف</b> قناة</li><li><b><bdi>+14</bdi> ألف</b> مسلسل</li><li><b><bdi>+33</bdi> ألف</b> فيلم</li><li>كل الباقات بنفس المحتوى</li></ul>
     <div class="sv"><h2>اختر باقتك.</h2></div>
   </div>
   <div class="wrap">
-    <p id="trustCount"></p><div class="ftv-g s-products-list s-products-list-vertical-cards" id="ftvPk"></div>
+    <p id="trustCount"></p><div class="fs-product-grid s-products-list s-products-list-vertical-cards" id="ftvPk"></div>
     <div id="shopGrid" hidden></div>
   </div>
 </section>
 
-<section class="xp s-block s-block--products s-block--featured-products" id="more" aria-labelledby="xpH" hidden>
+<section data-section="extra" class="fs-extra xp s-block s-block--products s-block--featured-products" id="more" aria-labelledby="xpH" hidden>
   <div class="wrap">
     <h2 id="xpH">منتجات أخرى</h2>
     <div class="xp-groups s-products-list-wrapper" id="xpG"></div>
@@ -80,10 +80,10 @@
   </div>
 </div></dialog>
 
-<section class="wall s-block s-block--photos-slider" id="wall"><div class="wrap whead"><div class="sv"><h2>وش نشوف <em class="wem">الليلة؟</em></h2></div><div class="wside sv"><p class="lead">عيّنة من أعلى المسلسلات تقييمًا في المكتبة، حسب IMDb. كلها موجودة في فشار TV.</p><a class="wall-all" href="/assets/library/posters.html">عرض الكل<span aria-hidden="true">←</span></a></div></div><div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
+<section data-section="library" class="fs-library wall s-block s-block--photos-slider" id="wall"><div class="wrap whead"><div class="sv"><h2>وش نشوف <em class="wem">الليلة؟</em></h2></div><div class="wside sv"><p class="lead">عيّنة من أعلى المسلسلات تقييمًا في المكتبة، حسب IMDb. كلها موجودة في فشار TV.</p><a class="wall-all" href="/assets/library/posters.html">عرض الكل<span aria-hidden="true">←</span></a></div></div><div class="rows" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 </section>
 
-<section class="fapp" id="why" aria-labelledby="fappT"><div class="wrap">
+<section data-section="apps" class="fs-apps fapp" id="why" aria-labelledby="fappT"><div class="wrap">
 <div class="fapp-h"><h2 id="fappT">ليش <em><bdi>فشار TV</bdi>؟</em></h2><p>اللي يميّز اشتراكك معنا، من أول طلب لين تشغّله على جهازك.</p></div>
 <figure class="fpad" aria-label="شاشات من تطبيق فشار TV"><div class="fpad-b"><span class="fpad-cam" aria-hidden="true"></span><div class="fpad-s"><img data-src="/assets/app/screen-1.webp" alt="الصفحة الرئيسية في تطبيق فشار TV" class="on" decoding="async" width="1600" height="1062"><img data-src="/assets/app/screen-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"><img data-src="/assets/app/screen-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"><img data-src="/assets/app/screen-4.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height="1062"></div></div></figure>
 <div class="fpad-d" role="group" aria-label="الشاشات"><button type="button" aria-label="الشاشة 1" aria-current="true"><i></i></button><button type="button" aria-label="الشاشة 2"><i></i></button><button type="button" aria-label="الشاشة 3"><i></i></button><button type="button" aria-label="الشاشة 4"><i></i></button></div>
@@ -111,7 +111,7 @@ const end=()=>{if(!on)return;on=false;if(lock<1)return;s.classList.remove('drag'
   requestAnimationFrame(()=>requestAnimationFrame(()=>imgs.forEach(m=>m.style.transition='')));hold=pt==='mouse'&&pad.matches(':hover');run()},400)};
 s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)sec.classList.add('in');run()},{threshold:.3}).observe(pad);else{sec.classList.add('in');seen=true;run()}})()</script>
-<div class="hf">
+<div data-section="guide" class="fs-guide hf">
  <section class="how s-block s-block--steps" id="how">
   <div class="wrap hwgrid solo"><div class="sv"><h2>طريقة التسليم.</h2><p class="lead">ثلاث خطوات، وتستلم اشتراكك فورًا.</p></div>
     <figure class="vid sv" hidden><video id="howv" muted playsinline loop preload="metadata" aria-label="فيديو يشرح خطوات التسليم"></video>
@@ -127,13 +127,13 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
   </div>
 </section>
 
-<section class="dev" id="devices" aria-labelledby="devT">
+<section class="fs-devices dev" id="devices" aria-labelledby="devT">
   <div class="sv"><h2 id="devT">كيف تشغّل الاشتراك <em>على جهازك.</em></h2><p class="lead">مع بيانات اشتراكك توصلك طريقة التشغيل على جهازك، ونتابع معك لين يشتغل.</p></div>
   <ul class="dev-l sv"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.6"/><path d="M10.5 18.5h3"/></svg><b>آيفون</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1.8"/><path d="M8 21h8M12 17v4"/></svg><b>سامسونج / LG</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1.8"/><path d="M8 21h8M9.5 8.5l5 2-5 2z"/></svg><b>Android TV</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="9" rx="2.4"/><path d="M8 20h8"/></svg><b>Apple TV</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.8"/><path d="M1.5 20h21"/></svg><b>الكمبيوتر</b></li></ul>
 </section>
 </div>
 
-<section id="reviews" class="wrap s-block s-testimonials s-block--testimonials s-block--custom-testimonials">
+<section data-section="reviews" id="reviews" class="fs-reviews wrap s-block s-testimonials s-block--testimonials s-block--custom-testimonials">
  <div class="reviewHeading"><div><h2>تقييماتكم</h2><p id="reviewScore"></p></div></div>
  <button id="writeReview">أضف تقييمك</button><div id="reviewWall"></div><button class="btn ghost" id="moreReviews" hidden>عرض المزيد</button>
  <div id="reviewBox" class="rvbox">
@@ -150,7 +150,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
  <dialog class="rvdlg" id="rvDlg" aria-labelledby="rvDT"><div class="rvdw"><div class="rvdh"><h3 id="rvDT">التقييمات بانتظار المراجعة</h3><button type="button" class="x2" data-rvx aria-label="إغلاق">×</button></div><p class="rvdn">معاينة المسودة: التقييمات محفوظة في هذا المتصفح فقط.</p><div id="rvList"></div></div></dialog>
 </section>
 
-<section class="faq wrap s-block s-block--faq" id="faq" aria-labelledby="faqT">
+<section data-section="faq" class="fs-faq faq wrap s-block s-block--faq" id="faq" aria-labelledby="faqT">
 
   <h2 id="faqT" class="sv">أسئلة <em style="font-style:normal;color:#DAFF55">قبل ما تشترك.</em></h2>
   <input type="search" id="questions" aria-label="بحث في الأسئلة" placeholder="ابحث في الأسئلة"><span id="questionCount" role="status"></span><div class="faq-l">
@@ -164,7 +164,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
   </div>
 </section>
 
-<section class="finale">
+<section data-section="finale" class="fs-finale finale">
   <img class="pop" id="pop" alt="" aria-hidden="true" hidden>
   <div class="wrap copy sv">
     <h2>الفشار جاهز؟</h2>
@@ -176,9 +176,9 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
 </main>
 
 <div class="cbar s-cart-summary-card-bar" id="cbar"><button class="cbub-b s-cart-summary-card-bar-button" type="button" id="cbGo" aria-label="افتح السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><b id="cbN" class="cbub-n s-cart-summary-card-bar-count">0</b></button><span class="cbub-t s-cart-summary-card-bar-totals" aria-live="polite"><b id="cbT" class="s-cart-summary-card-bar-total">0 ريال</b><i>بالسلة</i></span></div>
-<dialog id="co" aria-label="سلة المشتريات"></dialog>
-<div class="ppage" id="ppage" role="dialog" aria-modal="true" aria-label="صفحة المنتج"></div>
-<footer class="ftr store-footer store-footer--columns" id="footer"><div class="wrap store-footer__inner">
+<dialog class="fs-cart" id="co" aria-label="سلة المشتريات"></dialog>
+<div class="fs-product-page ppage" id="ppage" role="dialog" aria-modal="true" aria-label="صفحة المنتج"></div>
+<footer class="fs-footer ftr store-footer store-footer--columns" id="footer"><div class="wrap store-footer__inner">
  <div class="ft-top">
   <div class="ft-ab"><a class="ft-lg store-footer__logo" href="#top" aria-label="فشار، الرئيسية"><svg class="bkt" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg><b>فشار</b></a>
    <h3>من نحن</h3><p>فشار متجر سعودي للاشتراكات الرقمية. نوصلك اشتراكك على طول بعد الدفع، ونتابع معك لين يشتغل عندك على كل أجهزتك.</p></div>
@@ -191,7 +191,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
  <div class="ft-bt"><span id="foot" class="copyright-text"></span><span>أسماء المنصات والمسلسلات علامات تجارية لأصحابها. التقييمات من IMDb وقد تتغير.</span></div>
 </div></footer>
 
-<script src="/assets/cart.js?v=36"></script>
+<script src="/assets/cart.js?v=37"></script>
 <script>
 /* ============ CONFIG: edit here ============ */
 const CONFIG={
@@ -266,8 +266,8 @@ const go=()=>{document.documentElement.classList.add('srj');const H=innerHeight;
 const io=new IntersectionObserver(es=>{let i=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;io.unobserve(t);
 t.style.setProperty('--sd',(Math.min(i++,5)*.08)+'s');t.classList.add('sr-in');
 setTimeout(()=>{t.classList.remove('sr','sr-in');t.style.removeProperty('--sd')},1400)})},{rootMargin:'0px 0px -4% 0px',threshold:0});
-const cards=[...document.querySelectorAll('#shop .ftv-card')];
-document.querySelectorAll('#poem,#wall,#shop,#reviews,#how,#devices,#faq,.finale,footer.ftr').forEach(sec=>(sec.id==='shop'&&cards.length?[...blocks(sec,0).filter(b=>!b.querySelector('.ftv-card')),...cards]:blocks(sec,0)).forEach(b=>{
+const cards=[...document.querySelectorAll('#shop .fs-product-card')];
+document.querySelectorAll('#poem,#wall,#shop,#reviews,#how,#devices,#faq,.finale,footer.ftr').forEach(sec=>(sec.id==='shop'&&cards.length?[...blocks(sec,0).filter(b=>!b.querySelector('.fs-product-card')),...cards]:blocks(sec,0)).forEach(b=>{
 if(b.getBoundingClientRect().top<H*.92)return;b.classList.add('sr');io.observe(b)}));
 addEventListener('scroll',function f(){if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){document.querySelectorAll('.sr:not(.sr-in)').forEach(t=>{io.unobserve(t);t.classList.add('sr-in');setTimeout(()=>t.classList.remove('sr','sr-in'),1400)});removeEventListener('scroll',f)}},{passive:true})};
 if(document.readyState==='complete')requestAnimationFrame(go);else addEventListener('load',()=>requestAnimationFrame(go))})();
@@ -275,26 +275,26 @@ if(document.readyState==='complete')requestAnimationFrame(go);else addEventListe
 /* ---------- data ---------- */
 const publicData=/*PUBLIC*/;
 </script>
-<script src="/assets/catalog.js?v=36"></script>
+<script src="/assets/catalog.js?v=37"></script>
 
-<div class="tab2 mobile-bottom-bar" id="tab2" role="navigation" aria-label="التنقل">
+<div class="fs-bottom-nav tab2 mobile-bottom-bar" id="tab2" role="navigation" aria-label="التنقل">
 <a href="#top" data-t="top" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
 <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>المتجر</a>
 <a href="#wall" data-t="wall"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>المكتبة</a>
 <button type="button" id="tbCart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>السلة<b id="tbN" class="z"></b></button>
 <button type="button" id="tbAcc" class="mobile-bottom-bar__item" aria-haspopup="dialog" aria-expanded="false" aria-controls="acSh"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>حسابي</button>
 </div>
-<dialog id="searchSh" aria-label="البحث في فشار" dir="rtl"></dialog>
-<dialog id="acSh" aria-labelledby="acsT" dir="rtl">
+<dialog class="fs-search" id="searchSh" aria-label="البحث في فشار" dir="rtl"></dialog>
+<dialog class="fs-account" id="acSh" aria-labelledby="acsT" dir="rtl">
 <div>
 <header><h2 id="acsT">حسابي</h2><button data-close type="button" aria-label="إغلاق">×</button></header>
 <nav aria-label="خيارات حسابي"></nav>
 <div id="acContent" hidden></div>
 </div></dialog>
 
-<script src="/assets/account.js?v=36"></script>
+<script src="/assets/account.js?v=37"></script>
 
-<script>(()=>{const g=document.getElementById('ftvPk');if(!g)return;const mark=()=>g.querySelectorAll('.ftv-card').forEach(c=>{const b=!!c.querySelector('.ftv-badge:not(.gift)');c.classList.toggle('best',b);if(b&&!c.querySelector('.ftv-assure')){const f=c.querySelector('.s-product-card-content-sub');if(f)f.insertAdjacentHTML('beforebegin','<p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p>')}});mark();new MutationObserver(mark).observe(g,{childList:true})})()</script>
+<script>(()=>{const g=document.getElementById('ftvPk');if(!g)return;const mark=()=>g.querySelectorAll('.fs-product-card').forEach(c=>{const b=!!c.querySelector('.fs-product-card__badge:not(.gift)');c.classList.toggle('best',b);if(b&&!c.querySelector('.ftv-assure')){const f=c.querySelector('.s-product-card-content-sub');if(f)f.insertAdjacentHTML('beforebegin','<p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p>')}});mark();new MutationObserver(mark).observe(g,{childList:true})})()</script>
 <script>(()=>{const t=document.getElementById('tbCart'),n=document.getElementById('tbN'),c=document.getElementById('cartN');
 t.addEventListener('click',()=>document.getElementById('cartBtn').click());
 const sync=()=>{n.textContent=c.textContent;const z=!c.textContent||c.textContent==='0'||c.textContent==='٠';n.classList.toggle('z',z);c.style.visibility=z?'hidden':''};sync();new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true});
@@ -335,5 +335,5 @@ const cn=document.getElementById('cartN');if(cn&&!RMx)new MutationObserver(()=>{
  }
 })()
 </script>
-<dialog id="peek" aria-label="معاينة"></dialog><script src="/assets/ui.js?v=36"></script></body>
+<dialog class="fs-preview" id="peek" aria-label="معاينة"></dialog><script src="/assets/ui.js?v=37"></script><script src="/assets/layout.js?v=37"></script></body>
 </html>

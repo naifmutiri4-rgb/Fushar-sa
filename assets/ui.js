@@ -159,15 +159,15 @@
   let hits=0;
   const frag=document.createDocumentFragment();
   if(scope==='all'||scope==='plans'){
-   const cards=[...document.querySelectorAll('#ftvPk .ftv-card')];
+   const cards=[...document.querySelectorAll('#ftvPk .fs-product-card')];
    const matched=cards.filter(c=>!q||c.textContent.toLowerCase().includes(q)||q.includes('باقة')||q.includes('سنة')||q.includes('شهر'));
    if(matched.length){
     hits+=matched.length;
     const sec=document.createElement('div');sec.className='sr-sec';sec.innerHTML='<h4>باقات فشار TV</h4><div class="sr-plans"></div>';
     const list=sec.querySelector('.sr-plans');
     for(const c of matched){
-     const titleHtml=c.querySelector('.s-product-card-content-title button')?.innerHTML||c.querySelector('.s-product-card-content-title')?.innerHTML||'فشار TV';
-     const price=c.querySelector('.s-product-card-sale-price')?.textContent?.trim()||'';
+     const titleHtml=c.querySelector('.fs-product-card__title button')?.innerHTML||c.querySelector('.fs-product-card__title')?.innerHTML||'فشار TV';
+     const price=c.querySelector('.fs-product-card__price')?.textContent?.trim()||'';
      const daily=c.querySelector('.daily')?.textContent?.trim()||'';
      const buyBtn=c.querySelector('[data-buy]');
      const row=document.createElement('div');row.className='sr-plan';

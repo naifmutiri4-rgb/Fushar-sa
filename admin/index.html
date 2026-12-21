@@ -595,6 +595,11 @@ a.waMini{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;b
 #editor h2{margin-top:0;color:#DFDBFD}
 @keyframes risePanel{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){#modal[open]{animation:none}}
+.fs-edit-row{display:flex;align-items:center;gap:8px;padding-block:6px;border-bottom:1px solid #ab94ff33}
+.fs-edit-row label{flex:1;display:flex;align-items:center;justify-content:space-between}
+.fs-edit-row input[type=checkbox]{width:22px;height:22px;accent-color:#daff55}
+#fsControls button{min-width:44px;min-height:44px;margin:3px}
+#fsControls{min-width:0}#fsControls img{display:block;margin:10px}
 </style><dialog id="modal"><form id="editor" tabindex="-1" autofocus></form><button onclick="modal.close()">إغلاق</button></dialog>
 <script>
 const names=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
@@ -1145,6 +1150,107 @@ function customerList(){
  })
 }
 const BRAND={color:'#DAFF55',second:'#AB94FF',bg:'#131124',surface:'#1A1631',text:'#F8F7FF'}
+async function editLayout(){
+ const request=async(path,body)=>{
+  const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'X-Fushar':'1'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.message||'تعذّر إتمام العملية')
+  return result
+ }
+ let state
+ try{state=await request('design')}catch{return notice('تعذر فتح محرر الصفحة')}
+ let pending=false
+ const draw=()=>{
+  const layout=structuredClone(state.draft||state.live)
+  editor.innerHTML='<h2>تصميم الصفحة الرئيسية</h2><p role="status"></p><fieldset id="fsControls"><legend>ترتيب الأقسام</legend><div id="fsRows"></div></fieldset>'
+  editor.onsubmit=e=>e.preventDefault()
+  const form=editor.querySelector('#fsControls'),rows=form.firstElementChild.nextElementSibling,msg=editor.querySelector('[role=status]')
+  let dirty=false
+  msg.textContent=state.draft?'تعدّل مسودة غير منشورة':'الإصدار الحالي '+state.revision
+  const change=()=>{dirty=true;publish.disabled=true;msg.textContent='تعديلات غير محفوظة'}
+  const el=(p,t,text='')=>{const n=document.createElement(t);n.textContent=text;p.append(n);return n}
+  const btn=(p,title,fn)=>{const b=el(p,'button',title);b.type='button';b.onclick=fn;return b}
+  const move=(a,b)=>{
+   if(a<0||b<0||b>=layout.order.length||a===b)return
+   layout.order.splice(b,0,layout.order.splice(a,1)[0]);change();render()
+  }
+  function render(){
+   rows.replaceChildren()
+   layout.order.forEach((key,i)=>{
+    const row=el(rows,'div');row.className='fs-edit-row';row.draggable=true
+    row.ondragstart=e=>e.dataTransfer.setData('text/plain',key)
+    row.ondragover=e=>e.preventDefault()
+    row.ondrop=e=>{e.preventDefault();move(layout.order.indexOf(e.dataTransfer.getData('text/plain')),i)}
+    const label=el(row,'label',state.sections[key])
+    const check=el(label,'input');check.type='checkbox';check.checked=!layout.disabled.includes(key);check.disabled=state.required.includes(key)
+    check.onchange=()=>{layout.disabled=check.checked?layout.disabled.filter(k=>k!==key):[...layout.disabled,key];change()}
+    for(const [dir,name] of [[-1,'رفع'],[1,'خفض']]){
+     const b=btn(row,dir<0?'↑':'↓',()=>move(i,i+dir))
+     b.disabled=i+dir<0||i+dir>=layout.order.length;b.ariaLabel=name+' '+state.sections[key]
+    }
+   })
+  }
+  render()
+  for(const [k,title,options] of [['spacing','مسافة إضافية بين الأقسام',[0,12,24,36]],['radius','استدارة البطاقات',[8,12,18,24]]]){
+   const select=el(el(form,'label',title),'select')
+   for(const v of options)select.add(new Option(v+' بكسل',v,false,v===layout[k]))
+   select.onchange=()=>{layout[k]=Number(select.value);change()}
+  }
+  el(form,'h3','البنر الرئيسي')
+  el(form,'p','ارفع PNG أقل من 1.3 ميجابايت. إذا حذفت الصورتين يرجع الهيرو المتحرك.')
+  for(const [key,label] of [['desktop','الكمبيوتر 1920 × 720'],['mobile','الجوال 1080 × 1350']]){
+   const field=el(form,'div'),file=el(el(field,'label',label),'input');file.type='file';file.accept='image/png'
+   const picture=()=>{
+    field.querySelector('img')?.remove()
+    if(layout[key]){const image=el(field,'img');image.src=layout[key];image.width=140;image.alt=label}
+   }
+   picture()
+   const picker=el(field,'select')
+   picker.setAttribute('aria-label','مكتبة الصور '+label)
+   picker.dataset.media=key
+   picker.add(new Option('اختر من مكتبة الصور',''))
+   for(const item of state.media)picker.add(new Option(item.name,item.url))
+   picker.onchange=()=>{if(picker.value){layout[key]=picker.value;file.value='';picture();change();picker.value=''}}
+   file.onchange=async()=>{
+    const f=file.files[0];if(!f)return
+    pending=form.disabled=true
+    try{
+     if(f.type!=='image/png'||f.size>=1300000)throw Error('اختر ملف PNG أصغر من 1.3 ميجابايت')
+     const bitmap=await createImageBitmap(f);bitmap.close()
+     const jpg=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(f)})
+     const {url}=await request('image',{jpg,library:true,name:f.name})
+     if(!state.media.some(item=>item.url===url)){
+      state.media.unshift({name:f.name,url})
+      for(const menu of form.querySelectorAll('select[data-media]'))menu.add(new Option(f.name,url),1)
+     }
+     layout[key]=url;picture();change()
+    }catch{msg.textContent='تعذّر رفع الصورة. تحقق من الصيغة والحجم.'}
+    finally{pending=form.disabled=false}
+   }
+   btn(field,'إزالة الصورة',()=>{layout[key]='';file.value='';picture();change()})
+  }
+  const alt=el(el(form,'label','وصف البنر لقارئ الشاشة'),'input');alt.maxLength=160;alt.value=layout.alt
+  alt.oninput=()=>{layout.alt=alt.value;change()}
+  async function execute(action){
+   if(pending)return
+   if(action!=='save'&&!confirm(({restore:'استعادة التصميم السابق وإزالة المسودة؟',publish:'نشر المسودة للزوار؟',discard:'حذف المسودة؟'})[action]))return
+   pending=form.disabled=true
+   try{
+    const result=await request('design',{action,revision:state.revision,layout})
+    Object.assign(state,result)
+    if(form.isConnected){draw();notice('تم تحديث التصميم')}
+   }catch(e){msg.textContent=e.message}
+   finally{pending=form.disabled=false}
+  }
+  btn(form,'حفظ مسودة',()=>execute('save'))
+  btn(form,'معاينة المحفوظ',()=>{if(dirty){msg.textContent='احفظ المسودة أولاً';return}window.open('/api/designpreview','_blank','noopener')})
+  const publish=btn(form,'نشر المسودة',()=>execute('publish'));publish.disabled=!state.draft
+  if(state.draft)btn(form,'حذف المسودة',()=>execute('discard'))
+  if(state.previous)btn(form,'استعادة الإصدار السابق',()=>execute('restore'))
+ }
+ draw();modal.showModal()
+}
+
 function editAppearance(){
  const v={...BRAND,font:'thmanyah',banner:'',maintenance:'off',logo:'',moreOn:'on',moreTitle:'',...data.records.appearance.main}
  const hex=(name,label)=>`<label>${label}<div class="hexRow"><input type="color" aria-label="${label}" value="${escapeText(v[name])}" oninput="this.nextElementSibling.value=this.value.toUpperCase()"><input name="${name}" dir="ltr" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="${escapeText(v[name].toUpperCase())}" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value))this.previousElementSibling.value=this.value"></div></label>`
@@ -1527,7 +1633,7 @@ function extra(name){
  case 'الإعدادات':return line('حجز الطلب · '+(rec.policy.main?.minutes||30)+' دقيقة',editButton('policy','main'))+ line('العملة والتوقيت','ريال سعودي · توقيت الرياض<br><small>ثابتة في النظام، لأن الأسعار والفواتير والتقارير كلها مبنية عليها</small>')+line('حد انخفاض الرصيد · '+num(limit),editButton('settings','main'))
  case 'مكتبة العرض':return '<p>هذه الأعمال تظهر في صفوف البوسترات بالمتجر، مرتبة حسب التقييم. التقييم ٠ يخفي العمل من الصفوف.</p>'+data.catalog.map((title,i)=>{const r=rec.show[i]?.rating,hidden=r!==undefined&&+r===0
   return line('<img class="showthumb" alt="" '+(i<9?'':'loading="lazy" ')+'src="/assets/'+(data.slugs?.[i]||'popcorn')+'-poster.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'.webp\',\'.jpg\')}else{this.onerror=null;this.src=\'/assets/popcorn.jpg\'}">'+escapeText(rec.show[i]?.title||title)+'<small>'+(hidden?'مخفي من المتجر':r?'التقييم '+escapeText(r):'العنوان الأصلي')+'</small>',editButton('show',i)+(data.role==='owner'||data.role==='catalog'?button(hidden?'إظهار':'إخفاء',"post('record',{kind:'show',key:'"+i+"',values:{title:"+JSON.stringify(rec.show[i]?.title||title).replace(/"/g,'&quot;')+",rating:'"+(hidden?'8':'0')+"'}})"):''))}).join('')
- case 'تخصيص الواجهة':return editButton('appearance','main','اللون والإعلان')+ line(escapeText(rec.theme.main?.first||'كل اللي تبي تشوفه،')+' '+escapeText(rec.theme.main?.second||'في فشار TV.'),editButton('theme','main'))+'<a href="/" target="_blank" rel="noopener">معاينة الواجهة ↖</a>'
+ case 'تخصيص الواجهة':return button('تصميم الصفحة الرئيسية','editLayout()')+editButton('appearance','main','اللون والإعلان')+ line(escapeText(rec.theme.main?.first||'كل اللي تبي تشوفه،')+' '+escapeText(rec.theme.main?.second||'في فشار TV.'),editButton('theme','main'))+'<a href="/" target="_blank" rel="noopener">معاينة الواجهة ↖</a>'
  case 'الموظفون والصلاحيات':return data.role==='owner'?line('المالك','الحساب الرئيسي')+data.staff.map(x=>line(x.name+' · '+(x.role==='view'?'قراءة فقط':x.role==='catalog'?'إدارة المنتجات فقط':'مبيعات ودعم'),eraseButton('staff',x.name))).join(''):'متاح للمالك فقط'
  }
 }
