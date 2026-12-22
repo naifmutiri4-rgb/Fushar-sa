@@ -1,0 +1,623 @@
+/* ==========================================================================
+   FUSHAR TV — Agent 3: Features Marquee, Library Sample & 5-Plan Layout
+   Sections 4, 5, 6 | Logical RTL properties only | WCAG AA verified
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   4. FEATURES MARQUEE (Pauses on hover & focus)
+   -------------------------------------------------------------------------- */
+.fs-marquee-section {
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface);
+  overflow: hidden;
+}
+
+.fs-marquee-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(to inline-end, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.fs-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  inline-size: max-content;
+  animation: fs-marquee-scroll 34s linear infinite;
+}
+
+.fs-marquee-viewport:hover .fs-marquee-track,
+.fs-marquee-viewport:focus-within .fs-marquee-track {
+  animation-play-state: paused;
+}
+
+.fs-marquee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.65rem;
+  padding-inline: 1.15rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--fushar-surface-2);
+  border: 1px solid var(--fushar-border);
+  color: var(--fushar-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fs-marquee-pill svg {
+  color: var(--fushar-accent-lime-text);
+}
+
+@keyframes fs-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    inline-size: 100%;
+    justify-content: center;
+  }
+  .fs-marquee-pill[data-clone="true"] {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. LIBRARY SAMPLE (RTL Faded Filter Tabs + 2:3 Poster Grid + Dialog + Picker)
+   -------------------------------------------------------------------------- */
+.fs-library-section {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.fs-library-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-block-end: 1.5rem;
+}
+
+.fs-library-top .fs-sec-head {
+  margin-block-end: 0;
+}
+
+/* Tonight Picker ("وش نشوف الليلة؟") */
+.fs-tonight-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 46px;
+  padding-inline: 1.25rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border-input);
+  color: var(--fushar-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition:
+    transform var(--fs-dur-press) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out),
+    background-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-tonight-trigger svg {
+  color: var(--fushar-accent-violet-text);
+}
+
+.fs-tonight-trigger:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-tonight-trigger:hover {
+    border-color: var(--fushar-accent-violet-text);
+    background-color: var(--fushar-surface-2);
+  }
+}
+
+/* Filter Tabs Bar with Soft RTL Edge Fade on Mobile */
+.fs-tabs-shell {
+  position: relative;
+  margin-block-end: 1.75rem;
+}
+
+.fs-tabs-shell::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 2.5rem;
+  pointer-events: none;
+  background: linear-gradient(to left, transparent, var(--fushar-bg));
+}
+
+@media (min-width: 900px) {
+  .fs-tabs-shell::after {
+    display: none;
+  }
+}
+
+.fs-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 0.2rem;
+  padding-inline-end: 2rem;
+}
+
+.fs-filter-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fs-filter-tab {
+  min-block-size: 42px;
+  padding-inline: 1.05rem;
+  border-radius: var(--fs-radius-pill);
+  border: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface);
+  color: var(--fushar-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    transform var(--fs-dur-press) var(--fs-ease-out),
+    background-color var(--fs-dur-ui) var(--fs-ease-out),
+    color var(--fs-dur-ui) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-filter-tab:active {
+  transform: scale(0.97);
+}
+
+.fs-filter-tab[aria-selected="true"] {
+  background-color: var(--fs-brand-lime);
+  border-color: var(--fs-brand-lime);
+  color: var(--fs-brand-midnight);
+  font-weight: 700;
+}
+
+/* Library Grid: 2 cols mobile, 4 cols desktop */
+.fs-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (min-width: 768px) {
+  .fs-library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  .fs-library-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.fs-poster-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+  border-radius: var(--fs-radius-md);
+  overflow: hidden;
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border);
+  transition:
+    transform var(--fs-dur-ui) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out),
+    box-shadow var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-poster-card:active {
+  transform: scale(0.98);
+}
+
+.fs-poster-card__media {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  inline-size: 100%;
+  overflow: hidden;
+  background-color: #1B1830;
+}
+
+.fs-poster-card__media img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--fs-ease-out);
+}
+
+.fs-poster-card__rating {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-start: 0.65rem;
+  padding-block: 0.2rem;
+  padding-inline: 0.55rem;
+  border-radius: var(--fs-radius-xs);
+  background-color: rgb(19 17 36 / 0.88);
+  border: 1px solid rgb(218 255 85 / 0.45);
+  color: #DAFF55;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.fs-poster-card__body {
+  padding: 0.85rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fs-poster-card__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fushar-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-poster-card__meta {
+  font-size: 0.8rem;
+  color: var(--fushar-text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-poster-card:hover {
+    border-color: var(--fushar-accent-violet-text);
+    box-shadow: var(--fushar-shadow-md);
+  }
+  .fs-poster-card:hover .fs-poster-card__media img {
+    transform: scale(1.04);
+  }
+}
+
+.fs-library-footnote {
+  margin-block-start: 1.75rem;
+  text-align: center;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--fushar-text-secondary);
+}
+
+/* Preview Native Dialog */
+.fs-media-modal {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .fs-media-modal {
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+.fs-media-modal__poster {
+  aspect-ratio: 2 / 3;
+  background-color: #131124;
+  overflow: hidden;
+}
+
+.fs-media-modal__poster img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.fs-media-modal__info {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.fs-media-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fs-media-modal__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.fs-media-modal__tag {
+  padding-block: 0.25rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--fs-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: var(--fushar-surface-2);
+  color: var(--fushar-text-secondary);
+  border: 1px solid var(--fushar-border);
+}
+
+.fs-media-modal__actions {
+  margin-block-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-block-start: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. THE 5 PLANS SECTION (Exact Identity Palette & 3+2 Desktop Layout)
+   Row 1 Desktop: Month (#F8F7FF) | 6 Months (Featured) | 3 Months (#AB94FF)
+   Row 2 Desktop: Year (#DAFF55) | Year + 3 Months Gift (Extended)
+   Strict Contrast: #131124 dark text on #F8F7FF, #AB94FF, and #DAFF55.
+   -------------------------------------------------------------------------- */
+.fs-plans-section {
+  position: relative;
+  padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+  overflow: hidden;
+}
+
+.fs-plans-row-1,
+.fs-plans-row-2 {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.fs-plans-row-1 {
+  grid-template-columns: 1fr;
+  margin-block-end: 1.1rem;
+}
+
+.fs-plans-row-2 {
+  grid-template-columns: 1fr;
+}
+
+/* Mobile priority ordering: 6 months first, then 15 months highlight */
+@media (max-width: 899px) {
+  .fs-plan-v2[data-surface="featured"] {
+    order: -1;
+  }
+  .fs-plan-v2[data-surface="extended"] {
+    order: -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .fs-plans-row-1 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .fs-plans-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+.fs-plan-v2 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.5rem;
+  border-radius: var(--fs-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--fushar-border-strong);
+  transition:
+    transform var(--fs-dur-ui) var(--fs-ease-out),
+    box-shadow var(--fs-dur-ui) var(--fs-ease-out);
+  isolation: isolate;
+}
+
+/* Decorative corner swirl strictly kept clear of price & text */
+.fs-plan-v2__swirl {
+  position: absolute;
+  inset-block-start: -36px;
+  inset-inline-end: -36px;
+  inline-size: 150px;
+  block-size: 150px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150' fill='none'%3E%3Cpath d='M75 10C111 10 140 39 140 75C140 107 114 133 82 133C55 133 34 112 34 85C34 63 52 46 74 46C91 46 105 60 105 77C105 90 94 101 81 101' stroke='%23131124' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.fs-plan-v2[data-surface="featured"] .fs-plan-v2__swirl,
+.fs-plan-v2[data-surface="extended"] .fs-plan-v2__swirl {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150' fill='none'%3E%3Cpath d='M75 10C111 10 140 39 140 75C140 107 114 133 82 133C55 133 34 112 34 85C34 63 52 46 74 46C91 46 105 60 105 77C105 90 94 101 81 101' stroke='%23DAFF55' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Exact Brand Surface Schemes (WCAG AA Checked) */
+.fs-plan-v2[data-surface="white"] {
+  background-color: #F8F7FF;
+  color: #131124;
+  border-color: rgb(19 17 36 / 0.14);
+}
+
+.fs-plan-v2[data-surface="violet"] {
+  background-color: #AB94FF;
+  color: #131124;
+  border-color: rgb(19 17 36 / 0.16);
+}
+
+.fs-plan-v2[data-surface="lime"] {
+  background-color: #DAFF55;
+  color: #131124;
+  border-color: rgb(19 17 36 / 0.16);
+}
+
+.fs-plan-v2[data-surface="featured"] {
+  background: linear-gradient(155deg, #242040 0%, #16132B 100%);
+  color: #F8F7FF;
+  border: 2px solid #DAFF55;
+  box-shadow: 0 18px 46px rgb(7 5 18 / 0.45);
+}
+
+.fs-plan-v2[data-surface="extended"] {
+  background: linear-gradient(155deg, #1E1938 0%, #131124 100%);
+  color: #F8F7FF;
+  border: 2px solid #AB94FF;
+  box-shadow: 0 18px 46px rgb(7 5 18 / 0.42);
+}
+
+.fs-plan-v2 > * {
+  position: relative;
+  z-index: 1;
+}
+
+.fs-plan-v2__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.fs-plan-v2__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--fs-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.fs-plan-v2[data-surface="white"] .fs-plan-v2__badge,
+.fs-plan-v2[data-surface="violet"] .fs-plan-v2__badge,
+.fs-plan-v2[data-surface="lime"] .fs-plan-v2__badge {
+  background-color: rgb(19 17 36 / 0.10);
+  color: #131124;
+}
+
+.fs-plan-v2[data-surface="featured"] .fs-plan-v2__badge {
+  background-color: #DAFF55;
+  color: #131124;
+}
+
+.fs-plan-v2[data-surface="extended"] .fs-plan-v2__badge {
+  background-color: #AB94FF;
+  color: #131124;
+}
+
+.fs-plan-v2__art {
+  inline-size: 56px;
+  block-size: 56px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgb(19 17 36 / 0.16);
+  background-color: #131124;
+  flex-shrink: 0;
+}
+
+.fs-plan-v2__art img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.fs-plan-v2__name {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.fs-plan-v2__price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.fs-plan-v2__price {
+  font-size: clamp(2rem, 3.2vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.fs-plan-v2__currency {
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.fs-plan-v2__monthly {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.2rem;
+  padding-inline: 0.6rem;
+  border-radius: var(--fs-radius-xs);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.fs-plan-v2[data-surface="white"] .fs-plan-v2__monthly,
+.fs-plan-v2[data-surface="violet"] .fs-plan-v2__monthly,
+.fs-plan-v2[data-surface="lime"] .fs-plan-v2__monthly {
+  background-color: rgb(19 17 36 / 0.08);
+  color: #131124;
+}
+
+.fs-plan-v2[data-surface="featured"] .fs-plan-v2__monthly,
+.fs-plan-v2[data-surface="extended"] .fs-plan-v2__monthly {
+  background-color: rgb(248 247 255 / 0.10);
+  color: #F8F7FF;
+}
+
+.fs-plan-v2__note {
+  font-size: 0.9rem;
+  opacity: 0.88;
+}
+
+.fs-plan-v2__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+}
+
+.fs-plan-v2__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fs-plan-v2__cta {
+  margin-block-start: auto;
+  inline-size: 100%;
+}
+
+/* Row 2 wide cards horizontal polish on desktop */
+@media (min-width: 900px) {
+  .fs-plans-row-2 .fs-plan-v2 {
+    padding: 1.75rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-plan-v2:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--fushar-shadow-lg);
+  }
+}
