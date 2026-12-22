@@ -1,0 +1,638 @@
+/* ==========================================================================
+   FUSHAR TV — Agent 4: Live Site Showcase, Device Stage & Conversion Close
+   Sections 7, 8, 9 | Logical RTL properties only | Safe-area compliant
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   7. LIVE SITE SHOWCASE (Browser + Mobile Frames + 4 Tabs + Lightbox)
+   -------------------------------------------------------------------------- */
+.fs-live-section {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  border-block-start: 1px solid var(--fushar-border);
+}
+
+.fs-live-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: end;
+}
+
+@media (min-width: 920px) {
+  .fs-live-stage {
+    grid-template-columns: 1fr 250px;
+    gap: 1.5rem;
+  }
+}
+
+.fs-browser-frame {
+  position: relative;
+  border-radius: var(--fs-radius-lg);
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border-strong);
+  box-shadow: var(--fushar-shadow-md);
+  overflow: hidden;
+}
+
+.fs-browser-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.65rem;
+  padding-inline: 1rem;
+  border-block-end: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface-2);
+}
+
+.fs-browser-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.fs-browser-dots i {
+  display: block;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background-color: var(--fushar-border-input);
+}
+
+.fs-browser-url {
+  padding-block: 0.2rem;
+  padding-inline: 0.85rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--fushar-bg);
+  border: 1px solid var(--fushar-border);
+  font-size: 0.76rem;
+  color: var(--fushar-text-secondary);
+}
+
+.fs-browser-viewport {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: #131124;
+  overflow: hidden;
+}
+
+.fs-browser-viewport img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.fs-phone-frame {
+  position: relative;
+  max-inline-size: 260px;
+  inline-size: 100%;
+  margin-inline: auto;
+  padding: 0.65rem;
+  border-radius: 30px;
+  background-color: var(--fushar-surface-2);
+  border: 1px solid var(--fushar-border-strong);
+  box-shadow: var(--fushar-shadow-md);
+}
+
+.fs-phone-notch {
+  inline-size: 68px;
+  block-size: 6px;
+  margin-inline: auto;
+  margin-block-end: 0.55rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--fushar-border-input);
+}
+
+.fs-phone-screen {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: #131124;
+}
+
+.fs-phone-screen img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.fs-zoom-btn {
+  position: absolute;
+  inset-block-end: 0.8rem;
+  inset-inline-end: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 40px;
+  padding-inline: 0.9rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: rgb(19 17 36 / 0.88);
+  color: #F8F7FF;
+  border: 1px solid rgb(248 247 255 / 0.28);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: transform var(--fs-dur-press) var(--fs-ease-out), border-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-zoom-btn:active {
+  transform: scale(0.96);
+}
+
+.fs-live-caption {
+  margin-block-start: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--fushar-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Lightbox Dialog */
+.fs-lightbox-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.fs-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fs-lightbox-img {
+  border-radius: var(--fs-radius-md);
+  inline-size: 100%;
+  max-block-size: 74svh;
+  object-fit: contain;
+  background-color: #131124;
+}
+
+/* --------------------------------------------------------------------------
+   8. APP DEVICE STAGE (Smart TV Center + iPad + Phone | Swipe on Mobile)
+   -------------------------------------------------------------------------- */
+.fs-stage-section {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  background-color: var(--fushar-surface);
+  border-block: 1px solid var(--fushar-border);
+}
+
+/* Mobile Swipe Carousel -> Desktop 3-Device Stepped Stage */
+.fs-device-stage {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block-end: 0.75rem;
+  scrollbar-width: none;
+}
+
+.fs-device-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.fs-device-card {
+  position: relative;
+  flex: 0 0 88%;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fs-device-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fushar-text-secondary);
+}
+
+.fs-device-frame {
+  position: relative;
+  border-radius: var(--fs-radius-md);
+  background-color: #131124;
+  border: 1px solid var(--fushar-border-strong);
+  box-shadow: var(--fushar-shadow-md);
+  overflow: hidden;
+  padding: 0.5rem;
+}
+
+.fs-device-frame--tv .fs-device-screen {
+  aspect-ratio: 16 / 9;
+}
+
+.fs-device-frame--ipad .fs-device-screen {
+  aspect-ratio: 4 / 3;
+}
+
+.fs-device-frame--phone .fs-device-screen {
+  aspect-ratio: 9 / 16;
+  max-block-size: 360px;
+  margin-inline: auto;
+}
+
+.fs-device-screen {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #131124;
+}
+
+.fs-device-screen img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 960px) {
+  .fs-device-stage {
+    display: grid;
+    grid-template-columns: 1.05fr 1.85fr 0.75fr;
+    align-items: end;
+    overflow: visible;
+    scroll-snap-type: none;
+    gap: 1.35rem;
+  }
+  .fs-device-card {
+    flex: initial;
+  }
+  .fs-device-card--tv {
+    order: 2;
+  }
+  .fs-device-card--ipad {
+    order: 1;
+  }
+  .fs-device-card--phone {
+    order: 3;
+  }
+}
+
+/* Interactive Hotspots on Smart TV */
+.fs-hotspot {
+  position: absolute;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  background-color: #DAFF55;
+  color: #131124;
+  border: 2px solid #131124;
+  box-shadow: 0 0 0 6px rgb(218 255 85 / 0.28);
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  transform: translate(50%, -50%);
+  transition: transform var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-hotspot:active {
+  transform: translate(50%, -50%) scale(0.92);
+}
+
+.fs-hotspot-note {
+  margin-block-start: 1rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--fushar-surface-2);
+  border: 1px solid var(--fushar-border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.fs-hotspot-note strong {
+  color: var(--fushar-accent-lime-text);
+}
+
+/* --------------------------------------------------------------------------
+   9. SETUP STEPS, SUPPORTED DEVICES, OPTIONAL REVIEWS, FAQ, CTA & FOOTER
+   -------------------------------------------------------------------------- */
+.fs-steps-section,
+.fs-devices-section,
+.fs-reviews-section,
+.fs-faq-section {
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
+}
+
+/* 3 Numbered Setup Steps */
+.fs-steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .fs-steps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.fs-step-card {
+  padding: 1.5rem;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fs-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  background-color: var(--fs-brand-violet);
+  color: var(--fs-brand-midnight);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.fs-step-card h3 {
+  font-size: 1.12rem;
+}
+
+.fs-step-card p {
+  font-size: 0.92rem;
+  color: var(--fushar-text-secondary);
+}
+
+/* Supported Devices Bar */
+.fs-devices-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .fs-devices-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .fs-devices-bar {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.fs-devices-bar li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.15rem 0.75rem;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border);
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.fs-devices-bar svg {
+  inline-size: 26px;
+  block-size: 26px;
+  color: var(--fushar-accent-violet-text);
+}
+
+/* Optional Reviews Section (Hidden by Default) */
+.fs-reviews-section[hidden] {
+  display: none !important;
+}
+
+.fs-reviews-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .fs-reviews-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fs-review-card {
+  padding: 1.35rem;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Native FAQ Accordion */
+.fs-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-inline-size: 840px;
+}
+
+.fs-faq-item {
+  border-radius: var(--fs-radius-md);
+  background-color: var(--fushar-surface);
+  border: 1px solid var(--fushar-border);
+  overflow: hidden;
+  transition: border-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-faq-item[open] {
+  border-color: var(--fushar-border-input);
+}
+
+.fs-faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.3rem;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.fs-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.fs-faq-item summary svg {
+  flex-shrink: 0;
+  color: var(--fushar-accent-violet-text);
+  transition: transform var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-faq-item[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.fs-faq-item p {
+  padding-block: 0 1.2rem;
+  padding-inline: 1.3rem;
+  color: var(--fushar-text-secondary);
+  font-size: 0.94rem;
+}
+
+/* Closing Banner ("الليلة على ذوقك.") */
+.fs-closing-section {
+  padding-block: 1.5rem 4rem;
+}
+
+.fs-closing-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--fs-radius-xl);
+  padding: clamp(2.25rem, 5vw, 3.75rem);
+  background: linear-gradient(135deg, #1E1938 0%, #131124 100%);
+  color: #F8F7FF;
+  border: 1px solid rgb(171 148 255 / 0.32);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.fs-closing-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+.fs-closing-banner h2 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 800;
+  color: #F8F7FF;
+}
+
+.fs-closing-banner h2 em {
+  font-style: normal;
+  color: #DAFF55;
+}
+
+.fs-closing-banner p {
+  color: #D2CEE6;
+  max-inline-size: 46ch;
+}
+
+.fs-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-block-start: 0.4rem;
+}
+
+/* Organized RTL Footer */
+.fs-footer-v2 {
+  border-block-start: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface);
+  padding-block: 3rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .fs-footer-v2 {
+    padding-block-end: 3rem;
+  }
+}
+
+.fs-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .fs-footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+}
+
+.fs-footer-col h3 {
+  font-size: 0.96rem;
+  margin-block-end: 0.85rem;
+  color: var(--fushar-text);
+}
+
+.fs-footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fs-footer-links a {
+  color: var(--fushar-text-secondary);
+  font-size: 0.9rem;
+  transition: color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-footer-links a:hover {
+    color: var(--fushar-text);
+  }
+}
+
+.fs-footer-bottom {
+  margin-block-start: 2.25rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--fushar-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.84rem;
+  color: var(--fushar-text-secondary);
+}
+
+/* Lightweight Floating WhatsApp Button (Safe-Area Aware) */
+.fs-wa-float {
+  position: fixed;
+  inset-block-end: calc(1rem + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 1rem;
+  z-index: var(--fs-z-floating);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  padding-inline: 1.05rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: #DAFF55;
+  color: #131124;
+  border: 1px solid rgb(19 17 36 / 0.18);
+  box-shadow: 0 12px 28px rgb(7 5 18 / 0.36);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: transform var(--fs-dur-press) var(--fs-ease-out), box-shadow var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-wa-float:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-wa-float:hover {
+    box-shadow: 0 16px 34px rgb(7 5 18 / 0.45);
+  }
+}
