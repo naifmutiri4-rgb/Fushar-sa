@@ -1,0 +1,398 @@
+/* ==========================================================================
+   FUSHAR TV — Base RTL, Typography & Accessibility Foundation
+   Agent 1: brand-tokens-architect
+   Logical properties only (no physical left/right).
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--fushar-bg);
+  color: var(--fushar-text);
+}
+
+body {
+  margin: 0;
+  min-block-size: 100svh;
+  font-family: var(--fs-font-sans);
+  font-weight: 400;
+  line-height: 1.72;
+  letter-spacing: 0;
+  background-color: var(--fushar-bg);
+  color: var(--fushar-text);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-block: 0;
+  font-family: var(--fs-font-sans);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin-block: 0;
+  letter-spacing: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-inline-size: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+/* Prevent sticky header overlap on anchor jumps */
+[id] {
+  scroll-margin-block-start: 5.5rem;
+}
+
+/* Tabular numbers across prices, KPIs, steps, timers, and IDs */
+.fs-num,
+[data-tabular],
+time,
+code,
+.fs-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-mono {
+  font-family: var(--fs-font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Container */
+.fs-wrap {
+  inline-size: min(1240px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .fs-wrap {
+    inline-size: min(1240px, 100% - 3rem);
+  }
+}
+
+/* Skip Link for Keyboard Accessibility */
+.fs-skip-link {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 1rem;
+  z-index: calc(var(--fs-z-modal) + 10);
+  padding-block: 0.75rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--fs-radius-pill);
+  background: var(--fs-brand-lime);
+  color: var(--fs-brand-midnight);
+  font-weight: 700;
+  transition: inset-block-start var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-skip-link:focus-visible {
+  inset-block-start: 1rem;
+}
+
+/* Accessible Focus Rings */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--fushar-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Screen Reader Only */
+.fs-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared Buttons (44px+ touch target, scale(0.97) on press) */
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 46px;
+  padding-block: 0.7rem;
+  padding-inline: 1.45rem;
+  border-radius: var(--fs-radius-pill);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition:
+    transform var(--fs-dur-press) var(--fs-ease-out),
+    background-color var(--fs-dur-ui) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out),
+    color var(--fs-dur-ui) var(--fs-ease-out),
+    box-shadow var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-btn:active {
+  transform: scale(0.97);
+}
+
+.fs-btn--primary {
+  background-color: var(--fs-brand-lime);
+  color: var(--fs-brand-midnight);
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgb(218 255 85 / 0.22);
+}
+
+.fs-btn--secondary {
+  background-color: transparent;
+  color: var(--fushar-text);
+  border-color: var(--fushar-border-input);
+}
+
+.fs-btn--violet {
+  background-color: var(--fs-brand-violet);
+  color: var(--fs-brand-midnight);
+  font-weight: 700;
+}
+
+.fs-btn--dark {
+  background-color: var(--fs-brand-midnight);
+  color: var(--fs-brand-cool-white);
+  font-weight: 700;
+}
+
+.fs-btn--sm {
+  min-block-size: 40px;
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+}
+
+.fs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--fs-radius-pill);
+  border: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface);
+  color: var(--fushar-text);
+  transition:
+    transform var(--fs-dur-press) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out),
+    background-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-icon-btn:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-btn--primary:hover {
+    background-color: #E5FF7A;
+    box-shadow: 0 12px 30px rgb(218 255 85 / 0.30);
+  }
+  .fs-btn--secondary:hover {
+    border-color: var(--fushar-text);
+    background-color: rgb(248 247 255 / 0.06);
+  }
+  :root[data-theme="light"] .fs-btn--secondary:hover {
+    background-color: rgb(19 17 36 / 0.05);
+  }
+  .fs-btn--violet:hover {
+    background-color: #BCA9FF;
+  }
+  .fs-btn--dark:hover {
+    background-color: #211D3D;
+  }
+  .fs-icon-btn:hover {
+    border-color: var(--fushar-border-input);
+    background-color: var(--fushar-surface-2);
+  }
+}
+
+/* Official Swirl Motif Backdrop (Low Opacity, Decorative Only) */
+.fs-swirl-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--fushar-swirl-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none'%3E%3Cpath d='M90 12C133 12 168 47 168 90C168 128 137 159 99 159C67 159 41 133 41 101C41 75 62 54 88 54C109 54 126 71 126 92C126 108 113 121 97 121C85 121 76 112 76 100C76 92 83 86 91 86' stroke='%23AB94FF' stroke-opacity='0.34' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Brand Emblem with Guaranteed 25% Clear-Space Padding */
+.fs-brand-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25%;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Theme Segmented Switcher (Auto / Light / Dark) */
+.fs-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--fs-radius-pill);
+  border: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface);
+}
+
+.fs-theme-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-block-size: 34px;
+  min-inline-size: 34px;
+  padding-inline: 0.65rem;
+  border-radius: var(--fs-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fushar-text-secondary);
+  transition:
+    background-color var(--fs-dur-ui) var(--fs-ease-out),
+    color var(--fs-dur-ui) var(--fs-ease-out),
+    transform var(--fs-dur-press) var(--fs-ease-out);
+}
+
+.fs-theme-switch button:active {
+  transform: scale(0.95);
+}
+
+.fs-theme-switch button[aria-pressed="true"] {
+  background-color: var(--fs-brand-violet);
+  color: var(--fs-brand-midnight);
+}
+
+/* SVG Icon Sizing */
+.fs-ico {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Native Dialog Base */
+dialog.fs-dialog {
+  padding: 0;
+  border: 1px solid var(--fushar-border-strong);
+  border-radius: var(--fs-radius-lg);
+  background-color: var(--fushar-surface);
+  color: var(--fushar-text);
+  box-shadow: var(--fushar-shadow-lg);
+  max-inline-size: min(760px, 100% - 2rem);
+  inline-size: 100%;
+  max-block-size: 90svh;
+  overflow: auto;
+}
+
+dialog.fs-dialog::backdrop {
+  background: rgb(9 7 20 / 0.76);
+  backdrop-filter: blur(8px);
+}
+
+/* Section Heading Utility */
+.fs-sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-block-end: 2rem;
+}
+
+.fs-sec-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding-block: 0.3rem;
+  padding-inline: 0.85rem;
+  border-radius: var(--fs-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: rgb(171 148 255 / 0.14);
+  color: var(--fushar-accent-violet-text);
+  border: 1px solid rgb(171 148 255 / 0.28);
+}
+
+:root[data-theme="light"] .fs-sec-eyebrow {
+  background-color: rgb(82 54 201 / 0.08);
+  border-color: rgb(82 54 201 / 0.24);
+}
+
+.fs-sec-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.fs-sec-title em {
+  font-style: normal;
+  color: var(--fushar-accent-lime-text);
+}
+
+.fs-sec-sub {
+  font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+  color: var(--fushar-text-secondary);
+  max-inline-size: 58ch;
+}
+
+/* Reduced Motion Global Guard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

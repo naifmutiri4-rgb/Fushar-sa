@@ -1,0 +1,333 @@
+{
+  "version": "2.0.0",
+  "brand": {
+    "name": "فشار TV",
+    "tagline": "وش ودّك تشوف الليلة؟",
+    "closingHeadline": "الليلة على ذوقك.",
+    "primaryCta": "تصفّح الاشتراكات",
+    "whatsappNumber": "966500000000",
+    "whatsappPrefill": "السلام عليكم، أستفسر عن اشتراكات فشار TV"
+  },
+  "features": {
+    "showReviews": false,
+    "enableTonightWheel": true,
+    "showPrePlansPoemDivider": false,
+    "activeVisualTheme": "mashhad"
+  },
+  "poem": {
+    "lines": [
+      "عن الملل لا تغشّى روحك ودارك",
+      "أزهم منصة فشار وودّع الضيقة"
+    ],
+    "signature": "شاعر منصة فشار",
+    "highlights": [
+      { "text": "فشار", "tone": "lime" },
+      { "text": "ودّع الضيقة", "tone": "violet" }
+    ]
+  },
+  "heroPosters": [
+    { "title": "Breaking Bad", "src": "/assets/breakingbad-poster-m.webp" },
+    { "title": "Game of Thrones", "src": "/assets/got-poster-m.webp" },
+    { "title": "شارع الأعشى", "src": "/assets/alaasha-poster-m.webp" },
+    { "title": "House of the Dragon", "src": "/assets/hotd-poster-m.webp" },
+    { "title": "رشاش", "src": "/assets/rashash-poster-m.webp" },
+    { "title": "The Last of Us", "src": "/assets/tlou-poster-m.webp" },
+    { "title": "العاصوف", "src": "/assets/alasouf-poster-m.webp" },
+    { "title": "Stranger Things", "src": "/assets/strangerthings-poster-m.webp" },
+    { "title": "The Boys", "src": "/assets/theboys-poster-m.webp" },
+    { "title": "Squid Game", "src": "/assets/squidgame-poster-m.webp" },
+    { "title": "الهيبة", "src": "/assets/alhayba-poster-m.webp" },
+    { "title": "Fallout", "src": "/assets/fallout-poster-m.webp" },
+    { "title": "Succession", "src": "/assets/succession-poster-m.webp" },
+    { "title": "The Penguin", "src": "/assets/penguin-poster-m.webp" },
+    { "title": "Wednesday", "src": "/assets/wednesday-poster-m.webp" },
+    { "title": "Money Heist", "src": "/assets/moneyheist-poster-m.webp" }
+  ],
+  "marqueeFeatures": [
+    { "icon": "ico-trophy", "label": "بث مباشر ومباريات" },
+    { "icon": "ico-film", "label": "مكتبة متجددة يومياً" },
+    { "icon": "ico-tv", "label": "تشغيل على كل الأجهزة" },
+    { "icon": "ico-bolt", "label": "تفعيل فوري وسريع" },
+    { "icon": "ico-layers", "label": "باقات مرنة بنفس المحتوى" },
+    { "icon": "ico-headset", "label": "دعم متواصل حتى يشتغل" }
+  ],
+  "librarySample": [
+    {
+      "id": "bb",
+      "title": "Breaking Bad",
+      "category": "global",
+      "categoryLabel": "مسلسلات عالمية",
+      "topRated": true,
+      "rating": "9.5",
+      "year": "2008",
+      "src": "/assets/breakingbad-poster-m.webp",
+      "summary": "دراما وتشويق من الأعلى تقييماً عالمياً، متوفرة كاملة بجودة فائقة وترجمة عربية."
+    },
+    {
+      "id": "got",
+      "title": "Game of Thrones",
+      "category": "global",
+      "categoryLabel": "مسلسلات عالمية",
+      "topRated": true,
+      "rating": "9.2",
+      "year": "2011",
+      "src": "/assets/got-poster-m.webp",
+      "summary": "ملحمة الفانتازيا الأشهر بجميع مواسمها جاهزة للمشاهدة بدون تقطيع."
+    },
+    {
+      "id": "chernobyl",
+      "title": "Chernobyl",
+      "category": "global",
+      "categoryLabel": "مسلسلات عالمية",
+      "topRated": true,
+      "rating": "9.3",
+      "year": "2019",
+      "src": "/assets/library/tt7366338-m.webp",
+      "summary": "مسلسل قصير استثنائي يروي تفاصيل كارثة تشرنوبل بإخراج سينمائي مشدود."
+    },
+    {
+      "id": "rashash",
+      "title": "رشاش",
+      "category": "gulf",
+      "categoryLabel": "دراما خليجية",
+      "topRated": true,
+      "rating": "8.4",
+      "year": "2021",
+      "src": "/assets/rashash-poster-m.webp",
+      "summary": "دراما سعودية مشوّقة بإنتاج ضخم متوفرة كاملة داخل المكتبة."
+    },
+    {
+      "id": "alaasha",
+      "title": "شارع الأعشى",
+      "category": "gulf",
+      "categoryLabel": "دراما خليجية",
+      "topRated": false,
+      "rating": "8.5",
+      "year": "2025",
+      "src": "/assets/alaasha-poster-m.webp",
+      "summary": "حكاية من قلب الرياض القديمة بروح درامية سعودية قريبة من المشاهد."
+    },
+    {
+      "id": "alasouf",
+      "title": "العاصوف",
+      "category": "gulf",
+      "categoryLabel": "دراما خليجية",
+      "topRated": false,
+      "rating": "8.1",
+      "year": "2018",
+      "src": "/assets/alasouf-poster-m.webp",
+      "summary": "أبرز الأعمال السعودية الاجتماعية التاريخية بجميع مواسمها."
+    },
+    {
+      "id": "interstellar",
+      "title": "Interstellar",
+      "category": "movies",
+      "categoryLabel": "أفلام",
+      "topRated": true,
+      "rating": "8.7",
+      "year": "2014",
+      "src": "/assets/library/tt0816692-m.webp",
+      "summary": "رحلة فضائية ملحمية من إخراج كريستوفر نولان بجودة تصل حتى 4K."
+    },
+    {
+      "id": "darkknight",
+      "title": "The Dark Knight",
+      "category": "movies",
+      "categoryLabel": "أفلام",
+      "topRated": true,
+      "rating": "9.0",
+      "year": "2008",
+      "src": "/assets/library/tt0468569-m.webp",
+      "summary": "أحد أعظم أفلام الإثارة والأكشن في تاريخ السينما العالمية."
+    },
+    {
+      "id": "inception",
+      "title": "Inception",
+      "category": "movies",
+      "categoryLabel": "أفلام",
+      "topRated": true,
+      "rating": "8.8",
+      "year": "2010",
+      "src": "/assets/library/tt1375666-m.webp",
+      "summary": "خيال علمي وإثارة متقنة داخل طبقات الأحلام بتجربة صوت وصورة واضحة."
+    },
+    {
+      "id": "tlou",
+      "title": "The Last of Us",
+      "category": "global",
+      "categoryLabel": "مسلسلات عالمية",
+      "topRated": false,
+      "rating": "8.7",
+      "year": "2023",
+      "src": "/assets/tlou-poster-m.webp",
+      "summary": "قصة نجاة إنسانية مؤثرة بإنتاج بصري عالي الجودة."
+    },
+    {
+      "id": "sports-live",
+      "title": "الدوريات والبطولات الكبرى",
+      "category": "live",
+      "categoryLabel": "بث مباشر ومباريات",
+      "topRated": true,
+      "rating": "LIVE",
+      "year": "مباشر",
+      "src": "/assets/app/screen-2.webp",
+      "summary": "قنوات رياضية مباشرة لجميع البطولات الكبرى مع ثبات عالٍ وقت المباريات."
+    },
+    {
+      "id": "live-channels",
+      "title": "أكثر من 48 ألف قناة مباشرة",
+      "category": "live",
+      "categoryLabel": "بث مباشر ومباريات",
+      "topRated": false,
+      "rating": "8K",
+      "year": "مباشر",
+      "src": "/assets/app/screen-1.webp",
+      "summary": "باقات قنوات عربية وعالمية ومفتوحة ومشفّرة مرتبة بوضوح داخل التطبيق."
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-1m",
+      "index": 0,
+      "name": "باقة شهر",
+      "durationLabel": "شهر واحد",
+      "months": 1,
+      "price": 19,
+      "surface": "white",
+      "row": 1,
+      "badge": "تجربة سريعة",
+      "art": "/assets/ftv/plans/1-months-projector-720.webp",
+      "note": "مناسبة لتجربة الخدمة بنفس المحتوى الكامل."
+    },
+    {
+      "id": "plan-6m",
+      "index": 2,
+      "name": "باقة 6 أشهر",
+      "durationLabel": "6 أشهر",
+      "months": 6,
+      "price": 59,
+      "surface": "featured",
+      "row": 1,
+      "badge": "أعلى قيمة وعائد",
+      "art": "/assets/ftv/plans/6-months-projector-720.webp",
+      "note": "الاختيار المتوازن الأكثر طلباً للمشاهدة اليومية."
+    },
+    {
+      "id": "plan-3m",
+      "index": 1,
+      "name": "باقة 3 أشهر",
+      "durationLabel": "3 أشهر",
+      "months": 3,
+      "price": 39,
+      "surface": "violet",
+      "row": 1,
+      "badge": "مرنة وموفرة",
+      "art": "/assets/ftv/plans/3-months-projector-720.webp",
+      "note": "تغطي موسمك المفضل بسعر شهري أقل."
+    },
+    {
+      "id": "plan-12m",
+      "index": 3,
+      "name": "باقة سنة كاملة",
+      "durationLabel": "12 شهراً",
+      "months": 12,
+      "price": 89,
+      "surface": "lime",
+      "row": 2,
+      "badge": "راحة سنة كاملة",
+      "art": "/assets/ftv/plans/12-months-projector-720.webp",
+      "note": "اشتراك سنوي شامل بدون قلق التجديد الشهري."
+    },
+    {
+      "id": "plan-15m",
+      "index": 4,
+      "name": "سنة + 3 أشهر هدية",
+      "durationLabel": "15 شهراً",
+      "months": 15,
+      "price": 99,
+      "surface": "extended",
+      "row": 2,
+      "badge": "العرض الممتد · أقل تكلفة شهرية",
+      "art": "/assets/ftv/plans/15-months-projector-720.webp",
+      "note": "أقل سعر شهري في المتجر مع 3 أشهر إضافية مجاناً."
+    }
+  ],
+  "liveSiteTabs": [
+    {
+      "id": "home",
+      "label": "الصفحة الرئيسية",
+      "caption": "لقطة حية من الواجهة الرئيسية الحالية لمتجر فشار",
+      "desktopSrc": "/assets/app/screen-1.webp",
+      "mobileSrc": "/assets/app/screen-4.webp",
+      "isPlaceholder": true
+    },
+    {
+      "id": "plans",
+      "label": "صفحة الباقات",
+      "caption": "عرض واضح للمدد والأسعار والمعادل الشهري",
+      "desktopSrc": "/assets/ftv/plans/12-months-projector.webp",
+      "mobileSrc": "/assets/ftv/plans/6-months-projector-720.webp",
+      "isPlaceholder": true
+    },
+    {
+      "id": "mobile",
+      "label": "تجربة الجوال",
+      "caption": "تصفح سريع بيد واحدة ومقاسات لمس مريحة على الآيفون والأندرويد",
+      "desktopSrc": "/assets/app/screen-3.webp",
+      "mobileSrc": "/assets/app/screen-2.webp",
+      "isPlaceholder": true
+    },
+    {
+      "id": "themes",
+      "label": "ثيمات العرض (مشهد / ورق / مدرج)",
+      "caption": "دعم التبديل الفوري بين ثيمات فشار المعتمدة من لوحة الأدمن",
+      "desktopSrc": "/assets/app/screen-2.webp",
+      "mobileSrc": "/assets/app/screen-1.webp",
+      "isPlaceholder": true
+    }
+  ],
+  "deviceStageTabs": [
+    {
+      "id": "home",
+      "label": "الشاشة الرئيسية",
+      "tvSrc": "/assets/app/screen-1.webp",
+      "ipadSrc": "/assets/app/screen-2.webp",
+      "phoneSrc": "/assets/app/screen-3.webp",
+      "hotspots": [
+        { "x": 28, "y": 32, "title": "تنظيم سريع للأقسام", "desc": "تصل للمباريات والأفلام والمسلسلات بضغطة واحدة." },
+        { "x": 70, "y": 64, "title": "استكمال المشاهدة", "desc": "تكمل من آخر دقيقة وقفت عندها على جهازك." }
+      ]
+    },
+    {
+      "id": "live",
+      "label": "البث المباشر والمباريات",
+      "tvSrc": "/assets/app/screen-2.webp",
+      "ipadSrc": "/assets/app/screen-1.webp",
+      "phoneSrc": "/assets/app/screen-4.webp",
+      "hotspots": [
+        { "x": 34, "y": 38, "title": "باقات رياضية مرتبة", "desc": "جودة متعددة تناسب سرعة الإنترنت عندك بدون تقطيع." }
+      ]
+    },
+    {
+      "id": "vod",
+      "label": "مكتبة الأفلام والمسلسلات",
+      "tvSrc": "/assets/app/screen-3.webp",
+      "ipadSrc": "/assets/app/screen-4.webp",
+      "phoneSrc": "/assets/app/screen-1.webp",
+      "hotspots": [
+        { "x": 62, "y": 42, "title": "ترجمة عربية وتحديث مستمر", "desc": "أحدث الحلقات والأفلام تنزل أولاً بأول مع بحث سريع." }
+      ]
+    },
+    {
+      "id": "player",
+      "label": "المشغّل والتنقل",
+      "tvSrc": "/assets/app/screen-4.webp",
+      "ipadSrc": "/assets/app/screen-3.webp",
+      "phoneSrc": "/assets/app/screen-2.webp",
+      "hotspots": [
+        { "x": 50, "y": 54, "title": "مشغّل خفيف وواضح", "desc": "تغيير الجودة والترجمة بسهولة من الريموت أو شاشة اللمس." }
+      ]
+    }
+  ],
+  "reviews": []
+}

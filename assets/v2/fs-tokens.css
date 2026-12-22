@@ -1,0 +1,197 @@
+/* ==========================================================================
+   FUSHAR TV — Unified Design Tokens (Agent 1: brand-tokens-architect)
+   Strictly separated:
+     --fushar-* : Public storefront & cinematic Motion Sites experience
+     --admin-*  : Calm, eye-friendly daily operations dashboard (FS App Shell)
+   Brand Identity Palette:
+     Midnight   #131124 | Cool White #F8F7FF
+     Violet     #AB94FF | Lime       #DAFF55
+   WCAG AA Verified:
+     - Text over #DAFF55, #AB94FF, #F8F7FF is ALWAYS #131124
+     - Body text >= 4.5:1 | Interactive borders & UI controls >= 3:1
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Brand Primitives */
+  --fs-brand-midnight: #131124;
+  --fs-brand-cool-white: #F8F7FF;
+  --fs-brand-violet: #AB94FF;
+  --fs-brand-lime: #DAFF55;
+
+  /* Safe Accessible Text Variants (Light Mode) */
+  --fs-safe-violet-text: #5236C9;
+  --fs-safe-lime-text: #475C00;
+
+  /* Typography Families */
+  --fs-font-sans: 'Alexandria', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-font-poem: 'Amiri', Georgia, serif;
+  --fs-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion & Easing (emil-design-eng) */
+  --fs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fs-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --fs-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --fs-dur-press: 140ms;
+  --fs-dur-ui: 200ms;
+  --fs-dur-panel: 280ms;
+  --fs-dur-modal: 360ms;
+
+  /* Radii & Spacing Scale */
+  --fs-radius-xs: 6px;
+  --fs-radius-sm: 10px;
+  --fs-radius-md: 16px;
+  --fs-radius-lg: 22px;
+  --fs-radius-xl: 28px;
+  --fs-radius-pill: 999px;
+
+  --fs-space-1: 0.25rem;
+  --fs-space-2: 0.5rem;
+  --fs-space-3: 0.75rem;
+  --fs-space-4: 1rem;
+  --fs-space-5: 1.25rem;
+  --fs-space-6: 1.5rem;
+  --fs-space-8: 2rem;
+  --fs-space-10: 2.5rem;
+  --fs-space-12: 3rem;
+  --fs-space-16: 4rem;
+  --fs-space-20: 5rem;
+
+  /* Z-Index Layers */
+  --fs-z-base: 1;
+  --fs-z-sticky: 40;
+  --fs-z-header: 60;
+  --fs-z-floating: 70;
+  --fs-z-drawer: 90;
+  --fs-z-modal: 110;
+
+  /* ========================================================================
+     PUBLIC STOREFRONT TOKENS (--fushar-*) — DARK DEFAULT
+     ======================================================================== */
+  --fushar-bg: #131124;
+  --fushar-surface: #1B1830;
+  --fushar-surface-2: #242040;
+  --fushar-surface-glass: rgb(19 17 36 / 0.78);
+
+  --fushar-text: #F8F7FF;
+  --fushar-text-secondary: #B8B3CF;
+  --fushar-text-on-lime: #131124;
+  --fushar-text-on-violet: #131124;
+  --fushar-text-on-white: #131124;
+
+  --fushar-accent-lime: #DAFF55;
+  --fushar-accent-violet: #AB94FF;
+  --fushar-accent-lime-text: #DAFF55;
+  --fushar-accent-violet-text: #AB94FF;
+
+  --fushar-border: rgb(248 247 255 / 0.12);
+  --fushar-border-strong: rgb(248 247 255 / 0.22);
+  --fushar-border-input: #6E698C;
+  --fushar-focus-ring: #DAFF55;
+
+  --fushar-shadow-sm: 0 4px 16px rgb(7 5 18 / 0.28);
+  --fushar-shadow-md: 0 12px 32px rgb(7 5 18 / 0.42);
+  --fushar-shadow-lg: 0 24px 64px rgb(5 4 14 / 0.56);
+  --fushar-swirl-opacity: 0.22;
+  --fushar-beam-color: rgb(171 148 255 / 0.16);
+  --fushar-beam-core: rgb(218 255 85 / 0.10);
+
+  /* ========================================================================
+     ADMIN DASHBOARD TOKENS (--admin-*) — DARK DEFAULT (CALM & OPERATIONAL)
+     ======================================================================== */
+  --admin-bg: #131124;
+  --admin-sidebar: #17142B;
+  --admin-surface: #1B1830;
+  --admin-surface-2: #242040;
+  --admin-surface-hover: #2B264A;
+
+  --admin-text: #F8F7FF;
+  --admin-text-secondary: #B8B3CF;
+  --admin-border: rgb(248 247 255 / 0.12);
+  --admin-border-input: #6E698C;
+
+  --admin-cta-bg: #DAFF55;
+  --admin-cta-text: #131124;
+  --admin-active-bg: rgb(171 148 255 / 0.16);
+  --admin-active-text: #AB94FF;
+  --admin-active-border: rgb(171 148 255 / 0.42);
+  --admin-focus-ring: #AB94FF;
+
+  /* Calm Semantic Status Tokens (AA Contrast) */
+  --admin-status-paid-bg: rgb(218 255 85 / 0.14);
+  --admin-status-paid-text: #DAFF55;
+  --admin-status-pending-bg: rgb(251 191 36 / 0.14);
+  --admin-status-pending-text: #FCD34D;
+  --admin-status-activating-bg: rgb(171 148 255 / 0.16);
+  --admin-status-activating-text: #C4B5FD;
+  --admin-status-cancelled-bg: rgb(248 113 113 / 0.16);
+  --admin-status-cancelled-text: #FCA5A5;
+  --admin-shadow: 0 8px 28px rgb(6 4 16 / 0.34);
+}
+
+/* ==========================================================================
+   LIGHT MODE OVERRIDES ([data-theme="light"])
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Public Storefront — Light Mode */
+  --fushar-bg: #F8F7FF;
+  --fushar-surface: #FFFFFF;
+  --fushar-surface-2: #EFEBF9;
+  --fushar-surface-glass: rgb(248 247 255 / 0.86);
+
+  --fushar-text: #131124;
+  --fushar-text-secondary: #4A4663;
+  --fushar-text-on-lime: #131124;
+  --fushar-text-on-violet: #131124;
+  --fushar-text-on-white: #131124;
+
+  --fushar-accent-lime: #DAFF55;
+  --fushar-accent-violet: #AB94FF;
+  --fushar-accent-lime-text: #475C00;
+  --fushar-accent-violet-text: #5236C9;
+
+  --fushar-border: rgb(19 17 36 / 0.12);
+  --fushar-border-strong: rgb(19 17 36 / 0.22);
+  --fushar-border-input: #706B8A;
+  --fushar-focus-ring: #5236C9;
+
+  --fushar-shadow-sm: 0 4px 16px rgb(19 17 36 / 0.06);
+  --fushar-shadow-md: 0 12px 32px rgb(19 17 36 / 0.09);
+  --fushar-shadow-lg: 0 24px 60px rgb(19 17 36 / 0.12);
+  --fushar-swirl-opacity: 0.18;
+  --fushar-beam-color: rgb(82 54 201 / 0.10);
+  --fushar-beam-core: rgb(71 92 0 / 0.06);
+
+  /* Admin Dashboard — Light Mode */
+  --admin-bg: #F8F7FF;
+  --admin-sidebar: #FFFFFF;
+  --admin-surface: #FFFFFF;
+  --admin-surface-2: #F2EFFA;
+  --admin-surface-hover: #EAE5F7;
+
+  --admin-text: #131124;
+  --admin-text-secondary: #4A4663;
+  --admin-border: rgb(19 17 36 / 0.12);
+  --admin-border-input: #706B8A;
+
+  --admin-cta-bg: #DAFF55;
+  --admin-cta-text: #131124;
+  --admin-active-bg: rgb(82 54 201 / 0.10);
+  --admin-active-text: #5236C9;
+  --admin-active-border: rgb(82 54 201 / 0.32);
+  --admin-focus-ring: #5236C9;
+
+  /* Calm Semantic Status Tokens (Light AA Contrast) */
+  --admin-status-paid-bg: rgb(71 92 0 / 0.12);
+  --admin-status-paid-text: #3B4D00;
+  --admin-status-pending-bg: rgb(180 83 9 / 0.12);
+  --admin-status-pending-text: #92400E;
+  --admin-status-activating-bg: rgb(82 54 201 / 0.12);
+  --admin-status-activating-text: #5236C9;
+  --admin-status-cancelled-bg: rgb(185 28 28 / 0.12);
+  --admin-status-cancelled-text: #991B1B;
+  --admin-shadow: 0 6px 22px rgb(19 17 36 / 0.06);
+}
