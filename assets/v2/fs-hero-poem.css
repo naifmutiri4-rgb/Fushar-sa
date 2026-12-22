@@ -1,0 +1,555 @@
+/* ==========================================================================
+   FUSHAR TV — Agent 2: Header, Motion Sites Hero & Poem Sticky Reveal
+   Sections 1, 2, 3 | Logical RTL properties only | Zero blur on poem text
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. STICKY HEADER & MOBILE DRAWER
+   -------------------------------------------------------------------------- */
+.fs-header-v2 {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--fs-z-header);
+  background-color: var(--fushar-surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-block-end: 1px solid var(--fushar-border);
+  transition: background-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-header-v2__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 72px;
+}
+
+.fs-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--fushar-text);
+  flex-shrink: 0;
+}
+
+.fs-brand-link__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 12px;
+  background-color: var(--fs-brand-midnight);
+  border: 1px solid rgb(218 255 85 / 0.28);
+  flex-shrink: 0;
+}
+
+.fs-brand-link__mark svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.fs-nav-desktop {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fs-nav-desktop a {
+  padding-block: 0.5rem;
+  padding-inline: 0.85rem;
+  border-radius: var(--fs-radius-pill);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--fushar-text-secondary);
+  transition:
+    color var(--fs-dur-ui) var(--fs-ease-out),
+    background-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-nav-desktop a:hover {
+    color: var(--fushar-text);
+    background-color: rgb(171 148 255 / 0.12);
+  }
+}
+
+.fs-header-v2__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.fs-header-v2__cta {
+  display: none;
+}
+
+.fs-header-v2__theme-desktop {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .fs-nav-desktop,
+  .fs-header-v2__cta,
+  .fs-header-v2__theme-desktop {
+    display: inline-flex;
+  }
+  .fs-header-v2__menu-btn {
+    display: none;
+  }
+}
+
+/* Mobile RTL Drawer */
+.fs-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fs-z-drawer);
+  background-color: rgb(9 7 20 / 0.68);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fs-dur-panel) var(--fs-ease-out);
+}
+
+.fs-drawer-backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fs-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: calc(var(--fs-z-drawer) + 1);
+  inline-size: min(330px, 86vw);
+  background-color: var(--fushar-surface);
+  color: var(--fushar-text);
+  border-inline-end: 1px solid var(--fushar-border-strong);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  transform: translateX(100%);
+  transition: transform var(--fs-dur-modal) var(--fs-ease-drawer);
+  overflow-y: auto;
+}
+
+.fs-drawer[data-open="true"] {
+  transform: translateX(0);
+}
+
+.fs-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: 0.85rem;
+  border-block-end: 1px solid var(--fushar-border);
+}
+
+.fs-drawer__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fs-drawer__nav a {
+  display: flex;
+  align-items: center;
+  min-block-size: 46px;
+  padding-inline: 0.9rem;
+  border-radius: var(--fs-radius-sm);
+  font-weight: 600;
+  color: var(--fushar-text);
+  transition: background-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-drawer__nav a:active {
+  background-color: rgb(171 148 255 / 0.16);
+}
+
+.fs-drawer__foot {
+  margin-block-start: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--fushar-border);
+}
+
+/* --------------------------------------------------------------------------
+   2. MOTION SITES HERO (100svh, Tilted 3D Poster Wall + Parallax + Vignette)
+   Hero keeps cinematic Midnight stage for maximum contrast in all themes.
+   -------------------------------------------------------------------------- */
+.fs-hero-v2 {
+  position: relative;
+  min-block-size: calc(100svh - 72px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--fs-brand-midnight);
+  color: var(--fs-brand-cool-white);
+  isolation: isolate;
+}
+
+.fs-hero-wall {
+  position: absolute;
+  inset: -14% -8%;
+  z-index: 1;
+  perspective: 1100px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fs-hero-wall__plane {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  transform: rotateX(12deg) rotateZ(-8deg) scale(1.12);
+  transform-origin: center;
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .fs-hero-wall__plane {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+}
+
+.fs-hero-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  will-change: transform;
+  animation: fs-wall-up 42s linear infinite;
+}
+
+.fs-hero-col[data-dir="down"] {
+  animation-name: fs-wall-down;
+  animation-duration: 48s;
+}
+
+.fs-hero-col:nth-child(3),
+.fs-hero-col:nth-child(4) {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .fs-hero-col:nth-child(3),
+  .fs-hero-col:nth-child(4) {
+    display: flex;
+  }
+}
+
+.fs-hero-poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #1B1830;
+  border: 1px solid rgb(248 247 255 / 0.10);
+  flex-shrink: 0;
+}
+
+.fs-hero-poster img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+}
+
+@keyframes fs-wall-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes fs-wall-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Cinematic Midnight Vignette protecting center typography */
+.fs-hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 48%, rgb(19 17 36 / 0.76) 0%, rgb(19 17 36 / 0.90) 62%, #131124 100%),
+    linear-gradient(to bottom, rgb(19 17 36 / 0.65) 0%, transparent 22%, transparent 72%, #131124 100%);
+}
+
+.fs-hero-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding-block: 3.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  max-inline-size: 740px;
+}
+
+.fs-hero-emblem {
+  position: relative;
+  inline-size: 78px;
+  block-size: 78px;
+  border-radius: 22px;
+  background-color: rgb(27 24 48 / 0.9);
+  border: 1px solid rgb(218 255 85 / 0.34);
+  box-shadow:
+    0 0 0 8px rgb(171 148 255 / 0.08),
+    0 18px 42px rgb(0 0 0 / 0.48);
+  display: grid;
+  place-items: center;
+}
+
+.fs-hero-emblem svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.fs-hero-title {
+  font-size: clamp(2.25rem, 6vw, 4.15rem);
+  font-weight: 800;
+  line-height: 1.22;
+  color: #F8F7FF;
+}
+
+.fs-hero-title em {
+  font-style: normal;
+  color: #DAFF55;
+}
+
+.fs-hero-lead {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  color: #D2CEE6;
+  max-inline-size: 46ch;
+  line-height: 1.75;
+}
+
+.fs-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-block-start: 0.4rem;
+}
+
+.fs-hero-secondary-btn {
+  border-color: rgb(248 247 255 / 0.36);
+  color: #F8F7FF;
+  background-color: rgb(19 17 36 / 0.52);
+  backdrop-filter: blur(8px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-hero-secondary-btn:hover {
+    border-color: #AB94FF;
+    background-color: rgb(171 148 255 / 0.16);
+  }
+}
+
+.fs-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem 1.5rem;
+  margin-block-start: 0.75rem;
+  padding-block: 0.65rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: rgb(27 24 48 / 0.72);
+  border: 1px solid rgb(248 247 255 / 0.12);
+  font-size: 0.85rem;
+  color: #D2CEE6;
+}
+
+.fs-hero-stats strong {
+  color: #DAFF55;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   3. POEM / POETIC MESSAGE STICKY REVEAL
+   Projector Beam + Subtle Film Grain + Swirl Motif + ZERO BLUR ON TEXT
+   -------------------------------------------------------------------------- */
+.fs-poem-section {
+  position: relative;
+  /* Compact height for 2 lines; expands automatically when admin adds lines */
+  min-block-size: calc(64svh + var(--fs-poem-lines, 2) * 24svh);
+  background-color: var(--fushar-bg);
+  color: var(--fushar-text);
+  isolation: isolate;
+}
+
+.fs-poem-sticky {
+  position: sticky;
+  inset-block-start: 72px;
+  min-block-size: calc(92svh - 72px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-block: 3rem;
+}
+
+/* Cinema Projector Beam */
+.fs-poem-beam {
+  position: absolute;
+  inset-block-start: -15%;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: min(920px, 110vw);
+  block-size: 115%;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    conic-gradient(from 180deg at 50% 0%, transparent 145deg, var(--fushar-beam-color) 170deg, var(--fushar-beam-core) 180deg, var(--fushar-beam-color) 190deg, transparent 215deg),
+    radial-gradient(ellipse 55% 42% at 50% 45%, var(--fushar-beam-color), transparent 72%);
+}
+
+/* Lightweight Film Grain Texture (Pointer-events none, zero perf drag) */
+.fs-poem-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+.fs-poem-stage {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.65rem;
+  max-inline-size: 860px;
+}
+
+.fs-poem-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+}
+
+/* MANDATORY: ZERO filter: blur on poem text — crisp readability at every step */
+.fs-poem-line {
+  font-family: var(--fs-font-poem);
+  font-size: clamp(1.85rem, 4.6vw, 3.35rem);
+  font-weight: 700;
+  line-height: 2;
+  color: var(--fushar-text);
+  opacity: var(--line-opacity, 1);
+  transform: translate3d(0, var(--line-y, 0px), 0);
+  transition:
+    opacity 320ms var(--fs-ease-out),
+    transform 360ms var(--fs-ease-out);
+  filter: none !important;
+}
+
+.fs-poem-hl-lime {
+  color: var(--fushar-accent-lime-text);
+}
+
+.fs-poem-hl-violet {
+  color: var(--fushar-accent-violet-text);
+}
+
+.fs-poem-signature {
+  font-family: var(--fs-font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--fushar-text-secondary);
+  opacity: var(--sig-opacity, 0.92);
+  transition: opacity 300ms var(--fs-ease-out);
+}
+
+.fs-poem-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 40px;
+  padding-inline: 1rem;
+  border-radius: var(--fs-radius-pill);
+  border: 1px solid var(--fushar-border-input);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fushar-text-secondary);
+  transition:
+    color var(--fs-dur-ui) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out),
+    transform var(--fs-dur-press) var(--fs-ease-out);
+}
+
+.fs-poem-skip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-poem-skip:hover {
+    color: var(--fushar-text);
+    border-color: var(--fushar-text);
+  }
+}
+
+/* Optional Thin Poetic Divider Above Plans (Toggleable from Admin) */
+.fs-poem-mini-divider {
+  padding-block: 1.35rem;
+  border-block: 1px solid var(--fushar-border);
+  background-color: var(--fushar-surface);
+  text-align: center;
+}
+
+.fs-poem-mini-divider p {
+  font-family: var(--fs-font-poem);
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.9;
+  color: var(--fushar-text);
+}
+
+.fs-poem-mini-divider small {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--fushar-text-secondary);
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-hero-col {
+    animation: none;
+  }
+  .fs-poem-section {
+    min-block-size: auto;
+  }
+  .fs-poem-sticky {
+    position: relative;
+    inset-block-start: 0;
+    min-block-size: auto;
+    padding-block: 4.5rem;
+  }
+  .fs-poem-line {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
