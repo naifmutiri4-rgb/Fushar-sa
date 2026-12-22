@@ -17,5 +17,6 @@
 @import "search.css";
 @import "account.css";
 @import "responsive.css";
+@import "themes.css";
 #top.fs-hero:has(>.fs-banner){height:auto!important;min-height:0!important;padding:60px 0 0!important;display:block}
 .fs-banner,.fs-banner img{display:block;width:100%;height:auto}

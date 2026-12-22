@@ -1,4 +1,4 @@
-import {designStore} from './storefront.mjs'
+import {designStore,themeMarkup} from './storefront.mjs'
 import {customerService,gulf} from './customer.mjs'
 
 import {DatabaseSync} from 'node:sqlite'
@@ -870,7 +870,7 @@ async function handle(req,res){
   const preview=path==='/api/designpreview'
   if(preview||path==='/api/design'){
    if(!authorized||role!=='owner')return send(403,{})
-   if(!preview)return send(200,{...designs.read(),
+   if(!preview)return send(200,{...designs.read(),options:designs.options,
     media:Object.entries(records('designMedia')).map(([key,item])=>({...item,url:'/image/'+key})).sort((a,b)=>b.at-a.at).slice(0,100),
     sections:designs.sections,required:designs.required})
   }
@@ -914,7 +914,7 @@ async function handle(req,res){
    const layout=designs.read()
    publicData.layout=preview?(layout.draft||layout.live):layout.live
    if(preview)publicData.tracking={}
-   let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
+   let markup=themeMarkup(store,publicData.layout).replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')
    const root='https://fushar-sa.com/'
    const discount=Number(publicData.offers[5]?.percent||0)

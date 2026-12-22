@@ -143,6 +143,9 @@ try{
  const layout={...state.live,order:state.live.order.slice().reverse(),disabled:['poem']}
  assert.equal((await edit('save',0,{...layout,disabled:['products']})).status,400)
  assert.equal((await edit('save',0,{...layout,mobile:'https://example.com'})).status,400)
+ for(const invalid of [{theme:'constructor'},{theme:'unlisted'},{card:'row',mobileCols:2},{mobileCols:'1'},{desktopCols:0},{accent:'url(x)'},{footer:'x'},{header:'x'}]){
+  assert.equal((await edit('save',0,{...layout,...invalid})).status,400)
+ }
  const saved=await edit('save',0,layout)
  assert.equal(saved.status,200)
  assert.deepEqual(saved.body.live,state.live)

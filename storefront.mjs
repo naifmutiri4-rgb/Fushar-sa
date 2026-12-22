@@ -4,7 +4,40 @@ export const sections={
  library:'المكتبة',apps:'التطبيقات',guide:'التسليم والأجهزة',reviews:'التقييمات',faq:'الأسئلة',finale:'الخاتمة'
 }
 const required=['products','guide','faq']
-const defaults=()=>({order:Object.keys(sections),disabled:[],desktop:'',mobile:'',alt:'',spacing:0,radius:18})
+// Persist only stable IDs. The owner's editor and server renderer share the schema.
+const presets={
+ classic:{name:'الواجهة الحالية',card:'original',header:'plain',footer:'columns',desktopCols:5,mobileCols:2},
+ mashhad:{name:'مشهد',card:'cinema',header:'glass',footer:'panels',desktopCols:5,mobileCols:2},
+ waraq:{name:'ورق',card:'paper',header:'inset',footer:'compact',desktopCols:3,mobileCols:2},
+ mudarraj:{name:'مدرّج',card:'row',header:'stripe',footer:'columns',desktopCols:2,mobileCols:1}
+}
+const choices={
+ card:['البطاقات',{original:'الأصلية',cinema:'سينمائية',paper:'فاتحة',row:'أفقية',ticket:'تذكرة',border:'إطار'}],
+ header:['الهيدر',{plain:'عادي',glass:'زجاجي',inset:'عائم',stripe:'بخط ملوّن'}],
+ footer:['الفوتر',{columns:'أعمدة',panels:'مربعات',compact:'مختصر'}],
+ desktopCols:['أعمدة الكمبيوتر',[2,3,4,5]],
+ mobileCols:['أعمدة الجوال',[1,2]],
+ accent:['لون التمييز',{auto:'حسب الثيم',lime:'ليموني',ice:'فيروزي',lavender:'بنفسجي فاتح',gold:'ذهبي'}]
+}
+const options={presets,choices}
+function normalize(input,check){
+ const theme=input.theme===undefined?'classic':input.theme
+ check(typeof theme==='string'&&Object.hasOwn(presets,theme),'الثيم غير متاح')
+ const data={theme}
+ for(const [key,[label,list]] of Object.entries(choices)){
+  const v=input[key]===undefined?presets[theme][key]??'auto':input[key]
+  check(Array.isArray(list)?list.includes(v):typeof v==='string'&&Object.hasOwn(list,v),'تحقق من '+label)
+  data[key]=v
+ }
+ check(data.card!=='row'||(data.mobileCols===1&&data.desktopCols===2),'البطاقة الأفقية تحتاج عمودًا للجوال وعمودين للكمبيوتر')
+ return data
+}
+export function themeMarkup(html,layout){
+ const config=normalize(layout,(ok)=>{if(!ok)throw Error('Invalid stored theme')})
+ const attrs=Object.entries(config).map(([key,v])=>'data-fs-'+key.toLowerCase()+'="'+v+'"').join(' ')
+ return html.replace('<html lang="ar"', '<html '+attrs+' lang="ar"')
+}
+const defaults=()=>({theme:'classic',...Object.fromEntries(Object.keys(choices).map(k=>[k,presets.classic[k]??'auto'])),order:Object.keys(sections),disabled:[],desktop:'',mobile:'',alt:'',spacing:0,radius:18})
 export function designStore({get,put,check,log,transaction}){
  const read=()=>get('storefront','layout')||{revision:0,live:defaults(),draft:null,previous:null}
  function validate(input){
@@ -14,7 +47,7 @@ export function designStore({get,put,check,log,transaction}){
   for(const url of [desktop,mobile])check(url===''||(typeof url==='string'&&/^\/image\/[a-f0-9]{64}$/.test(url)&&get('image',url.slice(7))!=null),'ارفع الصورة من مكتبة المتجر')
   check(typeof alt==='string'&&alt.length<=160&&(!desktop&&!mobile||alt.trim()),'أضف وصف البنر')
   check([0,12,24,36].includes(spacing)&&[8,12,18,24].includes(radius))
-  return {order,disabled,desktop,mobile,alt,spacing,radius}
+  return {...normalize(input,check),order,disabled,desktop,mobile,alt,spacing,radius}
  }
  function update(body,actor){
   return transaction(()=>{
@@ -33,5 +66,5 @@ export function designStore({get,put,check,log,transaction}){
    return state
   })
  }
- return {read,update,sections,required}
+ return {read,update,sections,required,options}
 }

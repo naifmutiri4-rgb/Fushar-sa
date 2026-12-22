@@ -599,7 +599,15 @@ a.waMini{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;b
 .fs-edit-row label{flex:1;display:flex;align-items:center;justify-content:space-between}
 .fs-edit-row input[type=checkbox]{width:22px;height:22px;accent-color:#daff55}
 #fsControls button{min-width:44px;min-height:44px;margin:3px}
-#fsControls{min-width:0}#fsControls img{display:block;margin:10px}
+#fsControls{min-width:0}
+.fs-theme-picker>div,.fs-theme-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fs-theme-picker>div,.fs-theme-picker small,.fs-theme-picker h3{grid-column:1/-1}
+.fs-theme-picker label{min-width:0;font-size:14px}
+.fs-theme-picker select{width:100%;min-height:44px;font-size:16px}
+#fsControls [data-theme]{background:#221d3b;color:#f8f7ff;border:1px solid #625880}
+#fsControls [data-theme][aria-pressed=true]{background:#daff55;color:#131124}
+.fs-theme-picker small{line-height:1.6;color:#c7c2e4}
+#fsControls img{display:block;margin:10px}
 </style><dialog id="modal"><form id="editor" tabindex="-1" autofocus></form><button onclick="modal.close()">إغلاق</button></dialog>
 <script>
 const names=['نتفلكس','شاهد','OSN+','برايم فيديو','يوتيوب بريميوم']
@@ -1162,7 +1170,7 @@ async function editLayout(){
  let pending=false
  const draw=()=>{
   const layout=structuredClone(state.draft||state.live)
-  editor.innerHTML='<h2>تصميم الصفحة الرئيسية</h2><p role="status"></p><fieldset id="fsControls"><legend>ترتيب الأقسام</legend><div id="fsRows"></div></fieldset>'
+  editor.innerHTML='<h2>تصميم الصفحة الرئيسية</h2><p role="status"></p><fieldset id="fsControls"><legend>ثيم المتجر</legend><div id="fsRows"></div></fieldset>'
   editor.onsubmit=e=>e.preventDefault()
   const form=editor.querySelector('#fsControls'),rows=form.firstElementChild.nextElementSibling,msg=editor.querySelector('[role=status]')
   let dirty=false
@@ -1170,6 +1178,42 @@ async function editLayout(){
   const change=()=>{dirty=true;publish.disabled=true;msg.textContent='تعديلات غير محفوظة'}
   const el=(p,t,text='')=>{const n=document.createElement(t);n.textContent=text;p.append(n);return n}
   const btn=(p,title,fn)=>{const b=el(p,'button',title);b.type='button';b.onclick=fn;return b}
+  const {presets,choices}=state.options
+  const controls=el(form,'div');controls.className='fs-theme-picker'
+  rows.before(controls)
+  const themes=el(controls,'div')
+  const inputs={}
+  function sync(){
+   for(const b of themes.children)b.setAttribute('aria-pressed',String(b.dataset.theme===layout.theme))
+   for(const [key,input] of Object.entries(inputs)){
+    input.value=layout[key]
+    input.disabled=layout.card==='row'&&key.endsWith('Cols')
+   }
+  }
+  layout.theme??='classic'
+  for(const [id,preset] of Object.entries(presets)){
+   const button=btn(themes,preset.name,()=>{
+    layout.theme=id
+    for(const k of Object.keys(choices))layout[k]=preset[k]??'auto'
+    sync();change()
+   })
+   button.dataset.theme=id
+  }
+  for(const [key,[label,values]] of Object.entries(choices)){
+   layout[key]??=presets[layout.theme][key]??'auto'
+   const select=inputs[key]=el(el(controls,'label',label),'select')
+   select.dataset.setting=key
+   const numeric=Array.isArray(values)
+   for(const [v,text] of numeric?values.map(n=>[n,n]):Object.entries(values))select.add(new Option(text,v))
+   select.onchange=()=>{
+    layout[key]=numeric?Number(select.value):select.value
+    if(layout.card==='row'){layout.mobileCols=1;layout.desktopCols=2}
+    sync();change()
+   }
+  }
+  sync()
+  el(controls,'small','اختيار ثيم يعيد ضبط شكل البطاقات والأعمدة والألوان. البنر المرفوع له الأولوية.')
+  el(controls,'h3','ترتيب الأقسام')
   const move=(a,b)=>{
    if(a<0||b<0||b>=layout.order.length||a===b)return
    layout.order.splice(b,0,layout.order.splice(a,1)[0]);change();render()
@@ -1248,7 +1292,7 @@ async function editLayout(){
   if(state.draft)btn(form,'حذف المسودة',()=>execute('discard'))
   if(state.previous)btn(form,'استعادة الإصدار السابق',()=>execute('restore'))
  }
- draw();modal.showModal()
+ draw();modal.showModal();modal.scrollTop=0
 }
 
 function editAppearance(){

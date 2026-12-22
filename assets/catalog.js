@@ -289,7 +289,17 @@ if(!ALL.length) P.forEach(p=>p.shows.forEach(s=>{if(!s.soon)ALL.push({p,s})}));
 const M=ALL.length;
 
 /* ---------- hero poster wall ---------- */
-{const w=$('#pwall'),L=ALL.map(o=>poster(o.p,o.s)),n=L.length,C=innerWidth<700?7:9;
+if(['waraq','mudarraj'].includes(document.documentElement.dataset.fsTheme)){
+ const wall=$('#pwall')
+ wall.className='fs-composition'
+ const images=document.documentElement.dataset.fsTheme==='waraq'
+  ?['got-poster-m','alaasha-poster-m','breakingbad-poster-m']:['ronaldo','mbappe']
+ for(const file of images){
+  const image=new Image()
+  image.alt='';image.src='/assets/'+file+'.webp';image.decoding='async'
+  wall.append(image)
+ }
+}else{const w=$('#pwall'),L=ALL.map(o=>poster(o.p,o.s)),n=L.length,C=innerWidth<700?7:9;
  for(let c=0;c<C;c++){const col=document.createElement('div');col.className='pcol'+(c%2?' dn':'');col.style.setProperty('--d',(60+(c*7)%23)+'s');
   const l=[];for(let k=0;k<6;k++)l.push(L[(c*5+k*3)%n]);[...l,...l].forEach((src,k)=>{const i=new Image(300,450);i.alt='';i.decoding='async';i.loading=k<6?'eager':'lazy';if(!c&&!k)i.fetchPriority='high';const sm=src.replace(/-poster\.webp(?=\?|$)/,'-poster-s.webp');if(sm!==src)i.onerror=()=>{i.onerror=null;i.src=src};col.append(i);i.src=sm});w.append(col)}}
 /* ---------- wall: scroll-linked opposing rows ---------- */

@@ -30,10 +30,10 @@ section.trust ul{max-width:960px!important;margin:0 auto!important;padding-inlin
 }
 /* 6. Card 5 full-width horizontal hero card on mobile (no empty half-screen gap) */
 @media(max-width:760px){
- #ftvPk .fs-product-card:last-child:nth-child(odd){grid-column:1/-1!important;width:100%!important;display:grid!important;grid-template-columns:138px minmax(0,1fr)!important;align-items:stretch!important}
- #ftvPk .fs-product-card:last-child:nth-child(odd)>.fs-product-card__image{grid-column:1!important;grid-row:1!important;height:100%!important;aspect-ratio:auto!important;border-radius:0 16px 16px 0!important}
- #ftvPk .fs-product-card:last-child:nth-child(odd)>.fs-product-card__image img{width:100%!important;height:100%!important;object-fit:cover!important}
- #ftvPk .fs-product-card:last-child:nth-child(odd)>.fs-product-card__content{grid-column:2!important;grid-row:1!important}
+ html[data-fs-card="original"][data-fs-mobilecols="2"] #ftvPk .fs-product-card:last-child:nth-child(odd){grid-column:1/-1!important;width:100%!important;display:grid!important;grid-template-columns:138px minmax(0,1fr)!important;align-items:stretch!important}
+ html[data-fs-card="original"][data-fs-mobilecols="2"] #ftvPk .fs-product-card:last-child:nth-child(odd)>.fs-product-card__image{grid-column:1!important;grid-row:1!important;height:100%!important;aspect-ratio:auto!important;border-radius:0 16px 16px 0!important}
+ html[data-fs-card="original"][data-fs-mobilecols="2"] #ftvPk .fs-product-card:last-child:nth-child(odd)>.fs-product-card__image img{width:100%!important;height:100%!important;object-fit:cover!important}
+ html[data-fs-card="original"][data-fs-mobilecols="2"] #ftvPk .fs-product-card:last-child:nth-child(odd)>.fs-product-card__content{grid-column:2!important;grid-row:1!important}
 }
 
 /* === Restore Video Reference: Crisp Poster Hero + Ambient Glow Poem + Sticky Stacked Step Cards === */
