@@ -1,0 +1,14 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>فشار · معاينة الثيمات</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0c1a;color:#f8f7ff;font:16px system-ui;display:flex;flex-direction:column;height:100dvh}header{padding:8px max(8px,3vw);display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;background:#211d34}button,select{font:inherit;background:transparent;border:1px solid #685f8a;color:inherit;border-radius:12px;min-height:44px;padding:5px 12px}button[aria-pressed=true]{background:#daff55;color:#131124;font-weight:bold}select{background:#211d34}iframe{width:100%;flex:1;border:0}span{font-size:14px;color:#ccc5eb}@media(max-width:650px){header{gap:4px}button{font-size:15px;padding:5px 10px}span{width:auto;margin-left:10px}select{font-size:16px}}
+</style></head><body>
+<header><button data-view="mashhad">مشهد</button><button data-view="waraq">ورق</button><button data-view="mudarraj">مدرّج</button><button data-view="classic">الأصلي</button>
+<span>معاينة بصرية فقط</span><select aria-label="القسم"><option value="top">الرئيسية</option><option value="ftvPk">البطاقات</option><option value="wall">المكتبة</option><option value="devices">الأجهزة</option><option value="faq">الأسئلة</option><option value="footer">الفوتر</option></select></header>
+<iframe title="متجر تجريبي"></iframe>
+<script>
+const frame=document.querySelector('iframe'),select=document.querySelector('select'),buttons=[...document.querySelectorAll('button')]
+function show(){const doc=frame.contentDocument;const target=doc?.getElementById(select.value);if(target)frame.contentWindow.scrollTo({top:target.getBoundingClientRect().top+frame.contentWindow.scrollY-86,behavior:'instant'})}
+frame.onload=show;select.onchange=show
+for(const b of buttons)b.onclick=()=>{for(const o of buttons)o.setAttribute('aria-pressed',String(o===b));frame.src=b.dataset.view+'.html'}
+buttons[0].click()
+</script></body></html>

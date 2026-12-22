@@ -26,7 +26,9 @@
     entry('login');
    }else{
     const uc=document.createElement('div');uc.className='ac-user-card';
-    uc.innerHTML='<div><b>'+(ui.profile.name||'عميل فشار')+'</b><small>'+(ui.profile.phone||ui.profile.email||'حساب موثّق ✓')+'</small></div>';
+    const identity=add('div','',null,uc)
+    add('b',ui.profile.name||'عميل فشار',null,identity)
+    add('small',ui.profile.phone||ui.profile.email||'حساب موثّق ✓',null,identity)
     list.append(uc);
    }
    entry('renew')

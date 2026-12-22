@@ -849,7 +849,8 @@ const customers=customerService({get,put,drop,vaultKey,limited,hit,ipOf,db})
 async function handle(req,res){
  const path=req.url.split('?')[0]
  const send=(code,value,type='application/json')=>{
-  res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':type==='application/json'?"default-src 'none'; frame-ancestors 'none'":"frame-ancestors 'none'"})
+  const embedded=path==='/api/designpreview'&&code===200&&type.startsWith('text/html')
+  res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff', 'X-Frame-Options':embedded?'SAMEORIGIN':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':embedded?"frame-ancestors 'self'":type==='application/json'?"default-src 'none'; frame-ancestors 'none'":"frame-ancestors 'none'"})
   res.end(type==='application/json'?JSON.stringify(value):value)
  }
  const file=(name,type)=>send(200,readFileSync(name),type)
@@ -977,7 +978,7 @@ async function handle(req,res){
  if(req.method!=='POST'||req.headers['x-fushar']!=='1')return send(403,{})
  req.setEncoding('utf8')
  let raw=''
- for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&((role==='owner'&&path==='/api/import')||(['owner','catalog'].includes(role)&&path==='/api/image'))?1800000:60000))return send(413,{})}
+ for await(const chunk of req){raw+=chunk;if(raw.length>(authorized&&role==='owner'&&path==='/api/design'?120000:authorized&&((role==='owner'&&path==='/api/import')||(['owner','catalog'].includes(role)&&path==='/api/image'))?1800000:60000))return send(413,{})}
  const body=JSON.parse(raw)
  if(['/api/customerotp','/api/customerverify','/api/profile'].includes(path)||(path==='/api/logout'&&body?.admin!==true&&(!authorized||body?.customer===true)))return await customers.route(path,req,res,send,body,customer)
  if(path==='/api/review'){

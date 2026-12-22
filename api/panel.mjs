@@ -1,3 +1,4 @@
+import {storage} from '../tenant.mjs'
 import {applyPolicy} from '../page-policy.mjs'
 import {waitUntil} from '@vercel/functions'
 import {get,put,list,BlobPreconditionFailedError} from '@vercel/blob'
@@ -8,7 +9,8 @@ import {Readable} from 'node:stream'
 import {bootstrapLogin,verifyBootstrapPassword} from '../admin-password.mjs'
 import {createApp} from '../engine.mjs'
 
-const file='fushar/state-v1.bin'
+const {prefix}=storage()
+const file=prefix+'state-v1.bin'
 const access='private'
 const key=Buffer.from(process.env.FUSHAR_STATE_KEY||'','hex')
 const MAX_ATTEMPTS=8
@@ -97,11 +99,11 @@ async function run(path,req,body,raw,memo){
    catch(error){cloud.checkpointError=error;throw error}
   }
   if(path==='/api/data'||path.startsWith('/backup/')){
-   const {blobs}=await list({prefix:'fushar/backups/'})
+   const {blobs}=await list({prefix:prefix+'backups/'})
    cloud.backups=blobs.map(b=>b.pathname.split('/').pop()).sort().reverse()
    if(path.startsWith('/backup/')){
     const name=path.split('/').pop()
-    if(cloud.backups.includes(name))writeFileSync(folder+'/'+name,await unpack(await get('fushar/backups/'+name,{access,useCache:false})))
+    if(cloud.backups.includes(name))writeFileSync(folder+'/'+name,await unpack(await get(prefix+'backups/'+name,{access,useCache:false})))
    }
   }
   const app=createApp(db,cloud)
@@ -116,7 +118,7 @@ async function run(path,req,body,raw,memo){
    await cloud.after?.()
   }
   if(code===200)for(const name of readdirSync(folder)){
-   if(!cloud.backups.includes(name))await put('fushar/backups/'+name,pack(readFileSync(folder+'/'+name)),options)
+   if(!cloud.backups.includes(name))await put(prefix+'backups/'+name,pack(readFileSync(folder+'/'+name)),options)
   }
   if(cloud.needsDrain&&path!=='/api/drain'&&path!=='/api/tick')scheduleAutomation()
   return [code,headers,value]

@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://fushar-sa.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="فشار"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://fushar-sa.com/"><meta property="og:title" content="متجر فشار"><meta property="og:description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. باقات شهر و3 و6 و12 شهر."><meta property="og:image" content="https://fushar-sa.com/assets/ftv/plans/12-months-projector.webp"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary"><script type="application/ld+json">/*SCHEMA*/</script>
 <!-- logo wordmark only: Alexandria subset for the letters of «فشار» -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&text=%D9%81%D8%B4%D8%A7%D8%B1&display=swap">
-<link rel="stylesheet" href="/assets/store.css?v=38"><link rel="preload" href="/admin/fonts.js" as="script">
+<link rel="stylesheet" href="/assets/store.css?v=39"><link rel="preload" href="/admin/fonts.js" as="script">
 <script id="th-font" async src="/admin/fonts.js"></script>
 <script>(()=>{const d=document.documentElement,done=()=>d.classList.add("th-ready"),ok=()=>[...document.fonts].some(f=>f.family.replace(/"/g,"")==="THd"&&f.status==="loaded");setTimeout(done,1500);if(document.fonts){document.fonts.addEventListener("loadingdone",()=>{if(ok())done()});if(ok())done()}else done()})()</script>
 
@@ -191,7 +191,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{seen=e.isIn
  <div class="ft-bt"><span id="foot" class="copyright-text"></span><span>أسماء المنصات والمسلسلات علامات تجارية لأصحابها. التقييمات من IMDb وقد تتغير.</span></div>
 </div></footer>
 
-<script src="/assets/cart.js?v=38"></script>
+<script src="/assets/cart.js?v=39"></script>
 <script>
 /* ============ CONFIG: edit here ============ */
 const CONFIG={
@@ -248,7 +248,7 @@ const P=[
 /* =========================================== */
 
 const AS=p=>(window.ASSETS&&window.ASSETS[p])||CONFIG.assets+'/'+p.split('/').pop().replace(/\.jpg$/,'.webp')+(p.endsWith('-poster.jpg')?'?v=art122':'');
-const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),RM=document.documentElement.dataset.fsMotion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fa=n=>String(n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const poster=(p,s)=>AS(p.id+'/'+s.s+'-poster.jpg');
@@ -275,7 +275,7 @@ if(document.readyState==='complete')requestAnimationFrame(go);else addEventListe
 /* ---------- data ---------- */
 const publicData=/*PUBLIC*/;
 </script>
-<script src="/assets/catalog.js?v=38"></script>
+<script src="/assets/catalog.js?v=39"></script>
 
 <div class="fs-bottom-nav tab2 mobile-bottom-bar" id="tab2" role="navigation" aria-label="التنقل">
 <a href="#top" data-t="top" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
@@ -292,7 +292,7 @@ const publicData=/*PUBLIC*/;
 <div id="acContent" hidden></div>
 </div></dialog>
 
-<script src="/assets/account.js?v=38"></script>
+<script src="/assets/account.js?v=39"></script>
 
 <script>(()=>{const g=document.getElementById('ftvPk');if(!g)return;const mark=()=>g.querySelectorAll('.fs-product-card').forEach(c=>{const b=!!c.querySelector('.fs-product-card__badge:not(.gift)');c.classList.toggle('best',b);if(b&&!c.querySelector('.ftv-assure')){const f=c.querySelector('.s-product-card-content-sub');if(f)f.insertAdjacentHTML('beforebegin','<p class="ftv-assure">تسليم فوري · ضمان كامل المدة · دعم واتساب</p>')}});mark();new MutationObserver(mark).observe(g,{childList:true})})()</script>
 <script>(()=>{const t=document.getElementById('tbCart'),n=document.getElementById('tbN'),c=document.getElementById('cartN');
@@ -335,5 +335,5 @@ const cn=document.getElementById('cartN');if(cn&&!RMx)new MutationObserver(()=>{
  }
 })()
 </script>
-<dialog class="fs-preview" id="peek" aria-label="معاينة"></dialog><script src="/assets/ui.js?v=38"></script><script src="/assets/layout.js?v=38"></script></body>
+<dialog class="fs-preview" id="peek" aria-label="معاينة"></dialog><script src="/assets/ui.js?v=39"></script><script src="/assets/layout.js?v=39"></script></body>
 </html>

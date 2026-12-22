@@ -600,6 +600,37 @@ a.waMini{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;b
 .fs-edit-row input[type=checkbox]{width:22px;height:22px;accent-color:#daff55}
 #fsControls button{min-width:44px;min-height:44px;margin:3px}
 #fsControls{min-width:0}
+#modal:has(.studio-stage){width:min(1440px,97vw);max-height:94dvh;padding:16px}
+#editor:has(.studio-stage){display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:12px}
+#editor:has(.studio-stage)>h2,#editor:has(.studio-stage)>p{margin:0;grid-column:1}
+#fsControls{grid-column:1;grid-row:3;max-height:72dvh;overflow:auto;border:1px solid #44385f;border-radius:16px;padding:12px;margin:0}
+.fs-theme-picker details{grid-column:1/-1}
+.fs-theme-picker details label{display:block}
+.studio-tools select{min-width:0;max-width:145px;min-height:44px}
+#fsControls legend{font-weight:bold;padding:4px 12px}
+.studio-stage{grid-column:2;grid-row:3;height:72dvh;position:relative;overflow:hidden;background:#100e1c;border-radius:16px}
+.studio-stage iframe{position:absolute;top:0;left:50%;translate:-50% 0;transform-origin:top center;border:none;max-width:none}
+.studio-tools{grid-column:2;grid-row:1/3;align-self:center}
+.studio-tools,.studio-actions,.studio-catalog{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#editor .studio-tools button,#fsControls .studio-actions button,#fsControls .studio-catalog button{flex:1 0 auto;width:auto;min-height:44px;padding:6px 10px;margin:0}
+#editor .studio-tools button[aria-pressed=true]{background:#daff55;color:#131124}
+#fsControls .studio-actions{margin-bottom:14px}
+#fsControls .studio-catalog select{flex:1;width:120px}
+#fsControls .studio-catalog h3{width:100%;margin:8px 0}
+#fsControls details{min-width:0;flex:1}
+#fsControls summary{cursor:pointer;min-height:44px;padding:10px 0;overflow-wrap:anywhere}
+#fsControls .fs-edit-row>button{flex:0 0 44px;width:44px;padding:0}#fsControls .fs-edit-row:has(details[open]){display:block}
+#fsControls .fs-edit-row details button{width:auto}
+#fsControls :is(select,input:not([type=checkbox]),textarea){max-width:100%;min-height:44px;font-size:16px}
+@media(max-width:820px){
+ #editor:has(.studio-stage){display:flex;flex-direction:column;gap:6px}
+ #modal:has(.studio-stage){padding:10px}
+ #fsControls{max-height:none;overflow:visible;padding:8px}
+ .studio-stage{order:-1;height:35dvh}
+ .studio-tools select{order:1;max-width:none;width:100%}
+ .studio-tools{order:-2;width:100%}
+ #editor .studio-tools button{font-size:13px;padding:3px 5px}
+}
 .fs-theme-picker>div,.fs-theme-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fs-theme-picker>div,.fs-theme-picker small,.fs-theme-picker h3{grid-column:1/-1}
 .fs-theme-picker label{min-width:0;font-size:14px}
@@ -1167,22 +1198,220 @@ async function editLayout(){
  }
  let state
  try{state=await request('design')}catch{return notice('تعذر فتح محرر الصفحة')}
- let pending=false
- const draw=()=>{
-  const layout=structuredClone(state.draft||state.live)
+ let pending=false,timer,observer,viewWidth=390
+ const past=[],future=[]
+ const stop=()=>{clearTimeout(timer);observer?.disconnect()}
+ modal.addEventListener('close',stop,{once:true})
+ const draw=(source,modified=false)=>{
+  clearTimeout(timer)
+  const layout=structuredClone(source||state.draft||state.live)
   editor.innerHTML='<h2>تصميم الصفحة الرئيسية</h2><p role="status"></p><fieldset id="fsControls"><legend>ثيم المتجر</legend><div id="fsRows"></div></fieldset>'
   editor.onsubmit=e=>e.preventDefault()
   const form=editor.querySelector('#fsControls'),rows=form.firstElementChild.nextElementSibling,msg=editor.querySelector('[role=status]')
   let dirty=false
   msg.textContent=state.draft?'تعدّل مسودة غير منشورة':'الإصدار الحالي '+state.revision
-  const change=()=>{dirty=true;publish.disabled=true;msg.textContent='تعديلات غير محفوظة'}
+  let snapshot=structuredClone(layout)
+  function schedule(){
+   dirty=true;publish.disabled=true;msg.textContent='تعديلات غير محفوظة'
+   clearTimeout(timer)
+   timer=setTimeout(()=>{if(form.isConnected&&modal.open&&!pending)execute('save',{},true)},1600)
+  }
+  const change=()=>{
+   past.push(snapshot)
+   if(past.length>30)past.shift()
+   snapshot=structuredClone(layout);future.length=0
+   undo.disabled=false;redo.disabled=true
+   schedule()
+  }
   const el=(p,t,text='')=>{const n=document.createElement(t);n.textContent=text;p.append(n);return n}
   const btn=(p,title,fn)=>{const b=el(p,'button',title);b.type='button';b.onclick=fn;return b}
   const {presets,choices}=state.options
+  const {types,destinations}=state.options
+  layout.blocks??=[]
+  layout.pages??=[]
+  layout.css??=''
+  const tools=el(editor,'div');tools.className='studio-tools'
+  form.before(tools)
+  const undo=btn(tools,'تراجع',()=>{if(!pending&&past.length){future.push(layout);draw(past.pop(),true)}})
+  const redo=btn(tools,'إعادة',()=>{if(!pending&&future.length){past.push(layout);draw(future.pop(),true)}})
+  undo.disabled=!past.length;redo.disabled=!future.length
+  const stage=el(editor,'div');stage.className='studio-stage'
+  const position=el(tools,'select')
+  position.ariaLabel='الانتقال في المعاينة'
+  function jump(){
+   const doc=preview.contentDocument
+   const target=doc?.querySelector('[data-section="'+position.value+'"]')
+   if(target)target.scrollIntoView({block:'start',behavior:'instant'})
+   else preview.contentWindow?.scrollTo(0,0)
+  }
+  position.onchange=jump
+  const preview=el(stage,'iframe')
+  preview.onload=jump
+  preview.title='معاينة واجهة المتجر'
+  preview.src='/api/designpreview'
+  function resize(){
+   const scale=Math.min(1,stage.clientWidth/viewWidth,stage.clientHeight/(viewWidth===390?844:900))||1
+   preview.style.width=viewWidth+'px'
+   preview.style.height=Math.max(viewWidth===390?844:900,Math.ceil(stage.clientHeight/scale))+'px'
+   preview.style.transform='scale('+scale+')'
+  }
+  observer?.disconnect()
+  observer=new ResizeObserver(resize);observer.observe(stage)
+  for(const [label,w] of [['جوال',390],['تابلت',768],['كمبيوتر',1440]]){
+   const b=btn(tools,label,()=>{
+    viewWidth=w
+    for(const item of tools.querySelectorAll('[data-width]'))item.setAttribute('aria-pressed',String(Number(item.dataset.width)===w))
+    resize()
+   })
+   b.dataset.width=w;b.setAttribute('aria-pressed',String(w===viewWidth))
+  }
+  const group=el(form,'details');group.className='studio-shelf';rows.before(group)
+  el(group,'summary','ثيماتي والإصدارات السابقة')
+  const name=el(group,'input');name.placeholder='اسم نسخة التصميم';name.maxLength=48
+  btn(group,'حفظ نسخة مستقلة',()=>{if(name.value.trim())execute('copy',{name:name.value.trim()});else name.focus()})
+  for(const c of state.copies||[]){
+   const row=el(group,'div');el(row,'b',c.name)
+   btn(row,'فتح كمسودة',()=>execute('load',{source:c.id}))
+   btn(row,'حذف النسخة',()=>execute('remove',{source:c.id}))
+  }
+  for(const h of state.history||[]){
+   btn(group,'استرجاع كمسودة · '+presets[h.layout.theme||'classic'].name+' · '+h.revision+' · '+new Date(h.at).toLocaleDateString('ar-SA'),()=>execute('recover',{source:h.revision}))
+  }
+  const css=el(el(group,'label','CSS مقيّد للألوان داخل الرئيسية'),'textarea')
+  css.placeholder='--fs-accent:#DAFF55; --fs-panel:#1A1631; --fs-title:#F8F7FF'
+  css.dir='ltr';css.maxLength=999;css.value=layout.css
+  css.oninput=()=>{layout.css=css.value;change()}
+  async function uploadPicture(f){
+     if(f.type!=='image/png'||f.size>=1300000)throw Error('اختر ملف PNG أصغر من 1.3 ميجابايت')
+     const bitmap=await createImageBitmap(f);bitmap.close()
+     const jpg=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(f)})
+     const {url}=await request('image',{jpg,library:true,name:f.name})
+     if(!state.media.some(item=>item.url===url)){
+      state.media.unshift({name:f.name,url})
+      for(const menu of form.querySelectorAll('select[data-media]'))menu.add(new Option(f.name,url),1)
+     }
+     return url
+  }
+  const library=el(group,'div')
+  const upload=el(el(library,'label','رفع صورة للمكتبة · PNG تحت 1.3 ميجابايت'),'input')
+  upload.type='file';upload.accept='image/png';upload.dataset.library='1'
+  upload.onchange=async()=>{
+   try{
+    pending=form.disabled=true
+    await uploadPicture(upload.files[0])
+    msg.textContent='أضيفت الصورة إلى المكتبة'
+    upload.value=''
+   }catch{msg.textContent='تعذّر إضافة الصورة إلى المكتبة'}
+   finally{pending=form.disabled=false;if(dirty)schedule()}
+  }
+  const pages=el(form,'details')
+  pages.className='studio-shelf'
+  rows.before(pages)
+  el(pages,'summary','صفحات الهبوط والتصنيفات والقوائم')
+  const collection=el(pages,'div')
+  function drawPages(active){
+   collection.replaceChildren()
+   layout.pages.forEach((item,index)=>{
+    const pane=el(collection,'details')
+    pane.open=index===active
+    const title=el(pane,'summary',item.title)
+    const field=(key,label,tag,choices)=>{
+     const control=el(el(pane,'label',label),tag)
+     if(choices)for(const [id,text] of Object.entries(choices))control.add(new Option(text,id))
+     control.value=item[key]
+     control.oninput=()=>{
+      item[key]=control.value
+      if(key==='title')title.textContent=item.title
+      if(key==='slug')url.textContent='/#landing-'+item.slug
+      change()
+     }
+     return control
+    }
+    field('title','عنوان الصفحة','input').maxLength=56
+    field('slug','اسم الرابط بالإنجليزية','input').maxLength=33
+    const url=el(pane,'code','/#landing-'+item.slug);url.dir='ltr'
+    field('text','المحتوى','textarea').maxLength=1600
+    field('kind','التنسيق','select',{landing:'صفحة هبوط',category:'تصنيف',policy:'نص سياسة إضافية'})
+    field('menu','موقع الرابط','select',{footer:'الفوتر',both:'تحت البنر وفي الفوتر',direct:'الرابط المباشر فقط'})
+    const image=field('image','صورة اختيارية من المكتبة','select',{'':'بدون صورة',...Object.fromEntries(state.media.map(x=>[x.url,x.name]))})
+    image.dataset.media='landing'
+    el(pane,'p','الباقات المرتبطة')
+    ;['شهر','3 أشهر','6 أشهر','سنة','سنة و3 أشهر'].forEach((label,i)=>{
+     const input=el(el(pane,'label',label),'input')
+     input.type='checkbox';input.checked=item.plans.includes(i)
+     input.onchange=()=>{item.plans=input.checked?[...item.plans,i]:item.plans.filter(n=>n!==i);change()}
+    })
+    btn(pane,'عرض المحفوظ',()=>{
+     if(dirty||!state.draft){msg.textContent='احفظ مسودة أولاً';return}
+     window.open('/api/designpreview#landing-'+item.slug,'_blank','noopener')
+    })
+    btn(pane,'حذف الصفحة',()=>{layout.pages.splice(index,1);change();drawPages()})
+   })
+  }
+  drawPages()
+  btn(pages,'إضافة صفحة',()=>{
+   if(layout.pages.length>=8){msg.textContent='الحد 8 صفحات';return}
+   layout.pages.push({title:'صفحة جديدة',text:'',kind:'landing',menu:'footer',image:'',slug:'page-'+crypto.randomUUID().slice(0,8),plans:[]})
+   drawPages(layout.pages.length-1);change()
+  })
+  const catalog=el(form,'div');catalog.className='studio-catalog'
+  rows.before(catalog)
+  const type=el(catalog,'select');type.ariaLabel='مكتبة العناصر'
+  for(const [key,label] of Object.entries(types))type.add(new Option(label,key))
+  const insert=(source)=>{
+   if(layout.blocks.length>=24){msg.textContent='الحد 24 عنصرًا إضافيًا';return}
+   const id='block-'+crypto.randomUUID()
+   const item=source?{...structuredClone(source),id}:{id,type:type.value,title:types[type.value],body:'',device:'all',url:'#shop',images:Array(state.options.mediaCount[type.value]||0).fill(''),end:'',plan:0}
+   layout.blocks.push(item)
+   layout.order.splice(source?layout.order.indexOf(source.id)+1:0,0,id)
+   change();render(id)
+  }
+  btn(catalog,'إضافة عنصر',()=>insert())
+  function fields(row,item,active){
+   const panel=el(row,'details');panel.open=active===item.id
+   el(panel,'summary',item.title||types[item.type])
+   const text=(key,label,tag='input')=>{
+    const input=el(el(panel,'label',label),tag)
+    input.value=item[key];input.maxLength=key==='title'?90:400
+    input.oninput=()=>{
+     item[key]=input.value
+     if(key==='title')panel.querySelector('summary').textContent=item.title||types[item.type]
+     change()
+    }
+    return input
+   }
+   text('title','العنوان')
+   if(item.type!=='divider')text('body',['steps','trust'].includes(item.type)?'كل بند في سطر':'النص','textarea')
+   const choose=(key,title,options)=>{
+    const select=el(el(panel,'label',title),'select')
+    for(const [v,label] of Object.entries(options))select.add(new Option(label,v,false,v===String(item[key])))
+    select.onchange=()=>{item[key]=key==='plan'?Number(select.value):select.value;change()}
+   }
+   choose('device','العرض',{all:'جميع الأجهزة',phone:'جوال',desktop:'تابلت وكمبيوتر'})
+   if(item.images.length||['stories','posters','callout','announcement'].includes(item.type))choose('url','الوجهة',destinations)
+   if(item.type==='plan')choose('plan','الباقة',['شهر','3 أشهر','6 أشهر','سنة','سنة و3 شهور'])
+   if(item.type==='countdown')text('end','النهاية بتوقيت الرياض').type='datetime-local'
+   item.images.forEach((src,i)=>{
+    const menu=el(el(panel,'label','صورة '+(i+1)+' · من مكتبة البنرات'),'select')
+    menu.dataset.media='block'
+    menu.add(new Option('اختر صورة',''))
+    for(const m of state.media)menu.add(new Option(m.name,m.url,false,src===m.url))
+    menu.onchange=()=>{item.images[i]=menu.value;change()}
+   })
+   btn(panel,'تكرار',()=>insert(item))
+   btn(panel,'حذف العنصر',()=>{
+    layout.order=layout.order.filter(k=>k!==item.id)
+    layout.blocks=layout.blocks.filter(x=>x.id!==item.id)
+    change();render()
+   })
+  }
+
   const controls=el(form,'div');controls.className='fs-theme-picker'
   rows.before(controls)
   const themes=el(controls,'div')
   const inputs={}
+  const advanced=el(controls,'details')
+  el(advanced,'summary','الصفحات والأجهزة والحركة')
   function sync(){
    for(const b of themes.children)b.setAttribute('aria-pressed',String(b.dataset.theme===layout.theme))
    for(const [key,input] of Object.entries(inputs)){
@@ -1193,15 +1422,20 @@ async function editLayout(){
   layout.theme??='classic'
   for(const [id,preset] of Object.entries(presets)){
    const button=btn(themes,preset.name,()=>{
+    if(state.installed?.[id]&&layout.theme!==id){
+     if(dirty&&!confirm('فتح تصميم آخر واستبدال التغييرات غير المحفوظة؟'))return
+     const previous=state.installed[id].layout
+     past.push(structuredClone(layout));future.length=0;draw(previous,true);return
+    }
     layout.theme=id
-    for(const k of Object.keys(choices))layout[k]=preset[k]??'auto'
+    for(const k of Object.keys(choices))layout[k]=preset[k]??Object.keys(choices[k][1])[0]
     sync();change()
    })
    button.dataset.theme=id
   }
   for(const [key,[label,values]] of Object.entries(choices)){
-   layout[key]??=presets[layout.theme][key]??'auto'
-   const select=inputs[key]=el(el(controls,'label',label),'select')
+   layout[key]??=presets[layout.theme][key]??Object.keys(values)[0]
+   const select=inputs[key]=el(el(['card','header','footer','desktopCols','mobileCols','accent'].includes(key)?controls:advanced,'label',label),'select')
    select.dataset.setting=key
    const numeric=Array.isArray(values)
    for(const [v,text] of numeric?values.map(n=>[n,n]):Object.entries(values))select.add(new Option(text,v))
@@ -1212,25 +1446,37 @@ async function editLayout(){
    }
   }
   sync()
-  el(controls,'small','اختيار ثيم يعيد ضبط شكل البطاقات والأعمدة والألوان. البنر المرفوع له الأولوية.')
-  el(controls,'h3','ترتيب الأقسام')
+  controls.append(advanced)
+  el(controls,'small','يُفتح آخر تصميم محفوظ لكل ثيم. إعادة اختيار الثيم الحالي تستعيد إعدادات مظهره. البنر المرفوع له الأولوية.')
+  form.insertBefore(controls,group)
+  el(catalog,'h3','ترتيب الأقسام')
   const move=(a,b)=>{
    if(a<0||b<0||b>=layout.order.length||a===b)return
    layout.order.splice(b,0,layout.order.splice(a,1)[0]);change();render()
   }
-  function render(){
+  function render(active){
+   const current=active||position.value
+   position.replaceChildren(new Option('البنر الرئيسي',''))
+   for(const id of layout.order)if(!layout.disabled.includes(id)){
+    const label=state.sections[id]||layout.blocks.find(b=>b.id===id)?.title
+    position.add(new Option(label,id,false,id===current))
+   }
    rows.replaceChildren()
    layout.order.forEach((key,i)=>{
     const row=el(rows,'div');row.className='fs-edit-row';row.draggable=true
     row.ondragstart=e=>e.dataTransfer.setData('text/plain',key)
     row.ondragover=e=>e.preventDefault()
     row.ondrop=e=>{e.preventDefault();move(layout.order.indexOf(e.dataTransfer.getData('text/plain')),i)}
+    const item=layout.blocks.find(x=>x.id===key)
+    if(item)fields(row,item,active)
+    else{
     const label=el(row,'label',state.sections[key])
     const check=el(label,'input');check.type='checkbox';check.checked=!layout.disabled.includes(key);check.disabled=state.required.includes(key)
     check.onchange=()=>{layout.disabled=check.checked?layout.disabled.filter(k=>k!==key):[...layout.disabled,key];change()}
+    }
     for(const [dir,name] of [[-1,'رفع'],[1,'خفض']]){
      const b=btn(row,dir<0?'↑':'↓',()=>move(i,i+dir))
-     b.disabled=i+dir<0||i+dir>=layout.order.length;b.ariaLabel=name+' '+state.sections[key]
+     b.disabled=i+dir<0||i+dir>=layout.order.length;b.ariaLabel=name+' '+(item?.title||state.sections[key])
     }
    })
   }
@@ -1259,14 +1505,7 @@ async function editLayout(){
     const f=file.files[0];if(!f)return
     pending=form.disabled=true
     try{
-     if(f.type!=='image/png'||f.size>=1300000)throw Error('اختر ملف PNG أصغر من 1.3 ميجابايت')
-     const bitmap=await createImageBitmap(f);bitmap.close()
-     const jpg=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(f)})
-     const {url}=await request('image',{jpg,library:true,name:f.name})
-     if(!state.media.some(item=>item.url===url)){
-      state.media.unshift({name:f.name,url})
-      for(const menu of form.querySelectorAll('select[data-media]'))menu.add(new Option(f.name,url),1)
-     }
+     const url=await uploadPicture(f)
      layout[key]=url;picture();change()
     }catch{msg.textContent='تعذّر رفع الصورة. تحقق من الصيغة والحجم.'}
     finally{pending=form.disabled=false}
@@ -1275,14 +1514,23 @@ async function editLayout(){
   }
   const alt=el(el(form,'label','وصف البنر لقارئ الشاشة'),'input');alt.maxLength=160;alt.value=layout.alt
   alt.oninput=()=>{layout.alt=alt.value;change()}
-  async function execute(action){
-   if(pending)return
-   if(action!=='save'&&!confirm(({restore:'استعادة التصميم السابق وإزالة المسودة؟',publish:'نشر المسودة للزوار؟',discard:'حذف المسودة؟'})[action]))return
+  async function execute(action,extra={},auto=false){
+   if(pending||!form.isConnected)return
+   if(!['save','copy'].includes(action)&&!confirm(({recover:'استبدال المسودة بالإصدار المختار؟',remove:'حذف النسخة؟',load:'استبدال المسودة بالنسخة؟',restore:'استعادة التصميم السابق وإزالة المسودة؟',publish:'نشر المسودة للزوار؟',discard:'حذف المسودة؟'})[action]))return
    pending=form.disabled=true
    try{
-    const result=await request('design',{action,revision:state.revision,layout})
+    clearTimeout(timer)
+    const result=await request('design',{action,revision:state.revision,layout,...extra})
     Object.assign(state,result)
-    if(form.isConnected){draw();notice('تم تحديث التصميم')}
+    if(!form.isConnected)return
+    if(auto){
+     dirty=false;publish.disabled=false;msg.textContent='حُفظت مسودة غير منشورة'
+     preview.src='/api/designpreview?v='+state.revision
+    }else{
+     if(action==='copy'||action==='remove')draw(layout,dirty)
+     else{past.length=0;future.length=0;draw()}
+     notice('تم تحديث التصميم')
+    }
    }catch(e){msg.textContent=e.message}
    finally{pending=form.disabled=false}
   }
@@ -1291,6 +1539,10 @@ async function editLayout(){
   const publish=btn(form,'نشر المسودة',()=>execute('publish'));publish.disabled=!state.draft
   if(state.draft)btn(form,'حذف المسودة',()=>execute('discard'))
   if(state.previous)btn(form,'استعادة الإصدار السابق',()=>execute('restore'))
+  const actions=el(form,'div');actions.className='studio-actions'
+  for(const button of form.querySelectorAll(':scope > button'))actions.append(button)
+  form.prepend(actions)
+  if(modified)schedule()
  }
  draw();modal.showModal();modal.scrollTop=0
 }
