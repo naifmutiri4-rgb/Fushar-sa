@@ -1,8 +1,7 @@
 /* ==========================================================================
    FUSHAR TV — Agent 5: Admin Dashboard Controller (FS App Shell -> Fushar)
-   Connects gracefully to /api/data when authenticated; saves CMS overrides
-   (poem, reviews hidden-by-default toggle, tonight wheel, theme preset)
-   to localStorage for immediate live preview without altering DB schema.
+   Connects to /api/data and /api/record when authenticated while keeping
+   localStorage overrides for instant preview and clean fallback states.
    ========================================================================== */
 (() => {
   const CMS_KEY = 'fs_v2_cms_override';
@@ -37,6 +36,8 @@
   ];
 
   let cmsConfig = null;
+  let liveOrders = DEFAULT_ORDERS;
+  let backendConnected = false;
   let currentSection = 'overview';
   let currentViewState = 'ready'; // ready | loading | empty | error
   let searchQuery = '';
@@ -62,10 +63,7 @@
   }
 
   function saveOverrides(patch) {
-    const merged = {
-      ...loadOverrides(),
-      ...patch
-    };
+    const merged = deepMerge(loadOverrides(), patch);
     try {
       localStorage.setItem(CMS_KEY, JSON.stringify(merged));
     } catch {
@@ -84,6 +82,72 @@
       }
     }
     return out;
+  }
+
+  function normalizeStatus(rawStatus) {
+    const s = String(rawStatus || '').toLowerCase();
+    if (s.includes('paid') || s.includes('مدفوع') || s.includes('done')) {
+      return { status: 'paid', statusLabel: 'مدفوع' };
+    }
+    if (s.includes('activ') || s.includes('تفعيل')) {
+      return { status: 'activating', statusLabel: 'بانتظار تفعيل' };
+    }
+    if (s.includes('cancel') || s.includes('ملغي')) {
+      return { status: 'cancelled', statusLabel: 'ملغي' };
+    }
+    return { status: 'pending', statusLabel: 'بانتظار التأكيد' };
+  }
+
+  async function fetchBackendData() {
+    try {
+      const res = await fetch('/api/data', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = Array.isArray(data?.orders)
+        ? data.orders
+        : Array.isArray(data?.records?.orders)
+          ? data.records.orders
+          : null;
+      if (rows && rows.length > 0) {
+        liveOrders = rows.map((row, idx) => {
+          const st = normalizeStatus(row.status);
+          return {
+            id: String(row.id || row.orderId || `FS-${9000 + idx}`),
+            customer: String(row.customer || row.customerName || 'عميل فشار'),
+            plan: String(row.plan || row.planName || 'باقة فشار TV'),
+            amount: Number(row.amount ?? row.total ?? 0),
+            status: st.status,
+            statusLabel: st.statusLabel,
+            time: String(row.time || row.createdAt || 'مباشر')
+          };
+        });
+        backendConnected = true;
+      }
+      if (data?.cms && typeof data.cms === 'object') {
+        cmsConfig = deepMerge(cmsConfig, data.cms);
+        backendConnected = true;
+      }
+    } catch {
+      // Offline/unauthenticated preview stays on local fallback safely.
+    }
+  }
+
+  async function postRecord(type, payload) {
+    try {
+      const res = await fetch('/api/record', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, payload })
+      });
+      if (res.ok) {
+        backendConnected = true;
+        return true;
+      }
+    } catch {
+      // Keep local override when backend route is unreachable.
+    }
+    return false;
   }
 
   function setupSidebarDrawer() {
@@ -203,7 +267,18 @@
       actBtn.type = 'button';
       actBtn.className = 'fs-btn fs-btn--secondary fs-btn--sm';
       actBtn.textContent = order.status === 'pending' ? 'تأكيد الدفع' : order.status === 'activating' ? 'تسليم كود' : 'عرض';
-      actBtn.addEventListener('click', () => toast(`تم فتح إجراء الطلب ${order.id}`));
+      actBtn.addEventListener('click', async () => {
+        if (order.status === 'pending' || order.status === 'activating') {
+          const nextStatus = order.status === 'pending' ? 'activating' : 'paid';
+          const ok = await postRecord('order_status', { id: order.id, status: nextStatus });
+          order.status = nextStatus;
+          order.statusLabel = nextStatus === 'paid' ? 'مدفوع' : 'بانتظار تفعيل';
+          toast(ok ? `تم تحديث الطلب ${order.id} على الخادم` : `تم تحديث الطلب ${order.id} محلياً`);
+          renderWorkspace();
+          return;
+        }
+        toast(`تم فتح إجراء الطلب ${order.id}`);
+      });
       tdAct.appendChild(actBtn);
 
       tr.append(tdId, tdCust, tdPlan, tdAmt, tdStatus, tdTime, tdAct);
@@ -241,11 +316,12 @@
   }
 
   function renderOverview(container) {
-    // Collapsible readiness checklist
     const readiness = document.createElement('details');
     readiness.className = 'fs-readiness';
     const sum = document.createElement('summary');
-    sum.textContent = 'جاهزية متجر فشار — 4 من 4 خطوات مكتملة (اضغط للطي أو العرض)';
+    sum.textContent = backendConnected
+      ? 'جاهزية متجر فشار — متصل بـ /api/data و/api/record (اضغط للطي أو العرض)'
+      : 'جاهزية متجر فشار — 4 من 4 خطوات مكتملة · وضع المعاينة المحلية (اضغط للطي أو العرض)';
     const rList = document.createElement('div');
     rList.className = 'fs-readiness__list';
     [
@@ -262,12 +338,11 @@
     readiness.append(sum, rList);
     container.appendChild(readiness);
 
-    // 4 Compact KPI Cards
     const kpiGrid = document.createElement('div');
     kpiGrid.className = 'fs-kpi-grid';
     [
       { label: 'مبيعات اليوم', value: '1,485 ر.س.', delta: '+18% مقارنة بأمس' },
-      { label: 'عدد الطلبات اليوم', value: '21 طلب', delta: '+4 طلبات جديدة' },
+      { label: 'عدد الطلبات اليوم', value: `${liveOrders.length} طلب`, delta: 'مزامنة مباشرة' },
       { label: 'متوسط قيمة الطلب', value: '70.7 ر.س.', delta: 'تركيز عالٍ على 6 أشهر و15 شهراً' },
       { label: 'الاشتراكات النشطة', value: '412 اشتراك', delta: '14 تجديداً خلال 7 أيام' }
     ].forEach((k) => {
@@ -287,7 +362,6 @@
     });
     container.appendChild(kpiGrid);
 
-    // "يحتاج إجراءك الآن"
     const actionPanel = document.createElement('section');
     actionPanel.className = 'fs-admin-panel';
     const actionHead = document.createElement('div');
@@ -296,11 +370,14 @@
     actionH2.textContent = 'يحتاج إجراءك الآن';
     actionHead.appendChild(actionH2);
 
+    const pendingCount = liveOrders.filter((o) => o.status === 'pending').length;
+    const activatingCount = liveOrders.filter((o) => o.status === 'activating').length;
+
     const actionGrid = document.createElement('div');
     actionGrid.className = 'fs-action-grid';
     [
-      { title: 'مدفوعات تنتظر تأكيدك', sub: 'حوالات أو تأكيد دفع يدوي', count: '2', target: 'orders' },
-      { title: 'طلبات تنتظر أكواداً / تفعيلاً', sub: 'مدفوعة وجاهزة للتسليم', count: '3', target: 'activations' },
+      { title: 'مدفوعات تنتظر تأكيدك', sub: 'حوالات أو تأكيد دفع يدوي', count: String(pendingCount), target: 'orders' },
+      { title: 'طلبات تنتظر أكواداً / تفعيلاً', sub: 'مدفوعة وجاهزة للتسليم', count: String(activatingCount), target: 'activations' },
       { title: 'طلبات لم يبدأ تجهيزها', sub: 'تحتاج مراجعة فورية', count: '1', target: 'orders' },
       { title: 'اشتراكات تقترب من الانتهاء', sub: 'تذكير تجديد خلال 3 أيام', count: '6', target: 'plans' }
     ].forEach((act) => {
@@ -324,7 +401,6 @@
     actionPanel.append(actionHead, actionGrid);
     container.appendChild(actionPanel);
 
-    // Split: Latest Orders + Top Selling Plans
     const split = document.createElement('div');
     split.className = 'fs-admin-split';
 
@@ -335,7 +411,7 @@
     const oh2 = document.createElement('h2');
     oh2.textContent = 'أحدث الطلبات';
     ordersHead.append(oh2, renderStateControls());
-    ordersPanel.append(ordersHead, renderOrdersTable(DEFAULT_ORDERS));
+    ordersPanel.append(ordersHead, renderOrdersTable(liveOrders));
 
     const plansPanel = document.createElement('section');
     plansPanel.className = 'fs-admin-panel';
@@ -465,9 +541,9 @@
     saveBtn.type = 'button';
     saveBtn.className = 'fs-btn fs-btn--primary';
     saveBtn.textContent = 'حفظ إعدادات المحتوى للمعاينة الحية';
-    saveBtn.addEventListener('click', () => {
+    saveBtn.addEventListener('click', async () => {
       const lines = poemArea.value.split('\n').map((s) => s.trim()).filter(Boolean);
-      saveOverrides({
+      const patch = {
         poem: {
           lines: lines.length ? lines : ['عن الملل لا تغشّى روحك ودارك', 'أزهم منصة فشار وودّع الضيقة'],
           signature: sigInput.value.trim() || 'شاعر منصة فشار'
@@ -475,8 +551,10 @@
         brand: {
           whatsappNumber: waInput.value.trim() || '966500000000'
         }
-      });
-      toast('تم الحفظ بنجاح — افتح «معاينة المتجر» لرؤية التعديل فوراً');
+      };
+      saveOverrides(patch);
+      const synced = await postRecord('cms_content', patch);
+      toast(synced ? 'تم الحفظ ومزامنته مع /api/record' : 'تم الحفظ محلياً — افتح «معاينة المتجر»');
     });
 
     panel.append(head, form, togglesWrap, saveBtn);
@@ -540,7 +618,10 @@
     publishNow.type = 'button';
     publishNow.className = 'fs-btn fs-btn--primary fs-btn--sm';
     publishNow.textContent = 'نشر فوري للمسودة';
-    publishNow.addEventListener('click', () => toast('تم حفظ النسخة النشطة (جاهز للربط مع /api/record)'));
+    publishNow.addEventListener('click', async () => {
+      const synced = await postRecord('cms_theme', { features: cmsConfig.features });
+      toast(synced ? 'تم نشر الثيم عبر /api/record' : 'تم حفظ النسخة النشطة محلياً');
+    });
 
     const rollback = document.createElement('button');
     rollback.type = 'button';
@@ -613,7 +694,7 @@
     const p = document.createElement('p');
     p.style.color = 'var(--admin-text-secondary)';
     p.textContent = subtitle;
-    panel.append(head, p, renderOrdersTable(DEFAULT_ORDERS));
+    panel.append(head, p, renderOrdersTable(liveOrders));
     container.appendChild(panel);
   }
 
@@ -672,7 +753,7 @@
         renderSimpleModule(container, 'الباقات والاشتراكات', 'إدارة الباقات الخمس (شهر، 3 أشهر، 6 أشهر، سنة، سنة + 3 أشهر هدية) وتجديدات العملاء.');
         break;
       default:
-        renderSimpleModule(container, SECTION_TITLES[currentSection], 'مرتبط مباشرة بمسارات /api/* الأصلية دون تغيير قاعدة البيانات أو صلاحيات المالك.');
+        renderSimpleModule(container, SECTION_TITLES[currentSection], 'مرتبط مباشرة بمسارات /api/data و/api/record دون تغيير قاعدة البيانات أو صلاحيات المالك.');
         break;
     }
   }
@@ -687,6 +768,7 @@
       cmsConfig = {};
     }
     cmsConfig = deepMerge(cmsConfig, loadOverrides());
+    await fetchBackendData();
 
     document.querySelectorAll('[data-admin-nav]').forEach((btn) => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.adminNav));

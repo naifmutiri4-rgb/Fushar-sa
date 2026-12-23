@@ -1,6 +1,7 @@
 /* ==========================================================================
    FUSHAR TV — Agent 3: Marquee, Filterable Library, Tonight Picker & 5 Plans
-   Safe DOM construction, native <dialog>, hooks cleanly to cart if available.
+   Safe DOM construction, native <dialog>, hooks cleanly into live cart.js
+   and catalog.js when available while preserving V2 fallback data.
    ========================================================================== */
 (() => {
   const CATEGORIES = [
@@ -227,10 +228,65 @@
     renderGrid();
   }
 
+  function resolveCatalogPlan(plan, idx) {
+    const catalog = window.FS_CATALOG || window.FusharCatalog || window.catalog || null;
+    const list = Array.isArray(catalog?.plans)
+      ? catalog.plans
+      : Array.isArray(catalog?.items)
+        ? catalog.items
+        : null;
+    if (!list) return plan;
+    const matched = list.find(
+      (entry) =>
+        (entry && plan.months && Number(entry.months) === Number(plan.months)) ||
+        (entry && plan.id && entry.id === plan.id)
+    ) || list[idx];
+    if (!matched || typeof matched !== 'object') return plan;
+    return {
+      ...plan,
+      id: matched.id || plan.id,
+      name: matched.name || matched.title || plan.name,
+      price: Number.isFinite(Number(matched.price)) ? Number(matched.price) : plan.price,
+      sku: matched.sku || matched.code || plan.sku || plan.id
+    };
+  }
+
+  function addPlanToLiveCart(plan) {
+    const cartApi = window.FSCart || window.FusharCart || window.cart || null;
+    if (cartApi && typeof cartApi.addItem === 'function') {
+      cartApi.addItem({
+        id: plan.id,
+        sku: plan.sku || plan.id,
+        name: plan.name,
+        price: plan.price,
+        months: plan.months,
+        qty: 1
+      });
+      if (typeof cartApi.open === 'function') cartApi.open();
+      return true;
+    }
+
+    const legacyBtn = document.querySelector(
+      `[data-ftv-add="${plan.index}"], [data-add-plan="${plan.id}"], #ftvPk`
+    );
+    if (legacyBtn && legacyBtn.tagName === 'BUTTON') {
+      legacyBtn.click();
+      return true;
+    }
+
+    const cartDrawer = document.querySelector('#cartDrawer, [data-cart-drawer], .fs-cart-drawer');
+    if (cartDrawer) {
+      cartDrawer.setAttribute('data-open', 'true');
+      cartDrawer.removeAttribute('hidden');
+      return true;
+    }
+    return false;
+  }
+
   function renderPlans(config) {
     const row1 = document.getElementById('fsPlansRow1');
     const row2 = document.getElementById('fsPlansRow2');
-    const plans = Array.isArray(config.plans) ? config.plans : [];
+    const rawPlans = Array.isArray(config.plans) ? config.plans : [];
     if (!row1 || !row2) return;
 
     row1.replaceChildren();
@@ -242,11 +298,12 @@
       'تسليم فوري ومتابعة حتى يشتغل'
     ];
 
-    plans.forEach((plan) => {
+    rawPlans.forEach((rawPlan, idx) => {
+      const plan = resolveCatalogPlan(rawPlan, idx);
       const card = document.createElement('article');
       card.className = 'fs-plan-v2 fs-plan-card fs-product-card';
       card.dataset.surface = plan.surface || 'white';
-      card.dataset.ftv = String(plan.index ?? 0);
+      card.dataset.ftv = String(plan.index ?? idx);
 
       const swirl = document.createElement('div');
       swirl.className = 'fs-plan-v2__swirl';
@@ -314,7 +371,7 @@
       const useDarkBtn = ['white', 'violet', 'lime'].includes(plan.surface);
       cta.className = `fs-btn fs-plan-v2__cta ${useDarkBtn ? 'fs-btn--dark' : 'fs-btn--primary'}`;
       cta.dataset.planId = plan.id;
-      cta.dataset.ftvAdd = String(plan.index ?? 0);
+      cta.dataset.ftvAdd = String(plan.index ?? idx);
       cta.textContent = `اختر ${plan.name}`;
       cta.addEventListener('click', () => {
         if (typeof window.fsSelectPlan === 'function') {
@@ -322,10 +379,8 @@
           return;
         }
         window.dispatchEvent(new CustomEvent('fs:plan-select', { detail: plan }));
-        // If running inside preview without live cart, redirect smoothly to main store checkout
-        if (window.location.pathname.includes('v2.html')) {
-          window.location.href = '/#shop';
-        }
+        if (addPlanToLiveCart(plan)) return;
+        window.location.href = `/#shop?plan=${encodeURIComponent(plan.id)}`;
       });
 
       card.append(swirl, top, name, priceRow, note, ul, cta);
