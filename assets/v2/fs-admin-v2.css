@@ -1,0 +1,671 @@
+/* ==========================================================================
+   FUSHAR TV — Agent 5: Admin Dashboard (FS Platform App Shell -> Fushar Only)
+   Calm daily operations palette (--admin-*), RTL logical properties only.
+   ========================================================================== */
+
+body.fs-admin-body {
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+body.fs-admin-body :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 2px;
+}
+
+/* App Shell Layout */
+.fs-admin-shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-block-size: 100svh;
+}
+
+@media (min-width: 1080px) {
+  .fs-admin-shell {
+    grid-template-columns: 272px minmax(0, 1fr);
+  }
+}
+
+/* RTL Sidebar */
+.fs-admin-sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--fs-z-drawer);
+  inline-size: 272px;
+  background-color: var(--admin-sidebar);
+  border-inline-end: 1px solid var(--admin-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  gap: 1rem;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform var(--fs-dur-modal) var(--fs-ease-drawer);
+}
+
+.fs-admin-sidebar[data-open="true"] {
+  transform: translateX(0);
+}
+
+@media (min-width: 1080px) {
+  .fs-admin-sidebar {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100svh;
+    transform: none;
+  }
+}
+
+.fs-admin-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-end: 0.9rem;
+  border-block-end: 1px solid var(--admin-border);
+}
+
+.fs-admin-brand__id {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fs-admin-brand__badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding-block: 0.15rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--admin-active-bg);
+  color: var(--admin-active-text);
+}
+
+.fs-admin-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fs-admin-nav-label {
+  padding-inline: 0.75rem;
+  margin-block-end: 0.2rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--admin-text-secondary);
+}
+
+.fs-admin-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding-inline: 0.75rem;
+  border-radius: var(--fs-radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--admin-text-secondary);
+  text-align: start;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--fs-dur-ui) var(--fs-ease-out),
+    color var(--fs-dur-ui) var(--fs-ease-out),
+    border-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-admin-nav-btn__lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.fs-admin-nav-btn[aria-current="page"] {
+  background-color: var(--admin-active-bg);
+  color: var(--admin-active-text);
+  border-color: var(--admin-active-border);
+}
+
+.fs-admin-nav-count {
+  padding-block: 0.1rem;
+  padding-inline: 0.45rem;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--admin-surface-2);
+  color: var(--admin-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-admin-nav-btn:hover:not([aria-current="page"]) {
+    background-color: var(--admin-surface-hover);
+    color: var(--admin-text);
+  }
+}
+
+/* Main Area + Compact Top Bar */
+.fs-admin-main {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.fs-admin-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--fs-z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 64px;
+  padding-block: 0.65rem;
+  padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+  background-color: var(--admin-surface);
+  border-block-end: 1px solid var(--admin-border);
+}
+
+.fs-admin-topbar__start,
+.fs-admin-topbar__end {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fs-admin-menu-trigger {
+  display: inline-flex;
+}
+
+@media (min-width: 1080px) {
+  .fs-admin-menu-trigger,
+  .fs-admin-close-sidebar {
+    display: none;
+  }
+}
+
+.fs-admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--admin-text);
+}
+
+.fs-admin-breadcrumb span {
+  color: var(--admin-text-secondary);
+  font-weight: 500;
+}
+
+.fs-admin-search {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-inline-size: 220px;
+  padding-inline: 0.75rem;
+  min-block-size: 38px;
+  border-radius: var(--fs-radius-sm);
+  background-color: var(--admin-bg);
+  border: 1px solid var(--admin-border-input);
+}
+
+.fs-admin-search input {
+  background: transparent;
+  border: 0;
+  inline-size: 100%;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+@media (min-width: 820px) {
+  .fs-admin-search {
+    display: inline-flex;
+  }
+}
+
+.fs-admin-avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--fs-radius-pill);
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-surface-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Workspace Body */
+.fs-admin-content {
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-inline-size: 1380px;
+  inline-size: 100%;
+}
+
+/* Readiness Strip (Collapsible) */
+.fs-readiness {
+  border-radius: var(--fs-radius-md);
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  padding: 1rem 1.2rem;
+}
+
+.fs-readiness summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.fs-readiness summary::-webkit-details-marker {
+  display: none;
+}
+
+.fs-readiness__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.7rem;
+  margin-block-start: 0.9rem;
+}
+
+.fs-readiness__item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--fs-radius-sm);
+  background-color: var(--admin-surface-2);
+  font-size: 0.84rem;
+}
+
+/* Compact KPI Grid */
+.fs-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 1rem;
+}
+
+.fs-kpi-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fs-kpi-card__label {
+  font-size: 0.82rem;
+  color: var(--admin-text-secondary);
+  font-weight: 600;
+}
+
+.fs-kpi-card__value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.fs-kpi-card__delta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--admin-status-paid-text);
+}
+
+/* Panels & Split Grid */
+.fs-admin-panel {
+  border-radius: var(--fs-radius-md);
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fs-admin-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.fs-admin-panel__head h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.fs-admin-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.2rem;
+}
+
+@media (min-width: 1120px) {
+  .fs-admin-split {
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+    align-items: start;
+  }
+}
+
+/* Action Needed Queue ("يحتاج إجراءك الآن") */
+.fs-action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.fs-action-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--fs-radius-sm);
+  background-color: var(--admin-surface-2);
+  border: 1px solid var(--admin-border);
+  text-align: start;
+  transition: border-color var(--fs-dur-ui) var(--fs-ease-out), transform var(--fs-dur-press) var(--fs-ease-out);
+}
+
+.fs-action-tile:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fs-action-tile:hover {
+    border-color: var(--admin-active-border);
+  }
+}
+
+.fs-action-tile__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.fs-action-tile__meta strong {
+  font-size: 0.88rem;
+}
+
+.fs-action-tile__meta span {
+  font-size: 0.78rem;
+  color: var(--admin-text-secondary);
+}
+
+.fs-action-tile__num {
+  min-inline-size: 34px;
+  block-size: 34px;
+  padding-inline: 0.55rem;
+  border-radius: var(--fs-radius-sm);
+  background-color: var(--admin-active-bg);
+  color: var(--admin-active-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+/* Calm Data Table */
+.fs-table-wrap {
+  overflow-x: auto;
+}
+
+.fs-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.fs-table th,
+.fs-table td {
+  text-align: start;
+  padding-block: 0.85rem;
+  padding-inline: 0.75rem;
+  border-block-end: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.fs-table th {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--admin-text-secondary);
+}
+
+/* Calm Status Badges */
+.fs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-block: 0.22rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--fs-radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.fs-badge--paid {
+  background-color: var(--admin-status-paid-bg);
+  color: var(--admin-status-paid-text);
+}
+
+.fs-badge--pending {
+  background-color: var(--admin-status-pending-bg);
+  color: var(--admin-status-pending-text);
+}
+
+.fs-badge--activating {
+  background-color: var(--admin-status-activating-bg);
+  color: var(--admin-status-activating-text);
+}
+
+.fs-badge--cancelled {
+  background-color: var(--admin-status-cancelled-bg);
+  color: var(--admin-status-cancelled-text);
+}
+
+/* Form Controls & Switches */
+.fs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.fs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fs-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.fs-input,
+.fs-textarea,
+.fs-select {
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding-block: 0.55rem;
+  padding-inline: 0.8rem;
+  border-radius: var(--fs-radius-sm);
+  background-color: var(--admin-bg);
+  border: 1px solid var(--admin-border-input);
+  color: var(--admin-text);
+  font-size: 0.9rem;
+}
+
+.fs-textarea {
+  min-block-size: 96px;
+  resize: vertical;
+  line-height: 1.8;
+}
+
+.fs-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--fs-radius-sm);
+  background-color: var(--admin-surface-2);
+  border: 1px solid var(--admin-border);
+}
+
+.fs-switch-row strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.fs-switch-row small {
+  color: var(--admin-text-secondary);
+  font-size: 0.8rem;
+}
+
+.fs-toggle {
+  inline-size: 48px;
+  block-size: 28px;
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--admin-border-input);
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-toggle::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  transition: transform var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-toggle[aria-checked="true"] {
+  background-color: #DAFF55;
+}
+
+.fs-toggle[aria-checked="true"]::after {
+  background-color: #131124;
+  transform: translateX(-20px);
+}
+
+/* Theme Preset Cards (مشهد / ورق / مدرج) */
+.fs-theme-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+}
+
+.fs-theme-preset {
+  padding: 1rem;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--admin-surface-2);
+  border: 1px solid var(--admin-border);
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fs-theme-preset[aria-pressed="true"] {
+  border-color: var(--admin-active-border);
+  box-shadow: inset 0 0 0 1px var(--admin-active-border);
+}
+
+.fs-theme-swatches {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.fs-theme-swatches i {
+  display: block;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 6px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+}
+
+/* Skeleton, Empty & Error States */
+.fs-skeleton-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fs-skeleton-bar {
+  block-size: 42px;
+  border-radius: var(--fs-radius-sm);
+  background: linear-gradient(90deg, var(--admin-surface-2) 25%, var(--admin-surface-hover) 50%, var(--admin-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: fs-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes fs-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.fs-state-box {
+  padding: 2.25rem 1.5rem;
+  border-radius: var(--fs-radius-md);
+  border: 1px dashed var(--admin-border-input);
+  background-color: var(--admin-bg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fs-state-box p {
+  color: var(--admin-text-secondary);
+  font-size: 0.9rem;
+  max-inline-size: 44ch;
+}
+
+/* Toast Notification */
+.fs-admin-toast {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 1.25rem;
+  z-index: var(--fs-z-modal);
+  padding: 0.75rem 1.15rem;
+  border-radius: var(--fs-radius-sm);
+  background-color: #DAFF55;
+  color: #131124;
+  font-weight: 700;
+  font-size: 0.86rem;
+  box-shadow: var(--admin-shadow);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity var(--fs-dur-ui) var(--fs-ease-out), transform var(--fs-dur-ui) var(--fs-ease-out);
+}
+
+.fs-admin-toast[data-show="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}

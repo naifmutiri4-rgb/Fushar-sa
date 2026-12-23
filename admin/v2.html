@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>لوحة إدارة فشار TV — FS Shell</title>
+  <script src="/assets/v2/fs-theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/assets/v2/fs-tokens.css">
+  <link rel="stylesheet" href="/assets/v2/fs-base.css">
+  <link rel="stylesheet" href="/assets/v2/fs-storefront.css">
+  <link rel="stylesheet" href="/assets/v2/fs-admin-v2.css">
+</head>
+<body class="fs-admin-body">
+  <a class="fs-skip-link" href="#fsAdminWorkspace">تخطَّ إلى محتوى اللوحة</a>
+
+  <div class="fs-drawer-backdrop" id="fsAdminBackdrop" data-open="false"></div>
+
+  <div class="fs-admin-shell">
+    <aside class="fs-admin-sidebar" id="fsAdminSidebar" data-open="false" aria-label="قائمة لوحة إدارة فشار">
+      <div class="fs-admin-brand">
+        <div class="fs-admin-brand__id">
+          <span class="fs-brand-link__mark" aria-hidden="true">
+            <svg><use href="/assets/v2/fs-icons.svg#fs-logo-mark"/></svg>
+          </span>
+          <div>
+            <strong>فشار TV</strong>
+            <div><span class="fs-admin-brand__badge">إدارة المتجر</span></div>
+          </div>
+        </div>
+        <button type="button" class="fs-icon-btn fs-admin-close-sidebar" id="fsAdminCloseSidebar" aria-label="إغلاق القائمة الجانبية">
+          <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-close"/></svg>
+        </button>
+      </div>
+
+      <nav class="fs-admin-nav-group" aria-label="التشغيل اليومي">
+        <span class="fs-admin-nav-label">التشغيل اليومي</span>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="overview" aria-current="page">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-home"/></svg>الرئيسية</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="orders">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-receipt"/></svg>الطلبات والمدفوعات</span>
+          <span class="fs-admin-nav-count fs-num">2</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="plans">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-layers"/></svg>الباقات والاشتراكات</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="activations">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-key"/></svg>التفعيلات والأكواد</span>
+          <span class="fs-admin-nav-count fs-num">3</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="customers">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-users"/></svg>العملاء</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="coupons">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-tag"/></svg>الكوبونات والتقييمات</span>
+        </button>
+      </nav>
+
+      <nav class="fs-admin-nav-group" aria-label="الواجهة والتصميم">
+        <span class="fs-admin-nav-label">الواجهة والتصميم</span>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="content">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-image"/></svg>المحتوى البصري والقصيدة</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="themes">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-palette"/></svg>الثيمات وتصميم المتجر</span>
+        </button>
+      </nav>
+
+      <nav class="fs-admin-nav-group" aria-label="الإدارة والحوكمة">
+        <span class="fs-admin-nav-label">الإدارة والحوكمة</span>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="team">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-shield"/></svg>الفريق والصلاحيات</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="activity">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-activity"/></svg>سجل النشاط</span>
+        </button>
+        <button type="button" class="fs-admin-nav-btn" data-admin-nav="settings">
+          <span class="fs-admin-nav-btn__lead"><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-settings"/></svg>الإعدادات</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="fs-admin-main">
+      <header class="fs-admin-topbar">
+        <div class="fs-admin-topbar__start">
+          <button type="button" class="fs-icon-btn fs-admin-menu-trigger" id="fsAdminMenuBtn" aria-label="فتح قائمة التنقل" aria-expanded="false">
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-menu"/></svg>
+          </button>
+          <div class="fs-admin-breadcrumb">
+            <span>فشار TV</span>
+            <span aria-hidden="true">/</span>
+            <strong id="fsAdminBreadcrumb">النظرة العامة</strong>
+          </div>
+          <label class="fs-admin-search" aria-label="بحث سريع في الطلبات">
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-search"/></svg>
+            <input type="search" id="fsAdminSearchInput" placeholder="ابحث برقم الطلب أو العميل...">
+          </label>
+        </div>
+
+        <div class="fs-admin-topbar__end">
+          <a href="/store/v2.html" target="_blank" rel="noopener" class="fs-btn fs-btn--primary fs-btn--sm">
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-external"/></svg>
+            معاينة المتجر
+          </a>
+          <div class="fs-theme-switch" role="group" aria-label="مظهر لوحة الإدارة">
+            <button type="button" data-fs-theme-btn="auto" aria-pressed="false" aria-label="تلقائي">تلقائي</button>
+            <button type="button" data-fs-theme-btn="light" aria-pressed="false" aria-label="فاتح">فاتح</button>
+            <button type="button" data-fs-theme-btn="dark" aria-pressed="true" aria-label="داكن">داكن</button>
+          </div>
+          <button type="button" class="fs-icon-btn" aria-label="الإشعارات">
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-bell"/></svg>
+          </button>
+          <span class="fs-admin-avatar">
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-user"/></svg>
+            المالك
+          </span>
+        </div>
+      </header>
+
+      <main class="fs-admin-content" id="fsAdminWorkspace" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="fs-admin-toast" id="fsAdminToast" role="status" aria-live="polite" data-show="false"></div>
+
+  <script src="/assets/v2/fs-admin-v2.js" defer></script>
+</body>
+</html>
