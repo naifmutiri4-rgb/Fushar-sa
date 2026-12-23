@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>فشار TV — وش ودّك تشوف الليلة؟</title>
+  <meta name="description" content="فشار TV: قنوات مباشرة، ومباريات، وأفلام، ومسلسلات. اختر مدة اشتراكك واستلم فوراً.">
+  <script src="/assets/v2/fs-theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/assets/v2/fs-tokens.css">
+  <link rel="stylesheet" href="/assets/v2/fs-base.css">
+  <link rel="stylesheet" href="/assets/v2/fs-hero-poem.css">
+  <link rel="stylesheet" href="/assets/v2/fs-storefront.css">
+  <link rel="stylesheet" href="/assets/v2/fs-showcase-trust.css">
+</head>
+<body class="fs-app">
+  <a class="fs-skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+  <!-- ======================================================================
+       SECTION 1: STICKY HEADER & RTL MOBILE DRAWER
+       ====================================================================== -->
+  <header class="fs-header-v2 fs-header fs-navbar">
+    <div class="fs-wrap fs-header-v2__inner">
+      <a class="fs-brand-link" href="#top" aria-label="فشار TV، الرئيسية">
+        <span class="fs-brand-link__mark" aria-hidden="true">
+          <svg><use href="/assets/v2/fs-icons.svg#fs-logo-mark"/></svg>
+        </span>
+        <span>فشار <bdi>TV</bdi></span>
+      </a>
+
+      <nav class="fs-nav-desktop" aria-label="التنقل الرئيسي">
+        <a href="#library">المكتبة</a>
+        <a href="#plans">الباقات</a>
+        <a href="#live-site">الموقع الحي</a>
+        <a href="#app-stage">التطبيق</a>
+        <a href="#steps">التشغيل</a>
+        <a href="#faq">الأسئلة</a>
+      </nav>
+
+      <div class="fs-header-v2__actions">
+        <div class="fs-theme-switch fs-header-v2__theme-desktop" role="group" aria-label="مظهر الموقع">
+          <button type="button" data-fs-theme-btn="auto" aria-pressed="false">تلقائي</button>
+          <button type="button" data-fs-theme-btn="light" aria-pressed="false">فاتح</button>
+          <button type="button" data-fs-theme-btn="dark" aria-pressed="true">داكن</button>
+        </div>
+        <a href="#plans" class="fs-btn fs-btn--primary fs-btn--sm fs-header-v2__cta">تصفّح الاشتراكات</a>
+        <button type="button" class="fs-icon-btn fs-header-v2__menu-btn" id="fsMenuOpen" aria-label="فتح القائمة" aria-expanded="false" aria-controls="fsDrawer">
+          <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="fs-drawer-backdrop" id="fsDrawerBackdrop" data-open="false"></div>
+  <aside class="fs-drawer fs-mobile-nav" id="fsDrawer" data-open="false" aria-hidden="true" aria-label="قائمة الجوال">
+    <div class="fs-drawer__head">
+      <span class="fs-brand-link">
+        <span class="fs-brand-link__mark" aria-hidden="true">
+          <svg><use href="/assets/v2/fs-icons.svg#fs-logo-mark"/></svg>
+        </span>
+        <span>فشار <bdi>TV</bdi></span>
+      </span>
+      <button type="button" class="fs-icon-btn" id="fsMenuClose" aria-label="إغلاق القائمة">
+        <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-close"/></svg>
+      </button>
+    </div>
+
+    <nav class="fs-drawer__nav" aria-label="روابط الصفحة">
+      <a href="#library">عيّنة المكتبة</a>
+      <a href="#plans">الباقات الخمس</a>
+      <a href="#live-site">لقطات الموقع الحي</a>
+      <a href="#app-stage">التطبيق على أجهزتك</a>
+      <a href="#steps">خطوات التشغيل</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+    </nav>
+
+    <div class="fs-drawer__foot">
+      <div class="fs-theme-switch" role="group" aria-label="تبديل المظهر">
+        <button type="button" data-fs-theme-btn="auto" aria-pressed="false">تلقائي</button>
+        <button type="button" data-fs-theme-btn="light" aria-pressed="false">فاتح</button>
+        <button type="button" data-fs-theme-btn="dark" aria-pressed="true">داكن</button>
+      </div>
+      <a href="#plans" class="fs-btn fs-btn--primary">تصفّح الاشتراكات</a>
+    </div>
+  </aside>
+
+  <main id="main" class="fs-layout" tabindex="-1">
+    <!-- ====================================================================
+         SECTION 2: MOTION SITES HERO (100svh + Tilted Poster Wall + Vignette)
+         ==================================================================== -->
+    <section id="top" class="fs-hero-v2 fs-hero" aria-labelledby="fsHeroTitle">
+      <div class="fs-hero-wall" aria-hidden="true">
+        <div class="fs-hero-wall__plane" id="fsHeroWallPlane"></div>
+      </div>
+      <div class="fs-hero-vignette" aria-hidden="true"></div>
+
+      <div class="fs-wrap fs-hero-content">
+        <div class="fs-hero-emblem" aria-hidden="true">
+          <svg><use href="/assets/v2/fs-icons.svg#fs-logo-mark"/></svg>
+        </div>
+
+        <h1 id="fsHeroTitle" class="fs-hero-title">وش ودّك تشوف <em>الليلة؟</em></h1>
+
+        <p class="fs-hero-lead">
+          قنوات مباشرة ومباريات وأفلام ومسلسلات في مكان واحد. نذكر لك المدة والسعر بوضوح، وتستلم اشتراكك فوراً بدون تعقيد.
+        </p>
+
+        <div class="fs-hero-actions">
+          <a href="#plans" class="fs-btn fs-btn--primary">تصفّح الاشتراكات</a>
+          <a href="#library" class="fs-btn fs-btn--secondary fs-hero-secondary-btn">شاهد المكتبة</a>
+        </div>
+
+        <div class="fs-hero-stats fs-num" aria-label="أرقام فشار TV">
+          <span><strong>+48 ألف</strong> قناة مباشرة</span>
+          <span><strong>+33 ألف</strong> فيلم</span>
+          <span><strong>+14 ألف</strong> مسلسل</span>
+          <span>الجودة حتى <strong>8K</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: POEM / POETIC MESSAGE STICKY REVEAL (ZERO BLUR)
+         ==================================================================== -->
+    <section id="poem" class="fs-poem-section" aria-label="رسالة منصة فشار الشعرية">
+      <div class="fs-poem-sticky">
+        <div class="fs-swirl-bg" aria-hidden="true"></div>
+        <div class="fs-poem-beam" aria-hidden="true"></div>
+        <div class="fs-poem-grain" aria-hidden="true"></div>
+
+        <div class="fs-wrap fs-poem-stage">
+          <blockquote class="fs-poem-lines" id="fsPoemLines">
+            <p class="fs-poem-line">عن الملل لا تغشّى روحك ودارك</p>
+            <p class="fs-poem-line">أزهم منصة <span class="fs-poem-hl-lime">فشار</span> و<span class="fs-poem-hl-violet">ودّع الضيقة</span></p>
+          </blockquote>
+          <p class="fs-poem-signature" id="fsPoemSignature">— شاعر منصة فشار</p>
+          <a href="#plans" class="fs-poem-skip">
+            تخطّى إلى الباقات
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-arrow-left"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: FEATURES MARQUEE
+         ==================================================================== -->
+    <section id="features" class="fs-marquee-section fs-features" aria-label="مميزات فشار TV">
+      <div class="fs-marquee-viewport">
+        <div class="fs-marquee-track" id="fsMarqueeTrack"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: LIBRARY SAMPLE
+         ==================================================================== -->
+    <section id="library" class="fs-library-section fs-section" aria-labelledby="fsLibraryTitle">
+      <div class="fs-wrap">
+        <div class="fs-library-top">
+          <div class="fs-sec-head">
+            <span class="fs-sec-eyebrow">عيّنة من المكتبة</span>
+            <h2 id="fsLibraryTitle" class="fs-sec-title">مختارات جاهزة <em>للسهرة.</em></h2>
+            <p class="fs-sec-sub">تصفّح عيّنة من أعلى المسلسلات والأفلام والأعمال الخليجية والمباريات المتوفرة داخل اشتراكك.</p>
+          </div>
+
+          <button type="button" class="fs-tonight-trigger" id="fsTonightBtn">
+            <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-shuffle"/></svg>
+            وش نشوف الليلة؟
+          </button>
+        </div>
+
+        <div class="fs-tabs-shell">
+          <div class="fs-filter-tabs" id="fsLibraryTabs" role="tablist" aria-label="تصنيفات المكتبة"></div>
+        </div>
+
+        <div class="fs-library-grid" id="fsLibraryGrid"></div>
+
+        <p class="fs-library-footnote">هذه عيّنة فقط… والمكتبة الكاملة داخل الاشتراك</p>
+      </div>
+    </section>
+
+    <!-- Optional Thin Poetic Divider (Controlled by Admin) -->
+    <div class="fs-poem-mini-divider" id="fsPoemMiniDivider" hidden></div>
+
+    <!-- ====================================================================
+         SECTION 6: THE 5 PLANS
+         ==================================================================== -->
+    <section id="plans" class="fs-plans-section fs-section" aria-labelledby="fsPlansTitle">
+      <div class="fs-swirl-bg" aria-hidden="true"></div>
+      <div class="fs-wrap" style="position:relative;z-index:1">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">باقات فشار TV</span>
+          <h2 id="fsPlansTitle" class="fs-sec-title">نفس المحتوى، <em>والمدة على ذوقك.</em></h2>
+          <p class="fs-sec-sub">اختر المدة اللي تناسبك؛ كل الباقات تفتح لك جميع القنوات والمباريات والمكتبة الكاملة بنفس الجودة.</p>
+        </div>
+
+        <div class="fs-plans-row-1" id="fsPlansRow1"></div>
+        <div class="fs-plans-row-2" id="fsPlansRow2"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 7: LIVE SITE SHOWCASE (4 TABS + LIGHTBOX)
+         ==================================================================== -->
+    <section id="live-site" class="fs-live-section fs-section" aria-labelledby="fsLiveTitle">
+      <div class="fs-wrap">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">لقطات حية من الموقع الحالي</span>
+          <h2 id="fsLiveTitle" class="fs-sec-title">شف تجربتك <em>قبل ما تطلب.</em></h2>
+          <p class="fs-sec-sub">واجهة سريعة وواضحة على الكمبيوتر والجوال مع دعم ثيمات العرض المتعددة.</p>
+        </div>
+
+        <div class="fs-tabs-shell">
+          <div class="fs-filter-tabs" id="fsLiveTabs" role="tablist" aria-label="تبويبات معاينة الموقع الحي"></div>
+        </div>
+
+        <div class="fs-live-stage">
+          <div class="fs-browser-frame">
+            <div class="fs-browser-bar">
+              <span class="fs-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="fs-browser-url fs-mono">https://fushar-sa.com</span>
+              <span aria-hidden="true"></span>
+            </div>
+            <div class="fs-browser-viewport">
+              <img id="fsLiveDesktopImg" src="/assets/app/screen-1.webp" alt="لقطة سطح المكتب" loading="lazy" decoding="async" width="1280" height="800">
+              <button type="button" class="fs-zoom-btn" id="fsLiveZoomDesktop" aria-label="تكبير لقطة سطح المكتب">
+                <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-zoom"/></svg>
+                تكبير
+              </button>
+            </div>
+          </div>
+
+          <div class="fs-phone-frame">
+            <div class="fs-phone-notch" aria-hidden="true"></div>
+            <div class="fs-phone-screen">
+              <img id="fsLiveMobileImg" src="/assets/app/screen-4.webp" alt="لقطة الجوال" loading="lazy" decoding="async" width="540" height="960">
+              <button type="button" class="fs-zoom-btn" id="fsLiveZoomMobile" aria-label="تكبير لقطة الجوال">
+                <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-zoom"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fs-live-caption">
+          <p id="fsLiveCaption">لقطة حية من الواجهة الرئيسية الحالية لمتجر فشار</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 8: APP DEVICE STAGE (Smart TV + iPad + Phone)
+         ==================================================================== -->
+    <section id="app-stage" class="fs-stage-section fs-section" aria-labelledby="fsStageTitle">
+      <div class="fs-wrap">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">تطبيق فشار TV على أجهزتك</span>
+          <h2 id="fsStageTitle" class="fs-sec-title">نفس السلاسة على <em>التلفزيون والآيباد والجوال.</em></h2>
+          <p class="fs-sec-sub">تنقّل بين شاشات البرنامج واضغط على النقاط التفاعلية أو زر التكبير لمعاينة التفاصيل بوضوح.</p>
+        </div>
+
+        <div class="fs-tabs-shell">
+          <div class="fs-filter-tabs" id="fsStageTabs" role="tablist" aria-label="تبويبات شاشات التطبيق"></div>
+        </div>
+
+        <div class="fs-device-stage">
+          <article class="fs-device-card fs-device-card--tv">
+            <span class="fs-device-card__label">
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-tv"/></svg>
+              <bdi>Smart TV</bdi>
+            </span>
+            <div class="fs-device-frame fs-device-frame--tv">
+              <div class="fs-device-screen">
+                <img id="fsStageTvImg" src="/assets/app/screen-1.webp" alt="شاشة Smart TV" loading="lazy" decoding="async" width="1600" height="900">
+                <div id="fsStageHotspots"></div>
+                <button type="button" class="fs-zoom-btn" id="fsStageZoomTv" aria-label="تكبير شاشة التلفزيون">
+                  <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-zoom"/></svg>
+                  تكبير
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="fs-device-card fs-device-card--ipad">
+            <span class="fs-device-card__label">
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-tablet"/></svg>
+              <bdi>iPad</bdi>
+            </span>
+            <div class="fs-device-frame fs-device-frame--ipad">
+              <div class="fs-device-screen">
+                <img id="fsStageIpadImg" src="/assets/app/screen-2.webp" alt="شاشة iPad" loading="lazy" decoding="async" width="1200" height="900">
+                <button type="button" class="fs-zoom-btn" id="fsStageZoomIpad" aria-label="تكبير شاشة الآيباد">
+                  <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-zoom"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="fs-device-card fs-device-card--phone">
+            <span class="fs-device-card__label">
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-phone"/></svg>
+              الجوال
+            </span>
+            <div class="fs-device-frame fs-device-frame--phone">
+              <div class="fs-device-screen">
+                <img id="fsStagePhoneImg" src="/assets/app/screen-3.webp" alt="شاشة الجوال" loading="lazy" decoding="async" width="600" height="1066">
+                <button type="button" class="fs-zoom-btn" id="fsStageZoomPhone" aria-label="تكبير شاشة الجوال">
+                  <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-zoom"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="fs-hotspot-note" id="fsHotspotNote" hidden></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 9: STEPS -> SUPPORTED DEVICES -> OPTIONAL REVIEWS -> FAQ -> CTA & FOOTER
+         ==================================================================== -->
+    <section id="steps" class="fs-steps-section fs-section" aria-labelledby="fsStepsTitle">
+      <div class="fs-wrap">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">3 خطوات فقط</span>
+          <h2 id="fsStepsTitle" class="fs-sec-title">تشغيل سريع <em>في دقائق.</em></h2>
+        </div>
+
+        <div class="fs-steps-grid">
+          <article class="fs-step-card">
+            <span class="fs-step-num fs-num">01</span>
+            <h3>اختر مدة باقتك</h3>
+            <p>حدّد المدة اللي تناسبك من شهر حتى سنة + 3 أشهر هدية وأكمل الطلب بسهولة.</p>
+          </article>
+          <article class="fs-step-card">
+            <span class="fs-step-num fs-num">02</span>
+            <h3>استلم بياناتك فوراً</h3>
+            <p>توصلك بيانات الاشتراك مع شرح مختصر ومباشر لطريقة التشغيل على نوع جهازك.</p>
+          </article>
+          <article class="fs-step-card">
+            <span class="fs-step-num fs-num">03</span>
+            <h3>شغّل واستمتع بالمشاهدة</h3>
+            <p>أدخل البيانات في التطبيق وابدأ سهرتك، وفريق الدعم معك على واتساب لين يشتغل.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="devices" class="fs-devices-section fs-section" aria-labelledby="fsDevicesTitle">
+      <div class="fs-wrap">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">توافق شامل</span>
+          <h2 id="fsDevicesTitle" class="fs-sec-title">يعمل على <em>كل أجهزتك.</em></h2>
+        </div>
+
+        <ul class="fs-devices-bar">
+          <li><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-tv"/></svg><bdi>Smart TV</bdi></li>
+          <li><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-box"/></svg><bdi>Apple TV</bdi></li>
+          <li><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-monitor"/></svg><bdi>TV Box</bdi></li>
+          <li><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-phone"/></svg><bdi>iPhone / Android</bdi></li>
+          <li><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-tablet"/></svg><bdi>iPad</bdi></li>
+          <li><svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-laptop"/></svg>الكمبيوتر</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Optional Customer Reviews (Hidden by Default until Enabled in Admin with Real Reviews) -->
+    <section id="reviews" class="fs-reviews-section fs-testimonials" aria-labelledby="fsReviewsTitle" hidden>
+      <div class="fs-wrap">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">آراء المشتركين</span>
+          <h2 id="fsReviewsTitle" class="fs-sec-title">تجارب حقيقية <em>مع فشار.</em></h2>
+        </div>
+        <div class="fs-reviews-grid" id="fsReviewsGrid"></div>
+      </div>
+    </section>
+
+    <section id="faq" class="fs-faq-section fs-faq" aria-labelledby="fsFaqTitle">
+      <div class="fs-wrap">
+        <div class="fs-sec-head">
+          <span class="fs-sec-eyebrow">الأسئلة الشائعة</span>
+          <h2 id="fsFaqTitle" class="fs-sec-title">أسئلة <em>قبل ما تشترك.</em></h2>
+        </div>
+
+        <div class="fs-faq-list">
+          <details class="fs-faq-item" open>
+            <summary>
+              وش الفرق بين الباقات الخمس؟
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-chevron-down"/></svg>
+            </summary>
+            <p>كل الباقات فيها نفس المحتوى الكامل: القنوات المباشرة، والمباريات، ومكتبة الأفلام والمسلسلات بنفس الجودة. الفرق في مدة الاشتراك فقط، وكل ما طالت المدة قلّت التكلفة الشهرية.</p>
+          </details>
+          <details class="fs-faq-item">
+            <summary>
+              متى أستلم الاشتراك بعد الدفع؟
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-chevron-down"/></svg>
+            </summary>
+            <p>يوصلك اشتراكك فوراً بعد تأكيد الدفع مع طريقة التشغيل لجهازك، ونتابع معك على واتساب حتى تتأكد أنه شغّال تماماً.</p>
+          </details>
+          <details class="fs-faq-item">
+            <summary>
+              على أي أجهزة يشتغل تطبيق فشار TV؟
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-chevron-down"/></svg>
+            </summary>
+            <p>يشتغل على شاشات سامسونج و<bdi>LG</bdi> و<bdi>Android TV</bdi> و<bdi>Apple TV</bdi> وأجهزة <bdi>TV Box</bdi>، وعلى الآيفون والأندرويد والآيباد والكمبيوتر.</p>
+          </details>
+          <details class="fs-faq-item">
+            <summary>
+              هل أقدر أشغّل الاشتراك على أكثر من جهاز في نفس الوقت؟
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-chevron-down"/></svg>
+            </summary>
+            <p>تقدر تثبّت التطبيق على أكثر من جهاز، لكن التشغيل المتزامن يعتمد على عدد الاتصالات المسموحة للباقة؛ تواصل معنا قبل الطلب لو تحتاج أكثر من شاشة بنفس اللحظة.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="fs-closing-section" aria-labelledby="fsClosingTitle">
+      <div class="fs-wrap">
+        <div class="fs-closing-banner">
+          <div class="fs-swirl-bg" aria-hidden="true"></div>
+          <h2 id="fsClosingTitle">الليلة <em>على ذوقك.</em></h2>
+          <p>اختر باقتك وخلّ سهرتك تبدأ خلال دقائق بدون تقطيع أو انتظار.</p>
+          <div class="fs-closing-actions">
+            <a href="#plans" class="fs-btn fs-btn--primary">تصفّح الاشتراكات</a>
+            <a href="https://wa.me/966500000000" target="_blank" rel="noopener" data-fs-wa-link class="fs-btn fs-btn--secondary fs-hero-secondary-btn">
+              <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-whatsapp"/></svg>
+              تواصل واتساب
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer" class="fs-footer-v2 fs-footer">
+    <div class="fs-wrap">
+      <div class="fs-footer-grid">
+        <div class="fs-footer-col">
+          <a class="fs-brand-link" href="#top" aria-label="فشار TV، العودة للأعلى">
+            <span class="fs-brand-link__mark" aria-hidden="true">
+              <svg><use href="/assets/v2/fs-icons.svg#fs-logo-mark"/></svg>
+            </span>
+            <span>فشار <bdi>TV</bdi></span>
+          </a>
+          <p class="fs-sec-sub" style="margin-block-start:0.85rem">
+            متجر سعودي للاشتراكات الرقمية. نذكر لك المدة والسعر بوضوح، ونتابع معك لين يشتغل اشتراكك على جهازك.
+          </p>
+        </div>
+
+        <div class="fs-footer-col">
+          <h3>أقسام المتجر</h3>
+          <ul class="fs-footer-links">
+            <li><a href="#library">عيّنة المكتبة</a></li>
+            <li><a href="#plans">الباقات الخمس</a></li>
+            <li><a href="#live-site">لقطات الموقع الحي</a></li>
+            <li><a href="#app-stage">التطبيق على الأجهزة</a></li>
+            <li><a href="#faq">الأسئلة الشائعة</a></li>
+          </ul>
+        </div>
+
+        <div class="fs-footer-col">
+          <h3>السياسات والدعم</h3>
+          <ul class="fs-footer-links">
+            <li><a href="/pages/terms.html">الشروط والأحكام</a></li>
+            <li><a href="/pages/privacy.html">سياسة الخصوصية</a></li>
+            <li><a href="/pages/refund.html">سياسة الاستبدال والاسترجاع</a></li>
+            <li><a href="https://wa.me/966500000000" target="_blank" rel="noopener" data-fs-wa-link>دعم واتساب المباشر</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fs-footer-bottom">
+        <span class="fs-num">© 2026 فشار TV — جميع الحقوق محفوظة</span>
+        <div class="fs-theme-switch" role="group" aria-label="تبديل المظهر في التذييل">
+          <button type="button" data-fs-theme-btn="auto" aria-pressed="false">تلقائي</button>
+          <button type="button" data-fs-theme-btn="light" aria-pressed="false">فاتح</button>
+          <button type="button" data-fs-theme-btn="dark" aria-pressed="true">داكن</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Safe-Area Floating WhatsApp Action -->
+  <a href="https://wa.me/966500000000" target="_blank" rel="noopener" data-fs-wa-link class="fs-wa-float" aria-label="تواصل معنا عبر واتساب">
+    <svg class="fs-ico" aria-hidden="true"><use href="/assets/v2/fs-icons.svg#ico-whatsapp"/></svg>
+    <span>دعم واتساب</span>
+  </a>
+
+  <!-- Native Preview & Lightbox Dialogs -->
+  <dialog class="fs-dialog fs-modal" id="fsMediaDialog" aria-label="معاينة العمل"></dialog>
+  <dialog class="fs-dialog fs-modal" id="fsLightboxDialog" aria-label="تكبير الصورة"></dialog>
+
+  <script src="/assets/v2/fs-hero-poem.js" defer></script>
+  <script src="/assets/v2/fs-storefront.js" defer></script>
+  <script src="/assets/v2/fs-showcase-trust.js" defer></script>
+  <script src="/assets/v2/fs-v2-boot.js" defer></script>
+</body>
+</html>

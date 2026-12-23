@@ -1,6 +1,6 @@
 /* ==========================================================================
    FUSHAR TV — Base RTL, Typography & Accessibility Foundation
-   Agent 1: brand-tokens-architect
+   Agent 1 + QA Shared Primitives (Drawer Backdrop & Brand Mark for Admin/Store)
    Logical properties only (no physical left/right).
    ========================================================================== */
 
@@ -75,12 +75,10 @@ button {
   padding: 0;
 }
 
-/* Prevent sticky header overlap on anchor jumps */
 [id] {
   scroll-margin-block-start: 5.5rem;
 }
 
-/* Tabular numbers across prices, KPIs, steps, timers, and IDs */
 .fs-num,
 [data-tabular],
 time,
@@ -95,7 +93,6 @@ code,
   unicode-bidi: isolate;
 }
 
-/* Container */
 .fs-wrap {
   inline-size: min(1240px, 100% - 2rem);
   margin-inline: auto;
@@ -107,7 +104,6 @@ code,
   }
 }
 
-/* Skip Link for Keyboard Accessibility */
 .fs-skip-link {
   position: fixed;
   inset-block-start: -100px;
@@ -126,13 +122,11 @@ code,
   inset-block-start: 1rem;
 }
 
-/* Accessible Focus Rings */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--fushar-focus-ring);
   outline-offset: 3px;
 }
 
-/* Screen Reader Only */
 .fs-sr-only {
   position: absolute;
   inline-size: 1px;
@@ -145,7 +139,40 @@ code,
   border: 0;
 }
 
-/* Shared Buttons (44px+ touch target, scale(0.97) on press) */
+/* Shared Brand Mark & Drawer Backdrop (used by both Storefront & Admin) */
+.fs-brand-link__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 12px;
+  background-color: var(--fs-brand-midnight);
+  border: 1px solid rgb(218 255 85 / 0.28);
+  flex-shrink: 0;
+}
+
+.fs-brand-link__mark svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.fs-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fs-z-drawer);
+  background-color: rgb(9 7 20 / 0.68);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fs-dur-panel) var(--fs-ease-out);
+}
+
+.fs-drawer-backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .fs-btn {
   display: inline-flex;
   align-items: center;
@@ -248,7 +275,6 @@ code,
   }
 }
 
-/* Official Swirl Motif Backdrop (Low Opacity, Decorative Only) */
 .fs-swirl-bg {
   position: absolute;
   inset: 0;
@@ -259,17 +285,6 @@ code,
   background-size: 180px 180px;
 }
 
-/* Brand Emblem with Guaranteed 25% Clear-Space Padding */
-.fs-brand-emblem {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 25%;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-/* Theme Segmented Switcher (Auto / Light / Dark) */
 .fs-theme-switch {
   display: inline-flex;
   align-items: center;
@@ -307,7 +322,6 @@ code,
   color: var(--fs-brand-midnight);
 }
 
-/* SVG Icon Sizing */
 .fs-ico {
   inline-size: 1.15em;
   block-size: 1.15em;
@@ -319,7 +333,6 @@ code,
   stroke-linejoin: round;
 }
 
-/* Native Dialog Base */
 dialog.fs-dialog {
   padding: 0;
   border: 1px solid var(--fushar-border-strong);
@@ -338,7 +351,6 @@ dialog.fs-dialog::backdrop {
   backdrop-filter: blur(8px);
 }
 
-/* Section Heading Utility */
 .fs-sec-head {
   display: flex;
   flex-direction: column;
@@ -383,7 +395,6 @@ dialog.fs-dialog::backdrop {
   max-inline-size: 58ch;
 }
 
-/* Reduced Motion Global Guard */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
