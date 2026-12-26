@@ -31,6 +31,40 @@
  }
 
 
+ by('compare').onclick=()=>{
+  dialog('قارن باقات فشار TV')
+  create(preview,'p','نفس المحتوى في كل الباقات. اختر المدة اللي تناسبك.')
+  for(const card of by('ftvPk').querySelectorAll('.ftv-card')){
+   const title=card.querySelector('h3').textContent
+   const price=card.querySelector('.s-product-card-sale-price')?.textContent
+   if(!price)continue
+   const button=create(preview,'button',title+' · '+price,()=>{
+    preview.close()
+    card.scrollIntoView({block:'center'})
+    card.querySelector('[data-ftvo]').focus({preventScroll:true})
+   })
+   button.className='fs-view-choice'
+  }
+ }
+ const searchWall=by('librarySearch')
+ searchWall.oninput=()=>{
+  const q=searchWall.value.trim().toLowerCase()
+  const results=by('found')
+  results.replaceChildren()
+  if(!q)return
+  const seen=new Set()
+  for(const tile of by('rows').querySelectorAll('[data-t]')){
+   const title=tile.dataset.t
+   if(seen.has(title)||!title.toLowerCase().includes(q))continue
+   seen.add(title)
+   const src=tile.querySelector('img').src
+   const hit=create(results,'button',title,()=>show(title,src,window.fusharRatings[title]))
+   const poster=new Image(120,180)
+   poster.alt='';poster.loading='lazy';poster.src=src
+   hit.prepend(poster)
+  }
+  if(!seen.size)results.textContent='ما لقينا العنوان في العيّنة. جرّب عرض الكل.'
+ }
  by('rows').onclick=e=>{
   const tile=e.target.closest('.tile')
   if(tile)show(tile.dataset.t,tile.querySelector('img').src,window.fusharRatings[tile.dataset.t])
@@ -235,3 +269,19 @@
  sb.onclick=openSearch;
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')&&!document.querySelector('dialog[open]')){e.preventDefault();openSearch()}});
 })();
+
+;(()=>{
+ const root=document.getElementById('poem')
+ if(!root||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ const observer=new IntersectionObserver(items=>{
+  for(const item of items)if(item.isIntersecting){
+   item.target.classList.remove('fs-view-arrive')
+   observer.unobserve(item.target)
+  }
+ },{threshold:.1})
+ for(const el of document.querySelectorAll('.fs-scene .fs-view-w,.fs-scene .fs-view-pc-photo')){
+  if(getComputedStyle(el).getPropertyValue('--fs-custom-motion-enabled').trim()==='0')continue
+  el.classList.add('fs-view-arrive')
+  observer.observe(el)
+ }
+})()

@@ -288,10 +288,6 @@ const ALL=[0,1,2,3].flatMap(i=>ranked.map(group=>group[i]).filter(Boolean));
 if(!ALL.length) P.forEach(p=>p.shows.forEach(s=>{if(!s.soon)ALL.push({p,s})}));
 const M=ALL.length;
 
-/* ---------- hero poster wall ---------- */
-{const w=$('#pwall'),L=ALL.map(o=>poster(o.p,o.s)),n=L.length,C=innerWidth<700?7:9;
- for(let c=0;c<C;c++){const col=document.createElement('div');col.className='pcol'+(c%2?' dn':'');col.style.setProperty('--d',(60+(c*7)%23)+'s');
-  const l=[];for(let k=0;k<6;k++)l.push(L[(c*5+k*3)%n]);[...l,...l].forEach((src,k)=>{const i=new Image(300,450);i.alt='';i.decoding='async';i.loading=k<6?'eager':'lazy';if(!c&&!k)i.fetchPriority='high';const sm=src.replace(/-poster\.webp(?=\?|$)/,'-poster-s.webp');if(sm!==src)i.onerror=()=>{i.onerror=null;i.src=src};col.append(i);i.src=sm});w.append(col)}}
 /* ---------- wall: scroll-linked opposing rows ---------- */
 {const rows=[...document.querySelectorAll('.row')],half=Math.ceil(M/2);
  rows.forEach((row,ri)=>{const set=ALL.slice(ri?half:0,ri?M:half);let html='';
@@ -323,8 +319,7 @@ const ytF=publicData.benefits?.map(b=>[esc(b.title),esc(b.text)])??[
    cards.forEach((c,i)=>{const tg=1-(n-1-i)*.04,t=Math.min(1,Math.max(0,(p-i/n)/(1-i/n)));c.style.transform=`scale(${1+(tg-1)*t})`})};
  if(!RM){addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd()}}
 
-{const pm=$('#poem');if(pm&&!RM&&'IntersectionObserver' in window){document.documentElement.classList.add('pm');
- const go=()=>{new IntersectionObserver(es=>es.forEach(e=>pm.classList.toggle('on',e.isIntersecting)),{threshold:.3}).observe(pm)};go()}}
+
 {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.45});
  document.querySelectorAll('.scard').forEach(c=>io.observe(c))}
 {const sl=document.querySelector('.scard .slip'),c=sl&&sl.closest('.scard');if(c&&!RM&&'IntersectionObserver' in window){sl.classList.add('rp');
@@ -333,14 +328,6 @@ const ytF=publicData.benefits?.map(b=>[esc(b.title),esc(b.text)])??[
  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!RM)v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v);
  b.onclick=()=>{v.muted=!v.muted;b.setAttribute('aria-pressed',!v.muted);b.lastElementChild.textContent=v.muted?'شغّل الصوت':'اكتم الصوت';if(!v.muted){v.currentTime=0}if(v.paused)v.play().catch(()=>{})}}
 /* ---------- finale: wordmark rise + magnetic CTA ---------- */
-{const p=$('#pop');p.onload=()=>p.hidden=false;{const ld=()=>{p.src=AS('popcorn.jpg')},f=document.querySelector('.finale');if(f&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ld()}},{rootMargin:'600px 0px'});io.observe(f)}else ld()}
- const w=$('#word'),fin=$('.finale');let tk=false;
- const upd=()=>{tk=false;const r=fin.getBoundingClientRect(),x=Math.min(1,Math.max(0,(innerHeight-r.top)/(r.height+innerHeight*.2)));w.style.setProperty('--wy',(12-x*12)+'%')};
- if(!RM){addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd()}
- if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){const m=$('.mag');
-   m.addEventListener('pointermove',e=>{const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});
-   m.addEventListener('pointerleave',()=>m.style.transform='')}}
-
 /* ============ SHOP: product cards, cart, in-site checkout ============ */
 {
 for(const [k,product] of Object.entries(publicData.products)){
@@ -406,26 +393,40 @@ SP.forEach(p=>{if(/^custom\d+$/.test(p.id))p.extra=true});
  const stockFor=i=>publicData.availability[Object.keys(CONFIG.plans).indexOf('fushartv')+'-'+i];
  const stockLabel=i=>stockFor(i)===0?'تسليم يدوي':Number.isFinite(stockFor(i))?(stockFor(i)<=5?'متبقي '+fa(stockFor(i)):'متاح'):'';
  const mp=FTV.plans[0]?.price;
- const planImages = {
-   1: '1-months-projector.webp',
-   3: '3-months-projector.webp',
-   6: '6-months-projector.webp',
-   12: '12-months-projector.webp',
-   15: '15-months-projector.webp',
- };
- const art = (i, big) => {
-   const image = planImages[FTV.plans[i].m];
-   if (!image) return '<span class="ftv-art" aria-hidden="true"></span>';
-   const loading = big ? '' : ' loading="lazy"';
-   const base='/assets/ftv/plans/'+image.slice(0,-5)
-   const sizes=big?'(max-width: 600px) 92vw, 480px':'(max-width: 600px) 72vw, 270px'
-   return `<span class="ftv-art"><img class="ftv-plan-cover" alt="" width="1080" height="1080" decoding="async"${loading} src="${base}.webp" srcset="${base}-720.webp 720w, ${base}.webp 1080w" sizes="${sizes}"></span>`;
- };
+ const art = (i,big) => {
+  const base='/assets/view-p'+FTV.plans[i].m
+  return `<span class="ftv-art"><img class="ftv-plan-cover" alt="" width="800" height="800" decoding="async" ${big?'':'loading="lazy"'} src="${base}.webp" srcset="${base}-s.webp 360w, ${base}.webp 800w" sizes="${big?'480px':'(max-width:600px) 47vw, 270px'}"></span>`
+ }
  const old=i=>{const x=FTV.plans[i];return mp!=null&&x.price!=null&&x.m>1?mp*x.m:null};
  const OFF=(()=>{const o=publicData.offers?.[5];return o&&o.start<=publicData.today&&o.end>=publicData.today&&+o.percent>0?+o.percent:0})();
  const sale=i=>{const x=FTV.plans[i];return x.price==null?null:OFF?Math.round(x.price*(100-OFF))/100:x.price};
  const pmo=i=>{const x=FTV.plans[i];return x.price!=null&&x.m?Math.round(x.price/x.m*10)/10:null};
  const BEST=(()=>{const g=FTV.plans.findIndex(x=>x.m===15&&x.price!=null);if(g>=0)return g;let b=-1;FTV.plans.forEach((x,i)=>{if(x.price!=null&&(b<0||x.price/x.m<FTV.plans[b].price/FTV.plans[b].m))b=i});return b<0?FTV.plans.findIndex(x=>x.m===12):b})();const GIFT=FTV.plans.findIndex(x=>x.m===15);const TT=i=>'<bdi>فشار TV</bdi> – '+D[i].t;
+ const feature=FTV.plans.findIndex(plan=>plan.m===15)
+ if(feature>=0 && sale(feature)!=null){
+  const price=sale(feature)
+  const priceNode=node=>{node.dataset.sar=String(price);node.textContent=storeUI.money(price)}
+  const offer=$('.fs-view-price')
+  priceNode(offer.querySelector('strong'))
+  priceNode($('.fs-view-hp-plan b'))
+  for(const node of [offer.querySelector('[data-day]'),$('.fs-view-hp-plan em')]){
+   const unit=document.createElement('bdi')
+   unit.dataset.sar=String(price/15)
+   unit.textContent=storeUI.money(price/15)
+   node.replaceChildren('الشهر بـ ',unit)
+  }
+  const save=offer.querySelector('[data-save]')
+  const diff=sale(0)*15-price
+  if(diff>0){
+   const amount=document.createElement('bdi')
+   amount.dataset.sar=String(diff)
+   amount.textContent=storeUI.money(diff)
+   save.replaceChildren('توفّر ',amount)
+  }else save.remove()
+  offer.onclick=()=>document.querySelector('#ftvPk [data-ftvo="'+feature+'"]')?.click()
+  offer.hidden=false
+  $('.fs-view-hp-plan').hidden=false
+ }
  $('#ftvPk').innerHTML=FTV.plans.map((x,i)=>`<div class="s-product-card-entry s-product-card-vertical ftv-card fs-plan-card fs-product-card fs-card fs-gradient fs-shadow fs-transition${OFF&&x.price!=null?' s-product-card-promotion':''}" data-ftv="${i}">${OFF&&x.price!=null?`<span class="s-product-card-promotion-title fs-badge">خصم ${fa(OFF)}٪</span>`:''}${i===BEST?'<span class="ftv-badge">الأوفر</span>':i===GIFT?'<span class="ftv-badge gift">+٣ أشهر هدية</span>':''}
   <button type="button" class="s-product-card-image fs-product-image" data-ftvo="${i}" aria-label="تفاصيل فشار TV ${D[i].t}">${art(i)}</button>
   <div class="s-product-card-content"><div class="s-product-card-content-main"><h3 class="s-product-card-content-title fs-product-card__title"><button type="button" data-ftvo="${i}">${TT(i)}</button></h3><p class="s-product-card-content-subtitle fs-product-description">${D[i].sh}</p>${stockLabel(i)?`<small class="ftv-stock">${stockLabel(i)}</small>`:''}</div>
