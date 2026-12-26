@@ -1,0 +1,143 @@
+/* فشار — kit-pulse: طبقة نظام النبض فوق كل القطع.
+   الأرقام أبطال، البنفسجي للإجراء الوحيد، الليموني للخبر الحلو بس،
+   حد بكسل وحد وزوايا صغيرة. ألوان فشار نفسها، داكن أول وفاتح حاد. */
+
+/* ───── 1. المتغيرات ───── */
+:root{
+  /* الزوايا: 8 / 12 / 16، والأزرار 10 */
+  --kp-rs:8px;--kp-rm:12px;--kp-rl:16px;--kp-rb:10px;
+  --r:16px;--r2:12px;
+  /* الألوان حسب الدور */
+  --kp-brand0:light-dark(#4B2BD6,#DAFF55);      /* --brand الأصلي للهوية */
+  --kp-act:light-dark(#4B2BD6,#AB94FF);         /* الإجراء الوحيد: بنفسجي */
+  --kp-on-act:light-dark(#FFFFFF,#120F22);
+  --kp-good:light-dark(#3D6B00,#DAFF55);        /* نص الخبر الحلو */
+  --kp-hair:var(--line);                        /* حد البكسل */
+  --kp-field:light-dark(#8E89A6,#6E6890);       /* حد الحقول: 3:1 على الأقل */
+  --kp-edge:light-dark(#CFCADF,#433D63);       /* إطار الزر الهادي */
+  /* الفاتح حاد: سطح أبيض وخلفية شبه بيضا وخطوط شعرة */
+  --bg:light-dark(#FAF9FE,#120F22);
+  --sf2:light-dark(#F4F2FB,#221D3F);
+  --line:light-dark(#E6E3F0,#2F2953);
+  /* ظل النبض: طبقة قريبة وطبقة بعيدة */
+  --shadow:0 0 0 1px light-dark(transparent,rgb(255 255 255/.05)),0 1px 2px light-dark(rgb(23 19 43/.06),transparent),0 12px 30px -16px light-dark(rgb(75 43 214/.25),transparent),0 18px 40px -20px light-dark(transparent,rgb(0 0 0/.8));
+}
+
+/* ───── 2. الأرقام أبطال: عرض ثابت ووزن واحد ───── */
+:is(.num b,.plan .amt,.bigp,#pkgPrice,#pkgWas,.price strong,.sum,.cx-pr,.pd-price,.pv-price,.count,.score .res,.step .n,
+  .ks-bprice,.ks-count b,.ks-otot,.ks-score>b,.ks-tag b,.ks-sumn,.ks-pnums button,.ks-bud output,.ks-showing b,.ks-found b,.ks-oinfo b,.ks-prate,.ks-tpk b,
+  .ka-num,.ka-stat-v,.ka-cnt,.ka-p,.ka-tbl td,
+  .kc-n,.kc-qnums b,.kc-pricecard b,.kc-pp,.kc-score b,.kc-rate,.kc-count,.kc-stats-in b,.kc-ring2 span,
+  .ku-cl-sum b,.ku-subs em,.ku-sdot,.ku-durs b,
+  .cz-n,.cz-nums,.cz-table td,.lg-num,.kp-n){
+  font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+/* الأرقام الكبيرة: نفس الخط ونفس الوزن ومتقاربة */
+:is(.num b,.plan .amt b,.bigp b,.ks-bprice b,.ks-count b,.ks-score>b,.ka-stat-v b,.kc-n,.kc-qnums b,.kc-score b,.score .res,.kp-big){
+  font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;font-weight:800;line-height:1}
+/* الإجماليات: سطر واحد ووزن واضح */
+:is(.sum .tot b,#dlg-cart .sum .tot b,.ks-otot){font-weight:800}
+
+/* ───── 3. حد بكسل وزوايا صغيرة ───── */
+.btn{border-radius:var(--kp-rb)}
+.sres .s-empty .btn{border-radius:var(--kp-rb)}
+
+/* بطاقات كبيرة: 16 */
+.plan,.tile,.pick,.rev,.gstep,.dev .art,.doc section,.nums,
+.box,.sbox,.pd-card,.pv-bar,.pv-stage,
+.ka-glass,.ka-side,
+.kc-scard,.kc-tcard,.kc-wcard,.kc-post,.kc-mate,.kc-band,.kc-strip,.kc-logos,.kc-askcard,.foot .kc-promises,
+.kc-closer,.kc-lcard,.kc-newscard,.kc-quote,.kc-split-stage,.kc-shot,
+.ks-sale,.ks-bpanel,.ks-tcard,.ks-rate,.ks-rev,.ks-olist,.ks-none,
+.ku-card,.ku-demo,.ku-stabs,.ku-trace,.ku-ck,.ku-bub-panel,
+.cz,.dv-help,.dv-pick,.dv-stage,.lg-card,.lg-sum,.pgx-band{border-radius:var(--kp-rl)}
+.ks-bcol.pick{border-radius:var(--kp-rl)}
+/* قطع الجولة الثانية (الهبوط والتحميل) */
+.kl-quote,.kl-band,.kl-feature,.kl-hcard,.kd-esic{border-radius:var(--kp-rl)}
+.kl-faq details,.kl-qcard,.kl-faq summary,.kl-qcard summary,.kl-strip,.kl-fimg{border-radius:var(--kp-rm)}
+.kc-plink::after{border-radius:var(--kp-rl)}
+.plan-img{border-radius:var(--kp-rm)}
+
+/* بطاقات وصناديق صغيرة: 12 */
+.q,.toc,.bar,.sum,.score,.toast,.sub,.pd .art,#pkgArt .pa-pack,.acc-sure,.durs label,.methods label,.step-q,
+.ka-stat,.ka-drop,.ka-menu,.ka-sel-list,.ka-srch-box,.ka-acts ul,.ka-acts-out button,.ka-ways li,
+.kc-acard,.kc-link,.kc-note,.kc-notif,.kc-pricecard,.kc-qnums,.kc-cover,.kc-mailtile,.kc-pcover,
+.ks-livebox,.ks-tag,.ks-count>div,.ks-guest,.ks-trust li,.ks-sp,
+.ku-al,.ku-sk,.ku-skreal,.ku-job,.ku-site li,.ku-spins li,.ku-bub-hint,.crumbs.ku-cr,
+.cz-n,.cz-scroll,.pv-feat li,.pv-durs label>span{border-radius:var(--kp-rm)}
+#dlg-cart .sum{border-radius:var(--kp-rm)}
+
+/* الحقول: 10 مثل الأزرار، وحد بكسل واضح */
+.fld input,.code input,.otp input,
+.ka-f input,.ka-f textarea,.ka-ob input,.ka-sel-btn,.ka-srch-in,
+.kc-field,.ks-rate textarea,.ku-bub-form input{border-radius:var(--kp-rb)}
+.fld input,.code input,.otp input,
+.ka-f input,.ka-f textarea,.ka-ob input,.ka-sel-btn,.ka-srch-in,
+.kc-field,.kc-fbox,.ks-rate textarea,.ku-bub-form input,.pv-qty{border-width:1px;border-color:var(--kp-field)}
+.fld input:focus,.code input:focus,.otp input:focus,.ka-f :is(input,textarea):focus,.ka-ob input:focus,.ks-rate textarea:focus,.ku-bub-form input:focus{border-color:var(--alt)}
+.fld.bad input{border-color:light-dark(#c4183f,#ff5c7a)}
+
+/* حد بكسل وحد للاختيارات والبطاقات (الحالة المختارة تاخذ اللون مو السماكة) */
+.durs label,.methods label,.chips button,.railnav button,.step-q,.pv-durs label>span,.ks-help,.acc-sure,.ks-none,
+.cx-demo,.cx-chip,.kc-code,.ks-code{border-width:1px}
+.durs label:has(input:checked),.methods label:has(input:checked){box-shadow:inset 0 0 0 1px var(--brand)}
+
+/* ───── 4. أدوار الألوان داخل قطع الكِت ─────
+   البنفسجي للإجراء الوحيد. الليموني يبقى للبطل والباقة الأوفر والخبر الحلو. */
+:is(.kit-slot:not(#slot-top),main.page:not(#pg-products):not(#pg-product):not(#pg-compare):not(#pg-apple-tv):not(#pg-smart-tv):not(#pg-terms):not(#pg-refund):not(#pg-privacy),#dlg-kaconfirm,#dlg-kcpost,.ku-bub,.tabbar,.top .nav){
+  --brand:var(--kp-act);--on-brand:var(--kp-on-act);
+  --glow:light-dark(rgba(75,43,214,.14),rgba(171,148,255,.16))}
+/* الخبر الحلو والباقة الأوفر يرجعون لليموني */
+:is(.ks-bcol.pick,.ks-sale h2 em,.ks-bnote,.ks-saved,.ku-sws,.kp-keep){--brand:var(--kp-brand0);--glow:light-dark(rgba(75,43,214,.16),rgba(218,255,85,.16))}
+/* أزرار ليمونية تنافس الإجراء: ترجع بنفسجي (العرض والتتبع) */
+.ks-sacts .btn.lime,.btn.lime[data-ks-track]{--b:var(--kp-act);--o:var(--kp-on-act);box-shadow:none}
+.ks-sacts .btn.lime:hover,.btn.lime[data-ks-track]:hover{box-shadow:0 14px 30px -12px var(--kp-act)}
+/* الأرقام في البطاقات: حبر واضح، والليموني للنمو بس */
+:is(.kc-n,.kc-qnums b,.ka-stat-v b){color:var(--ink)}
+/* زر ثاني ينافس في نفس الصف: يصير إطار هادي (يحطه kit-pulse.js) */
+.btn.kp-quiet{--b:transparent;--o:var(--ink);box-shadow:inset 0 0 0 1px var(--kp-edge)}
+.btn.kp-quiet:hover{box-shadow:inset 0 0 0 1px var(--alt)}
+/* الإطار الهادي بكسل وحد */
+.btn.ghost{box-shadow:inset 0 0 0 1px var(--kp-edge)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--alt)}
+
+/* ───── 5. الفاتح الحاد ───── */
+/* سطوح بيضا بظل شعرة، وبدون وزن على القواعد الأصلية (الهوفر يغلب) */
+:where(:root[data-theme=light]) :where(.plan,.tile,.rev,.q,.pick,.ka-stat,.kc-scard,.kc-post,.ks-rev,.ku-demo,.ku-card,.lg-card,.cz){box-shadow:0 1px 2px rgb(23 19 43/.05)}
+:root[data-theme=light] .top.on{background:color-mix(in srgb,var(--sf) 86%,transparent)}
+
+/* ───── 6. قسم «نظام النبض» في صفحة النظام ───── */
+.kp-sec{margin-top:48px}
+.kp-lead{max-width:62ch;color:var(--mute);margin-bottom:20px}
+.kp-rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.kp-rule{display:grid;gap:10px;align-content:start;padding:18px;border-radius:var(--kp-rl);background:var(--sf);border:1px solid var(--kp-hair);box-shadow:var(--shadow)}
+.kp-rule h3{font-size:17px;display:flex;align-items:center;gap:10px}
+.kp-rule h3 i{flex:none;width:26px;height:26px;border-radius:var(--kp-rs);display:grid;place-items:center;font:800 13px Alexandria,sans-serif;font-style:normal;background:var(--sf2);color:var(--ink);border:1px solid var(--kp-hair);font-variant-numeric:tabular-nums}
+.kp-rule p{color:var(--mute);font-size:15px}
+.kp-demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:64px;padding:12px;border-radius:var(--kp-rm);background:var(--sf2);border:1px solid var(--kp-hair)}
+.kp-demo .btn{min-height:44px;padding:0 16px;font-size:15px}
+.kp-big{font-size:40px;color:var(--ink)}
+.kp-big small{font:500 14px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin-inline-start:4px}
+.kp-delta{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--kp-good) 16%,transparent);color:var(--kp-good);border:1px solid color-mix(in srgb,var(--kp-good) 35%,transparent)}
+.kp-good{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--kp-rs);background:var(--lime);color:var(--night);font-weight:700;font-size:14px}
+.kp-good .icon{width:16px;height:16px}
+.kp-sm{font-size:13px;color:var(--mute)}
+.kp-shapes{display:flex;gap:10px;align-items:end}
+.kp-shapes span{display:grid;place-items:end center;width:52px;height:44px;padding-bottom:4px;background:var(--sf);border:1px solid var(--kp-field);font:600 12px ui-monospace,Menlo,monospace;color:var(--mute);font-variant-numeric:tabular-nums}
+.kp-shapes span:nth-child(1){border-radius:var(--kp-rs)}
+.kp-shapes span:nth-child(2){border-radius:var(--kp-rm)}
+.kp-shapes span:nth-child(3){border-radius:var(--kp-rl)}
+.kp-shapes span:nth-child(4){border-radius:var(--kp-rb);width:64px;background:var(--kp-act);border-color:transparent;color:var(--kp-on-act)}
+.kp-toks{margin-top:20px;border:1px solid var(--kp-hair);border-radius:var(--kp-rl);overflow:hidden;background:var(--sf)}
+.kp-toks table{width:100%;border-collapse:collapse;font-size:14px}
+.kp-toks caption{text-align:start;padding:14px 16px 6px;font-weight:700;font-size:16px}
+.kp-toks th,.kp-toks td{padding:10px 16px;text-align:start;border-top:1px solid var(--kp-hair);vertical-align:middle}
+.kp-toks th{font-size:13px;font-weight:600;color:var(--mute);background:var(--sf2)}
+.kp-toks td:last-child{color:var(--mute)}
+.kp-toks code{white-space:nowrap}
+.kp-chip{display:inline-block;width:18px;height:18px;border-radius:6px;border:1px solid var(--kp-edge);vertical-align:-4px;margin-inline-end:8px}
+.kp-val{direction:ltr;unicode-bidi:isolate;font:500 13px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp-tscroll{overflow-x:auto}
+@media(max-width:600px){
+  .kp-toks th:nth-child(3),.kp-toks td:nth-child(3){display:none}
+  .kp-big{font-size:34px}
+}

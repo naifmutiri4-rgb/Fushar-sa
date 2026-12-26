@@ -1,0 +1,67 @@
+/* فشار — نافذة الباقة */
+
+/* الرسمة: مسرح داكن ثابت في الوضعين عشان البوسترات تبرز */
+#pkgArt{--g:.8;--s:1;isolation:isolate;background:radial-gradient(120% 85% at 50% 0%,color-mix(in srgb,var(--violet) 26%,var(--night)),var(--night) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--violet) 22%,transparent)}
+#pkgArt .pa-glow{position:absolute;left:50%;top:56%;width:90%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--lime),transparent);opacity:calc(.1 + var(--g) * .32);filter:blur(28px);transition:opacity .6s var(--ease),scale .6s var(--ease);scale:calc(.85 + var(--g) * .25);animation:pa-breathe 5s ease-in-out infinite;z-index:0}
+#pkgArt .pa-bg{position:absolute;inset:-12%;opacity:.42;filter:blur(26px) saturate(1.2);z-index:0}
+#pkgArt .pa-bg svg{width:100%;height:100%}
+#pkgArt .pa-stage{position:absolute;inset:0;z-index:1;animation:pa-float 6s ease-in-out infinite}
+
+#pkgArt .pa-p{position:absolute;left:50%;top:52%;height:56%;width:auto;aspect-ratio:2/3;border-radius:14px;overflow:hidden;
+  box-shadow:0 22px 44px -14px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08);
+  transform:translate(-50%,-50%) translate(calc(var(--x,0%) * var(--s)),var(--y,0%)) rotate(calc(var(--r,0deg) * var(--s))) scale(var(--sc,1));
+  transition:transform .7s var(--spring),opacity .45s var(--ease);
+  animation:pa-bob 5s ease-in-out infinite;animation-delay:var(--dl,0s)}
+#pkgArt .pa-p svg{width:100%;height:100%}
+#pkgArt .pa-p.off{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+#pkgArt .pa-p.pa-one{height:76%;top:48%;--r:-3deg;box-shadow:0 30px 60px -18px rgba(0,0,0,.8),0 0 50px -10px color-mix(in srgb,var(--lime) 30%,transparent)}
+#pkgArt .pa-cap{position:absolute;z-index:2;bottom:12px;inset-inline-start:50%;transform:translateX(50%);white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+#pkgArt .pa-cap .icon{width:16px;height:16px}
+
+@keyframes pa-float{50%{translate:0 -8px}}
+@keyframes pa-bob{50%{translate:0 -4px}}
+@keyframes pa-breathe{50%{opacity:calc(.14 + var(--g) * .36)}}
+
+/* المدد: الأوفر ياخذ عرض خانتين عشان الصف يكتمل */
+#durs label.best{grid-column:span 2}
+#durs label{min-height:64px;align-content:center}
+#durs label:hover{border-color:color-mix(in srgb,var(--brand) 55%,var(--line))}
+
+/* السعر */
+#pkgPrice{font-variant-numeric:tabular-nums;display:inline-block;min-width:3ch}
+#pkgPrice.pk-tick{color:var(--brand)}
+#pkgWas{font-size:18px}
+#pkgSave.pk-pop{animation:pk-pop .5s var(--spring)}
+#pkgDay{margin-top:6px;font-size:14px}
+
+/* زر الإضافة */
+#addBtn{transition:transform .25s var(--spring),box-shadow .3s,background-color .35s var(--ease),color .35s}
+#addBtn.pk-pop{animation:pk-pop .5s var(--spring)}
+#addBtn .pk-chk{stroke-width:2.6}
+#addBtn .pk-chk path{stroke-dasharray:1;stroke-dashoffset:1;animation:pk-draw .45s .12s var(--ease) forwards}
+@keyframes pk-draw{to{stroke-dashoffset:0}}
+@keyframes pk-pop{40%{transform:scale(1.06)}}
+
+/* الطيران للسلة */
+.pk-fly{position:fixed;z-index:70;border-radius:8px;overflow:hidden;pointer-events:none;box-shadow:0 14px 30px -8px rgba(0,0,0,.6);will-change:transform,opacity;transform-origin:50% 50%}
+.pk-fly svg{width:100%;height:100%}
+.pk-ring{position:fixed;z-index:69;width:48px;height:48px;border-radius:50%;border:2px solid var(--lime);box-shadow:0 0 18px var(--lime);pointer-events:none;opacity:0}
+
+/* الجوال: الصندوق يصير شيت من تحت (من style.css)، نضغط المسافات عشان يكفي 390 */
+@media(max-width:700px){
+  #dlg-pkg .boxbody{padding:16px}
+  #dlg-pkg .pd{gap:16px}
+  #pkgArt{aspect-ratio:16/9}
+  #pkgArt .pa-p{height:80%;top:54%}
+  #pkgArt .pa-p.pa-one{height:84%;top:47%}
+  #pkgArt .pa-cap{bottom:auto;top:10px;inset-inline-start:10px;transform:none;font-size:12px}
+  #durs{margin-block:12px 10px;gap:8px}
+  #durs label{padding:10px 6px;min-height:58px}
+  #durs label b{font-size:14px}
+  #pkgPrice{font-size:40px}
+  #dlg-pkg .feat{margin:12px 0;font-size:14px;gap:6px}
+}
+
+/* صورة الباقة فوق الكولاج، تتغير مع المدة */
+#pkgArt .pa-pack{position:absolute;left:50%;top:50%;width:min(58%,300px);aspect-ratio:1;object-fit:cover;transform:translate(-50%,-50%);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08);z-index:20}
+@media(max-width:700px){#pkgArt .pa-pack{width:min(44%,220px)}}

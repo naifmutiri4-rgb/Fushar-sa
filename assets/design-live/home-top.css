@@ -1,0 +1,174 @@
+/* home-top: شريط البوسترات، جدار الواجهة، الأرقام، الأبيات، الباقات */
+
+/* ---------- شريط البوسترات أعلى الصفحة ---------- */
+.ann.reel{background:var(--night);color:#F8F7FF;white-space:normal;font-size:14px;position:relative;isolation:isolate;overflow:hidden}
+.ann.reel::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(40% 120% at 80% 0%,rgba(171,148,255,.22),transparent 70%),radial-gradient(30% 100% at 15% 100%,rgba(218,255,85,.1),transparent 70%)}
+.ann.reel span::before{content:none}
+.reel-rows{direction:ltr;display:grid;gap:8px;padding:10px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.reel .trk{display:flex;width:max-content;animation:ht-reel 120s linear infinite;will-change:transform}
+.reel .trk.b{animation-duration:145s;animation-direction:reverse}
+@keyframes ht-reel{to{transform:translateX(-50%)}}
+.reel .rp{position:relative;display:block;flex:none;height:68px;aspect-ratio:2/3;margin-right:10px;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 8px 16px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .4s var(--spring),opacity .3s,box-shadow .3s}
+.reel .rp img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.reel .rp b{position:absolute;inset:auto 0 0;padding:16px 3px 4px;direction:rtl;font:700 9px/1.25 Alexandria,sans-serif;text-align:center;color:#F8F7FF;background:linear-gradient(transparent,rgba(18,15,34,.96) 45%);transform:translateY(102%);transition:transform .3s var(--ease)}
+.reel-rows:hover .rp{opacity:.55}
+.reel-rows .rp:hover{opacity:1;z-index:2;transform:scale(1.13);box-shadow:0 0 0 2px var(--lime),0 12px 24px -8px rgba(0,0,0,.9)}
+.reel-rows .rp:hover b{transform:none}
+.reel .rp.hit{animation:ht-hit .5s var(--spring)}
+@keyframes ht-hit{40%{transform:scale(.9)}}
+.reel.off .trk{animation-play-state:paused}
+.reel.still .trk{animation:none}
+
+/* سطر المزايا الليموني */
+.reel .offers{position:relative;overflow:hidden;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 24px;min-height:38px;padding:6px 12px;background:var(--lime);color:var(--night);font-weight:700;font-size:14px;line-height:1.3}
+.reel .offers span{display:inline-flex;align-items:center;gap:7px}
+.reel .offers .icon{width:17px;height:17px;stroke-width:2.2}
+.reel .offers::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(120%);animation:ht-sheen 6s var(--ease) 1.5s infinite;pointer-events:none}
+@keyframes ht-sheen{0%{transform:translateX(120%)}30%,100%{transform:translateX(-120%)}}
+@media(max-width:700px){
+  .reel-rows{padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .reel .lane.b2{display:none}
+  .reel .rp{height:90px;margin-right:8px} /* أكبر في الجوال عشان البوستر يبان */
+  .reel .offers{gap:4px 16px;font-size:13px}
+  .reel .offers .icon{width:15px;height:15px}
+}
+
+/* QA: في اللمس ما نخلي الهوفر يعلق ويطفي الشريط كله */
+@media(hover:none){
+  .reel-rows:hover .rp{opacity:1}
+  .reel-rows .rp:hover{transform:none;box-shadow:0 8px 16px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.08)}
+  .reel-rows .rp:hover b{transform:translateY(102%)}
+}
+
+/* ---------- جدار الواجهة ---------- */
+.wall .pst svg,.wall .pst img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+/* QA: ارتفاع المسرح يتبع عرض الجوال، وفي التابلت الجدار أقل تكبير */
+
+@media(min-width:601px) and (max-width:900px){.stage{height:500px}.wall{inset:-6% -4%}}
+
+/* ---------- الأرقام ---------- */
+.num{position:relative;overflow:hidden}
+.num b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.num b span{color:inherit;font-size:inherit}
+.num b i{font-style:normal;color:var(--alt);font-size:.6em;vertical-align:.32em;margin-right:3px}
+.num::after{content:"";position:absolute;inset-inline-start:24px;bottom:16px;width:42px;height:3px;border-radius:3px;background:var(--alt);transform:scaleX(0);transform-origin:100% 50%;transition:transform .9s var(--ease);transition-delay:calc(var(--i,0)*140ms + .2s)}
+.nums.go .num::after{transform:scaleX(1)}
+.num.live b>span::after{content:"";display:inline-block;width:10px;height:10px;margin-left:10px;vertical-align:.3em;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 60%,transparent);animation:ht-ping 1.8s infinite}
+@keyframes ht-ping{70%,100%{box-shadow:0 0 0 9px transparent}}
+.num.shine .v{background:linear-gradient(100deg,var(--brand) 38%,var(--ink) 50%,var(--brand) 62%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ht-shine 4s var(--ease) infinite}
+@keyframes ht-shine{60%,100%{background-position:0 0}}
+/* خمس أرقام: صف واحد في الشاشة العريضة، وفي الجوال عمودين والأخير بعرض كامل */
+.nums{grid-template-columns:repeat(5,minmax(0,1fr))}
+.num b{font-size:clamp(30px,3.4vw,46px)}
+@media(max-width:1100px){.nums{grid-template-columns:repeat(6,minmax(0,1fr))}.num{grid-column:span 2}.num:nth-child(4),.num:nth-child(5){grid-column:span 3}}
+@media(max-width:700px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.num,.num:nth-child(4){grid-column:auto}.num:nth-child(5){grid-column:1/-1}}
+@media(max-width:700px){
+  .num{padding:22px 16px 26px}
+  .num b{font-size:clamp(26px,7.4vw,34px)}
+  .num>span{font-size:14px}
+  .num::after{inset-inline-start:16px;bottom:14px}
+}
+
+/* ---------- الأبيات ---------- */
+.verse{isolation:isolate}
+.verse .wrap{position:relative;z-index:1}
+.bayt{margin-inline:auto}
+.w.hl{position:relative}
+.kerns{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.kern{--kc:color-mix(in srgb,var(--ink) 82%,var(--alt));position:absolute;left:var(--x);bottom:-40px;width:var(--s);height:var(--s);opacity:0;
+  background:radial-gradient(circle at 30% 40%,var(--kc) 0 31%,transparent 33%),radial-gradient(circle at 68% 34%,var(--kc) 0 29%,transparent 31%),radial-gradient(circle at 50% 68%,var(--kc) 0 33%,transparent 35%),radial-gradient(circle at 52% 52%,var(--lime) 0 14%,transparent 16%);
+  animation:ht-float var(--t) linear var(--dl) infinite}
+@keyframes ht-float{
+  0%{transform:translate(0,0) rotate(0);opacity:0}
+  12%{opacity:.32}
+  50%{transform:translate(22px,-380px) rotate(calc(var(--r)/2))}
+  88%{opacity:.26}
+  100%{transform:translate(-12px,-780px) rotate(var(--r));opacity:0}
+}
+
+/* ---------- الباقات ---------- */
+/* كرت مضغوط: الصورة كاملة على اليمين، المدة والسعر جنبها، المزايا والزر تحت */
+.plan .dur{margin:0}
+.plan .amt{flex-wrap:wrap}
+.plan .amt s{color:var(--mute);font-size:15px;margin-inline-start:4px}
+.plan:not(.best),.plan.best{--img:clamp(104px,40%,150px)}
+.plan:not(.best){display:grid;grid-template-columns:var(--img) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr auto auto;
+  grid-template-areas:"img ." "img save" "img dur" "img amt" "img day" "img ." "list list" "btn btn";gap:4px 14px;padding:18px;align-content:stretch}
+.plan:not(.best) .pa,.plan:not(.best) .pb{display:contents}
+.plan:not(.best) .plan-img{grid-area:img;align-self:center}
+.plan:not(.best) .save{grid-area:save;position:static;justify-self:start;margin-bottom:2px}
+.plan:not(.best) .dur{grid-area:dur;font-size:20px;line-height:1.3}
+.plan:not(.best) .amt{grid-area:amt}
+.plan:not(.best) .amt b{font-size:34px}
+.plan:not(.best) .day{grid-area:day;margin:0;font-size:13px}
+.plan:not(.best) ul{grid-area:list;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line);gap:6px;font-size:14px}
+.plan:not(.best) .btn{grid-area:btn;margin-top:12px}
+.plan .crown{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 12px;border-radius:999px;background:var(--brand);color:var(--on-brand);font-size:13px;font-weight:700}
+.plan .crown .icon{width:15px;height:15px}
+.plan .btn .icon{transition:transform .35s var(--spring)}
+.plan:hover .btn .icon{transform:translateX(-4px)}
+.plan.best .pa,.plan.best .pb{display:grid;gap:10px;align-content:center}
+.plan.best .pb{justify-items:start}
+.plan.best ul{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px}
+.plan.best .plan-img{align-self:center}
+.plan:active{scale:.99}
+/* بعد الظهور: نشيل تأخير الظهور عشان الحركة تكون فورية */
+.plans .plan.done{transition:transform .45s var(--ease),border-color .3s,box-shadow .45s,scale .2s}
+.plans .plan.rv.in:hover{transform:translateY(-6px)}
+.plans.tilt .plan{transform-style:preserve-3d}
+.plans.tilt .plan.rv.in:hover{transform:perspective(900px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s linear,border-color .3s,box-shadow .45s}
+/* الأوفر في التابلت والجوال: نفس ترتيب الكروت الثانية بدل صورة كبيرة فوق */
+@media(max-width:1000px){
+  .plan.best{--img:clamp(112px,38%,200px);grid-template-columns:var(--img) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto auto 1fr auto auto;
+    grid-template-areas:"img ." "img crown" "img dur" "img amt" "img day" "img save" "img ." "list list" "btn btn";gap:6px 16px;padding:18px}
+  .plan.best .pa,.plan.best .pb{display:contents}
+  .plan.best .plan-img{grid-area:img}
+  .plan.best .crown{grid-area:crown}
+  .plan.best .dur{grid-area:dur;font-size:24px}
+  .plan.best .amt{grid-area:amt}
+  .plan.best .amt b{font-size:42px}
+  .plan.best .day{grid-area:day;margin:0}
+  .plan.best .save{grid-area:save;justify-self:start}
+  .plan.best ul{grid-area:list;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px}
+  .plan.best .btn{grid-area:btn;width:100%;margin-top:12px}
+}
+@media(max-width:420px){.plan:not(.best),.plan.best{padding:16px;column-gap:12px}.plan.best .dur{font-size:21px}.plan.best .amt b{font-size:36px}.plan:not(.best) .amt b{font-size:30px}}
+
+@media (prefers-reduced-motion:reduce){
+  .reel .trk,.kern,.reel .offers::after,.num.shine .v,.num.live b>span::after{animation:none}
+  .kern{display:none}
+  .nums .num::after{transform:scaleX(1)}
+}
+
+/* ---------- جدار الواجهة في الجوال: مسطّح وواضح ---------- */
+.wall{-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.wall .pst img{display:block;width:100%;height:auto;aspect-ratio:2/3}
+@media(max-width:700px){
+  .stage{height:min(500px,128vw);perspective:none;margin-inline:-16px}
+  .wall{inset:0 -7%;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;transform:rotate(-4deg);transform-style:flat;transition:none;
+    -webkit-mask:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+  .col{gap:12px}
+  .wall .pst{border-radius:12px;box-shadow:0 10px 24px -12px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.08)}
+  .wall .pst:hover{transform:none;filter:none}
+  .price{inset-inline-start:5%;bottom:5%;width:min(250px,70%);padding:14px 16px;background:rgba(26,22,49,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .price strong{font-size:28px}
+}
+
+/* سطر «تدفع مرة وحدة» في كروت الباقات */
+.plan:not(.best){grid-template-rows:1fr auto auto auto auto auto 1fr auto auto;
+  grid-template-areas:"img ." "img save" "img dur" "img amt" "img once" "img day" "img ." "list list" "btn btn"}
+.plan:not(.best) .once{grid-area:once;margin:0;font-size:13px}
+@media(max-width:1000px){
+  .plan.best{grid-template-rows:1fr auto auto auto auto auto auto 1fr auto auto;
+    grid-template-areas:"img ." "img crown" "img dur" "img amt" "img once" "img day" "img save" "img ." "list list" "btn btn"}
+  .plan.best .once{grid-area:once;margin:0;font-size:13px}
+}
+
+/* البيت مع السحب: كل كلمة تطلع من ضباب وتتداخل مع اللي بعدها */
+#abyat.scrub .w{transition:color .35s;opacity:calc(.1 + .9 * var(--k,0));filter:blur(calc((1 - var(--k,0)) * 9px));transform:translateY(calc((1 - var(--k,0)) * .6em)) scale(calc(.9 + .1 * var(--k,0)));will-change:opacity,transform,filter}
+#abyat.scrub .w.hl{color:inherit}
+#abyat.scrub .w.hl.on{color:var(--brand)}
+/* صور كروت الباقات أكبر شوي */
+.plan:not(.best),.plan.best{--img:clamp(124px,46%,184px)}
+@media(max-width:1000px){.plan.best{--img:clamp(132px,46%,230px)}}
+@media(max-width:520px){.plan:not(.best),.plan.best{--img:clamp(128px,46%,170px)}}

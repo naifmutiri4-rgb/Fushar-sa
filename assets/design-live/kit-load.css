@@ -1,0 +1,96 @@
+/* فشار — kit-load */
+@keyframes kd-sweep{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes kd-fade{from{opacity:0}to{opacity:1}}
+
+/* ───── 1. هيكل الرئيسية: لمعة مكان الصورة لين تحمّل ───── */
+.kd-sk,.kd-b{
+  background-color:color-mix(in srgb,var(--ink) 9%,var(--sf2));
+  background-image:linear-gradient(100deg,transparent 30%,light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08)) 50%,transparent 70%);
+  background-size:300% 100%;background-repeat:no-repeat;
+  animation:kd-sweep 1.5s linear infinite
+}
+img.kd-sk{color:transparent}
+/* الهيرو والشريط غامقين في الوضعين */
+.hero .kd-sk,.reel .kd-sk{background-color:#221D3F;background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.09) 50%,transparent 70%)}
+.wall .pst:has(img.kd-sk){box-shadow:none}
+img.kd-in{animation:kd-fade .4s var(--ease) both}
+
+/* ───── 2. مؤشر الصفحات الداخلية ───── */
+.kd-bar{position:fixed;inset:0 0 auto;height:3px;z-index:60;pointer-events:none;overflow:hidden}
+.kd-bar i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);opacity:0;background:linear-gradient(270deg,var(--brand),color-mix(in srgb,var(--brand) 55%,var(--violet)));box-shadow:0 0 12px var(--brand)}
+.kd-bar.go i{opacity:1;animation:kd-go 1.6s cubic-bezier(.1,.7,.2,1) forwards}
+.kd-bar.end i{opacity:0;transform:scaleX(1);transition:transform .2s var(--ease),opacity .3s .15s}
+@keyframes kd-go{from{transform:scaleX(0)}to{transform:scaleX(.82)}}
+.kd-veil{position:fixed;inset:70px 0 0;z-index:35;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.kd-veil.on{opacity:1;visibility:visible;transition:opacity .15s}
+.kd-spin{position:relative;width:72px;height:72px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:var(--shadow)}
+.kd-ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:4;animation:kd-turn .9s linear infinite}
+.kd-ring circle{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.kd-ring .kd-arc{stroke:var(--brand);stroke-linecap:round;stroke-dasharray:44 132}
+.kd-corn{width:34px;height:34px;animation:kd-pop .9s var(--spring) infinite alternate}
+@keyframes kd-turn{to{transform:rotate(360deg)}}
+@keyframes kd-pop{from{transform:translateY(1px) scale(.94)}to{transform:translateY(-2px) scale(1.04)}}
+main.page.kd-busy{opacity:0}
+main.page.kd-shown{animation:kd-fade .35s var(--ease) both}
+@keyframes kd-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kd-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ───── 3. قائمة طلباتي: أربع حالات ───── */
+.kd-otools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 14px}
+.kd-ref .icon{width:17px;height:17px}
+.kd-ref:disabled{opacity:.55;cursor:progress}
+.kd-demo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.kd-demo button{min-height:44px;padding:0 14px;border-radius:999px;border:1px dashed var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.kd-demo button:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
+.kd-demo button[aria-pressed=true]{border-style:solid;border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent);font-weight:700}
+.kd-demo button:focus-visible,.kd-after a:focus-visible,.kd-es h3:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ks-hist[data-kd-state] #ksOList,.ks-hist[data-kd-state] .ks-ofoot{display:none}
+.kd-ost:empty{display:none}
+.kd-skl{border-radius:var(--r);overflow:hidden}
+.kd-srow{display:grid;grid-template-columns:auto minmax(0,1.5fr) auto minmax(90px,auto) auto;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);animation:kd-fade .3s var(--ease) both;animation-delay:calc(var(--i)*50ms)}
+.kd-b{display:block;height:12px;border-radius:6px}
+.kd-pic{width:46px;height:46px;border-radius:12px}
+.kd-lines{display:grid;gap:8px}
+.kd-b.w5{width:50%;height:15px}.kd-b.w8{width:80%}.kd-b.w3{width:180px;max-width:60%}
+.kd-pill{width:84px;height:26px;border-radius:999px}
+.kd-amt{width:70px;height:18px}
+.kd-btn{width:104px;height:40px;border-radius:999px}
+.kd-sfoot{padding:16px 4px}
+.kd-es{display:grid;justify-items:center;gap:10px;padding:40px 20px;text-align:center;border-radius:var(--r);border:1px dashed var(--line);background:color-mix(in srgb,var(--sf2) 45%,transparent);animation:kd-rise .4s var(--ease) both}
+.kd-es h3{font-size:20px;font-weight:800;margin:4px 0 0}
+.kd-es p{max-width:42ch;margin:0 0 6px;color:var(--mute);line-height:1.8}
+.kd-esic{display:grid;place-items:center;width:76px;height:76px;border-radius:24px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.kd-esic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.kd-err{--kd-c:var(--ku-bad,var(--alt));border-color:color-mix(in srgb,var(--kd-c) 45%,var(--line));background:color-mix(in srgb,var(--kd-c) 7%,transparent)}
+.kd-err .kd-esic{background:color-mix(in srgb,var(--kd-c) 14%,transparent);color:var(--kd-c)}
+/* لما الفلتر ما فيه شي (من kit-shop) نخليها شكلها حالة فاضية */
+.ks-oempty{display:grid;justify-items:center;gap:6px;border:1px dashed var(--line);border-radius:var(--r)}
+.ks-oempty::before{content:"";width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--brand) 12%,transparent)}
+
+/* ───── 4. بعد الدفع ───── */
+.kd-after{list-style:none;margin:4px auto 6px;padding:12px 14px;display:grid;gap:8px;max-width:380px;border-radius:14px;background:color-mix(in srgb,var(--sf2) 70%,transparent);text-align:start;font-size:14px;line-height:1.7}
+.kd-after li{display:flex;gap:8px;align-items:flex-start}
+.kd-after .icon{width:17px;height:17px;margin-top:3px;color:var(--brand)}
+.kd-after a{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:700px){
+  .kd-srow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:12px;padding:16px}
+  .kd-srow .kd-pill{grid-column:1/3;justify-self:start}
+  .kd-srow .kd-btn{grid-column:1/-1;width:100%}
+  .kd-demo span{flex-basis:100%}
+  .kd-veil{inset-block-start:62px}
+}
+@media(prefers-reduced-motion:reduce){
+  .kd-sk,.kd-b,.kd-ring,.kd-corn,.kd-bar.go i{animation:none}
+  .kd-bar.go i{transform:scaleX(.6)}
+  main.page.kd-shown,img.kd-in,.kd-es,.kd-srow{animation:none}
+}
+
+/* هيكل الصور: لون خفيف من لون النص وشريط ضو يمر من اليمين كل 1.6 ثانية */
+img.sk:not(.ld){color:transparent;background-color:color-mix(in srgb,var(--ink) 9%,transparent);
+  background-image:linear-gradient(-90deg,transparent 0 35%,color-mix(in srgb,#fff 22%,transparent) 50%,transparent 65% 100%);
+  background-size:300% 100%;background-repeat:no-repeat;background-position:100% 0;animation:sk-img 1.6s ease-in-out infinite}
+img.sk.ld{animation:sk-in .45s ease both}
+@keyframes sk-img{to{background-position:0 0}}
+@keyframes sk-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){img.sk:not(.ld){animation:none}img.sk.ld{animation:none}}

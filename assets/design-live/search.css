@@ -1,0 +1,60 @@
+/* فشار — البحث */
+#dlg-search .sin{position:relative;transition:box-shadow .3s var(--ease)}
+#dlg-search .sin:focus-within{box-shadow:inset 0 -2px 0 var(--brand)}
+#dlg-search .sin > .icon{color:var(--alt)}
+#dlg-search .sin input::-webkit-search-cancel-button{display:none}
+#dlg-search .s-x{flex:none;margin-inline-end:-8px}
+#dlg-search .s-x .icon{width:18px;height:18px}
+.sres{max-height:min(60vh,60dvh,520px);overscroll-behavior:contain;scroll-padding-block:8px}
+
+/* السطور */
+.sres .so{position:relative;opacity:1;animation:s-in .38s var(--ease) both;animation-delay:calc(var(--i,0)*34ms)}
+.sres .so::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--brand);transform:scaleY(0);transition:transform .25s var(--spring)}
+.sres .so.act::before{transform:scaleY(1)}
+.sres .so:focus-visible{outline-offset:-3px}
+.sres .st{flex:1;display:grid;gap:1px;line-height:1.35}
+.sres .st b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sres .st small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sres .th{box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.sres .th.ic{display:grid;place-items:center;height:36px;border-radius:10px;background:var(--sf2);color:var(--alt);transition:background .2s}
+.sres .so.act .th.ic,.sres .so:hover .th.ic{background:var(--sf)}
+.sres .s-go{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--mute);opacity:0;transform:translateX(6px);transition:opacity .2s,transform .25s var(--ease)}
+.sres .s-go .icon{width:16px;height:16px}
+.sres .so.act .s-go,.sres .so:hover .s-go{opacity:1;transform:none}
+.sres mark{padding-inline:1px}
+@keyframes s-in{from{opacity:0;transform:translateY(8px)}}
+
+/* آخر بحث */
+.sres .s-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sres .s-row h5{margin-inline-end:0}
+.sres .s-clr{width:auto;min-height:44px;padding:0 12px;border-radius:999px;color:var(--alt);font-size:14px;font-weight:600}
+.sres .s-clr:hover{background:var(--sf2)}
+.sres .recent button{width:auto;min-height:44px;padding:0 14px;gap:6px;border-radius:999px;border:1px solid var(--line);font-size:15px;animation:s-in .35s var(--ease) both}
+.sres .recent button .icon{width:15px;height:15px;color:var(--mute)}
+.sres .recent button:hover{border-color:var(--alt);background:var(--sf2)}
+
+/* ما فيه نتايج */
+.s-empty{display:grid;justify-items:center;gap:8px;padding:28px 16px 18px;text-align:center;animation:s-in .4s var(--ease) both}
+.s-empty .s-pop{width:56px;height:56px;margin-bottom:4px;animation:s-bob 2.4s var(--ease) infinite}
+.s-empty .note{max-width:34ch}
+.sres .s-empty .btn{width:auto;min-height:44px;padding:0 18px;margin-top:6px;border-radius:999px;background:var(--b);color:var(--o);font-weight:700}
+.sres .s-empty .btn:hover{background:var(--b)}
+.s-try{justify-content:center;align-items:center;margin-top:10px;padding:0}
+.s-try .note{font-size:13px}
+@keyframes s-bob{50%{transform:translateY(-5px) rotate(-4deg)}}
+
+/* سطر التلميحات */
+.sfoot{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.sfoot span{display:inline-flex;align-items:center;gap:5px}
+.sfoot kbd{font:inherit;font-size:11.5px;min-width:22px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--sf2);text-align:center;direction:ltr}
+.sfoot .sf-k{margin-inline-start:auto}
+
+@media (max-width:600px),(hover:none){
+  .sfoot{display:none}
+  #dlg-search .kbd{display:none}
+  .sres .s-go{display:none}
+}
+@media (max-width:600px){
+  .sbox{top:12px}
+  .sres{max-height:calc(100dvh - 140px)}
+}

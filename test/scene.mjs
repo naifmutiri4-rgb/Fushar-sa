@@ -18,12 +18,12 @@ const server=createServer((req,res)=>{
   res.setHeader('Content-Type',url.pathname.endsWith('.js')?'text/javascript':'text/css')
   return res.end(readFileSync('dist'+url.pathname))
  }
- if(url.pathname==='/'){
+ if(url.pathname==='/checkout'){
   let headers
   const write=res.writeHead.bind(res),end=res.end.bind(res)
   res.writeHead=(code,h)=>{headers=h;res.statusCode=code;return res}
   res.end=value=>{
-   value=applyPolicy('/',headers,value,true)
+   value=applyPolicy('/checkout',headers,value,false)
    res.writeHead=write
    write(res.statusCode,headers);return end(value)
   }
@@ -40,7 +40,7 @@ try{
  await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  for(const width of [390,768,1440]){
   await page.setViewportSize({width,height:width===390?844:900})
-  await page.goto(origin)
+  await page.goto(origin+'/checkout')
   await page.evaluate(()=>document.fonts.ready)
   const snap=async(id,sel)=>{
    const e=page.locator(sel).first()

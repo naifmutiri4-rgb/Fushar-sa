@@ -1,0 +1,73 @@
+/* pg-ui: انتقال الصفحات، الشريط الزخرفي، زر الرجوع لفوق، مؤشر القائمة */
+
+/* 1. دخول الصفحة: الرأس أول ثم المحتوى */
+.pgx-enter > .wrap > *,
+.pgx-enter > :not(.wrap){animation:pgx-rise .6s var(--ease) backwards;animation-delay:calc(var(--pgx-i,6) * 70ms)}
+.pgx-home{animation:pgx-home .55s var(--ease) backwards}
+@keyframes pgx-rise{from{opacity:0;translate:0 18px}}
+@keyframes pgx-home{from{opacity:0;translate:0 14px}}
+
+/* View Transitions: الهيدر والشريط السفلي ثابتين، والباقي يتلاشى بهدوء */
+.pgx-vt .top{view-transition-name:pgx-top}
+.pgx-vt .tabbar{view-transition-name:pgx-tabbar}
+::view-transition-old(root){animation:pgx-vt-out .2s var(--ease) both}
+::view-transition-new(root){animation:pgx-vt-in .32s var(--ease) both}
+::view-transition-group(pgx-top),::view-transition-group(pgx-tabbar){animation:none}
+@keyframes pgx-vt-out{to{opacity:0}}
+@keyframes pgx-vt-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* 2. الشريط الزخرفي أعلى كل صفحة */
+.pgx-band{position:relative;height:88px;max-width:100%;margin-bottom:22px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);
+  background:
+    radial-gradient(120% 140% at 85% 0%,color-mix(in srgb,var(--alt) 22%,transparent),transparent 60%),
+    radial-gradient(90% 120% at 10% 100%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 65%),
+    var(--sf)}
+.pgx-band svg{position:absolute;inset:0;width:100%;height:100%}
+.pgx-film{fill:var(--sf2);stroke:var(--line);stroke-width:1.5}
+.pgx-holes{fill:var(--bg)}
+.pgx-frames{fill:color-mix(in srgb,var(--alt) 26%,transparent)}
+.pgx-run{animation:pgx-film 3.2s linear infinite}
+@keyframes pgx-film{to{transform:translateX(-84px)}}
+.pgx-k{transform-box:fill-box;transform-origin:center;animation:pgx-bob var(--d,5s) ease-in-out var(--dl,0s) infinite alternate}
+.pgx-k circle{stroke-width:1.4}
+.pgx-k-p{fill:light-dark(#FFFFFF,#F8F7FF);stroke:var(--line)}
+.pgx-k-a{fill:var(--violet);stroke:color-mix(in srgb,var(--violet) 60%,var(--night))}
+.pgx-k-b{fill:var(--brand);stroke:color-mix(in srgb,var(--brand) 70%,var(--night))}
+.pgx-k .pgx-dot{fill:var(--alt);stroke:none}
+.pgx-k-a .pgx-dot,.pgx-k-b .pgx-dot{fill:var(--night);opacity:.35}
+.pgx-seed{fill:color-mix(in srgb,var(--brand) 70%,var(--alt));opacity:.7;transform-box:fill-box;transform-origin:center;animation:pgx-seed 4.5s ease-in-out var(--dl,0s) infinite}
+@keyframes pgx-bob{
+  from{transform:translate(0,-5px) rotate(-8deg)}
+  to{transform:translate(4px,5px) rotate(10deg)}
+}
+@keyframes pgx-seed{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-10px) rotate(40deg)}
+}
+@media(max-width:600px){.pgx-band{height:64px;margin-bottom:16px;border-radius:var(--r2)}}
+
+/* 4. زر الرجوع لفوق */
+.pgx-up{position:fixed;z-index:44;inset-inline-start:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;border:1px solid var(--line);background:color-mix(in srgb,var(--sf) 88%,transparent);color:var(--ink);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);
+  opacity:0;visibility:hidden;translate:0 16px;scale:.85;
+  transition:opacity .3s var(--ease),translate .45s var(--spring),scale .45s var(--spring),visibility 0s linear .3s,background .2s,color .2s}
+.pgx-up.on{opacity:1;visibility:visible;translate:none;scale:1;transition-delay:0s}
+.pgx-up .icon{rotate:90deg;transition:translate .25s var(--ease)}
+.pgx-up:hover{background:var(--brand);color:var(--on-brand);border-color:transparent}
+.pgx-up:hover .icon{translate:0 -2px}
+.pgx-up:active{scale:.92}
+@media(max-width:900px){
+  /* فوق شريط الجوال: 12px هامش + ارتفاعه تقريباً 66px + مسافة */
+  .pgx-up{bottom:calc(92px + env(safe-area-inset-bottom));inset-inline-start:14px;width:44px;height:44px}
+}
+
+/* 5. مؤشر القائمة يتحرك بين الروابط */
+.top .nav{position:relative}
+.pgx-ink{position:absolute;left:0;bottom:3px;height:3px;width:var(--w,0px);border-radius:3px;background:var(--brand);
+  transform:translateX(var(--x,0px));opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+.pgx-ink.on{opacity:1}
+.pgx-ink.ready{transition:opacity .25s var(--ease),transform .5s var(--spring),width .5s var(--spring)}

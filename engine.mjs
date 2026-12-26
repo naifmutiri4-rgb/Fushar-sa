@@ -34,6 +34,7 @@ for(const [id,user] of runtime.users||[])if(user.expires>Date.now()){
  if(user.seed)user.seed=Buffer.from(user.seed.data)
  sessions.set(id,user)
 }
+const design=readFileSync(new URL('./store/design.html',import.meta.url),'utf8')
 const store=readFileSync(new URL('./store/index.html',import.meta.url),'utf8')
 db.exec(`CREATE TABLE IF NOT EXISTS records(kind TEXT, k TEXT, v TEXT, PRIMARY KEY(kind,k));
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor TEXT, action TEXT, time TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -890,7 +891,12 @@ async function handle(req,res){
    const bytes=Buffer.from(image,'base64')
    return send(200,bytes,bytes[0]===0x89?'image/png':'image/jpeg')
   }
-  if(['/api/config','/','/index.html','/store','/store/','/store/index.html'].includes(path)){
+  const modelAsset=path.match(/^\/assets\/design-live\/((?:(?:fonts|img|p)\/)?[\w-]+\.(css|js|png|webp|woff2))$/)
+  if(modelAsset&&existsSync('.'+path)){
+   const types={js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2'}
+   return file('.'+path,types[modelAsset[2]])
+  }
+  if(['/api/config','/checkout','/','/index.html','/store','/store/','/store/index.html'].includes(path)){
    if(get('appearance','main')?.maintenance==='on'&&role!=='owner')return send(503,'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فشار</title><body style="background:#0C0A18;color:#F8F7FF;text-align:center;padding:18vh 2em;font:22px Arial"><h1><svg style="width:1.05em;height:1.05em;vertical-align:-.15em" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-12 100 100)" fill="#DAFF55"><circle cx="70" cy="70" r="42"/><circle cx="130" cy="70" r="42"/><circle cx="70" cy="130" r="42"/><circle cx="130" cy="130" r="42"/><circle cx="100" cy="100" r="45"/></g><path d="M86 70 Q86 60 95 65 L133 92 Q141 100 133 108 L95 135 Q86 140 86 130 Z" fill="#131124"/></svg> فشار</h1>المتجر تحت الصيانة. نرجع لكم قريبًا.</body></html>','text/html;charset=utf-8')
    const products=records('product')
   const displayPrices=prices.map((plan,i)=>gone(products[i])?[]:plan)
@@ -909,7 +915,8 @@ async function handle(req,res){
    const track=get('tracking','main')||{}
    publicData.testMode=automation().testMode==='on'
    publicData.tracking=!cloud?.demo&&process.env.FUSHAR_BROWSER_PIXELS==='1'?Object.fromEntries(['ga4','gtm','tiktok','snap','meta'].filter(f=>track[f+'On']==='on'&&track[f]).map(f=>[f,track[f]])):{}
-   let markup=store.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
+   const publicTemplate=path==='/checkout'||cloud?.demo?store:design
+   let markup=publicTemplate.replace('/*PUBLIC*/',()=>JSON.stringify(publicData).replaceAll('<','\\u003c'))
    const fsStyle=themeCSS(get('fsDesign','main')?.active)
    if(fsStyle)markup=markup.replace('</head>',()=>'<style id="fs-design-style">'+fsStyle+'</style></head>')
    if(track.gscOn==='on'&&/^[\w-]{10,100}$/.test(track.gsc||''))markup=markup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="google-site-verification" content="'+track.gsc+'">')

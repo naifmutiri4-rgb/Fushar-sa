@@ -28,6 +28,10 @@
       "destination": "/pages/refund.html"
     },
     {
+      "source": "/checkout",
+      "destination": "/api/panel?route=/checkout"
+    },
+    {
       "source": "/",
       "destination": "/api/panel?route=/"
     },
@@ -62,10 +66,10 @@
   ],
   "functions": {
     "api/panel.mjs": {
-      "includeFiles": "{admin/**,store/index.html}"
+      "includeFiles": "{admin/**,store/*.html}"
     },
     "api/payhook.mjs": {
-      "includeFiles": "{store/index.html}"
+      "includeFiles": "store/*.html"
     }
   },
   "headers": [

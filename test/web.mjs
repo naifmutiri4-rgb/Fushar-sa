@@ -18,12 +18,12 @@ const server=createServer((req,res)=>{
   res.setHeader('Content-Type',url.pathname.endsWith('.js')?'text/javascript':'text/css')
   return res.end(readFileSync('dist'+url.pathname))
  }
- if(url.pathname==='/'){
+ if(url.pathname==='/checkout'){
   let headers
   const write=res.writeHead.bind(res),end=res.end.bind(res)
   res.writeHead=(code,h)=>{headers=h;res.statusCode=code;return res}
   res.end=value=>{
-   value=applyPolicy('/',headers,value,true)
+   value=applyPolicy('/checkout',headers,value,false)
    res.writeHead=write
    write(res.statusCode,headers);return end(value)
   }
@@ -43,7 +43,7 @@ const errors=[],report=[]
 page.on('pageerror',e=>errors.push(e.message))
 for(const width of [390,1440]){
  await page.setViewportSize({width,height:width===390?844:900})
- await page.goto(origin)
+ await page.goto(origin+'/checkout')
  await page.evaluate(()=>{localStorage.clear();sessionStorage.clear()})
  await page.reload()
  const snap=async name=>{
@@ -83,7 +83,7 @@ return {errors,report}
 })(page)
  assert.deepEqual(result.errors,[])
  assert(result.report.every(([, ,x])=>x===0))
- await page.goto(origin)
+ await page.goto(origin+'/checkout')
  assert.equal(await page.locator('#ftvPk .ftv-card').count(),5)
  const graph=JSON.parse(await page.innerText('[type="application/ld+json"]'))['@graph']
  assert.equal(graph.filter(x=>x['@type']==='Product').length,5)

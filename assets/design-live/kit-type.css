@@ -1,0 +1,72 @@
+/* kit-type: خط ثمانية، تنسيق النصوص، والحركة المتدرجة مع السحب
+   طبقة تجاوز تجي آخر شي، عشان كذا ما نلمس ملفات الوكلاء الثانين. */
+
+/* ---------- 1) الخط: خط ثمانية (Thmanyah Sans) من ملفات ثمانية الرسمية، بأسمائها الأصلية في fonts/ ---------- */
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Regular.woff2") format("woff2");font-weight:300 400;font-style:normal;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Medium.woff2") format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Black.woff2") format("woff2");font-weight:800 900;font-style:normal;font-display:swap}
+:root{
+  --kt-sans:"Thmanyah Sans",system-ui,sans-serif;
+  --kt-disp:"Thmanyah Sans",system-ui,sans-serif;
+}
+/* خط ثمانية على المتجر كامل، حتى العناصر اللي كانت مثبتة على Alexandria */
+html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:var(--kt-sans)!important}
+body{font-family:var(--kt-sans)}
+h1,h2,h3,h4,.disp{font-family:var(--kt-disp)}
+
+/* ---------- 2) بدون خطوط تحت النصوص ---------- */
+a,u,ins,abbr[title],
+.acc-link,.ka-lnk,.ka-drop u,.kc-reset,.kl-link,.kd-after a,.ks-tlink,.ks-tline a,.ku-ck-more,
+.line .rm,.toast button{text-decoration:none}
+/* الروابط تبان باللون والسماكة بدل الخط */
+p a,li a:not([class]),.note a,dd a,td a,.kd-after a{color:var(--alt);font-weight:700;transition:color .2s}
+.ka-drop u{color:var(--alt);font-weight:700}
+p a:hover,li a:not([class]):hover,.note a:hover,dd a:hover,td a:hover{color:var(--brand)}
+.acc-link:hover,.ka-lnk:hover,.kc-reset:hover,.kl-link:hover,.ks-tlink:hover,.ku-ck-more:hover{color:var(--brand)}
+.line .rm:hover,.toast button:hover{color:var(--ink)}
+.toast button{font-weight:700}
+/* تركيز واضح دايم */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--alt);outline-offset:3px}
+/* الأسعار القديمة تبقى مشطوبة */
+s,del{text-decoration:line-through}
+
+/* ---------- 3) تنسيق النصوص ---------- */
+body{line-height:1.7;font-variant-numeric:tabular-nums lining-nums;text-rendering:optimizeLegibility}
+h1,h2{line-height:1.25;text-wrap:balance}
+h3,h4,h5{line-height:1.4;text-wrap:balance}
+h1,h2,h3,h4{font-variant-numeric:lining-nums}
+p,li,dd,blockquote,figcaption{text-wrap:pretty}
+.tag + h2,.tag + h1{margin-top:0}
+.sec h2 + p,.sec h2 + .note,.page h2 + p,.page h1 + p{margin-top:14px}
+.sec h3 + p,.page h3 + p{margin-top:6px}
+/* الصفحات النصية الطويلة: سطر مريح للقراءة */
+#pg-terms p,#pg-terms li,#pg-refund p,#pg-refund li,#pg-privacy p,#pg-privacy li{max-inline-size:72ch;line-height:1.85}
+#pg-terms h2,#pg-refund h2,#pg-privacy h2,#pg-terms h3,#pg-refund h3,#pg-privacy h3{margin-block:1.4em .5em}
+/* أي نص صغير ما ينزل تحت 13 */
+.note,.kbd,.st,.acc-oi small,.cx-pr s,.cx-vat,#dlg-cart .fld label small,.chips button small,
+.ka-cnt,.ka-crowd small,.ka-side-nav em,.ka-side-lbl,.ka-prof-n dt,.ka-stat-c,.ka-chip,.ka-grp,.ka-warn,.ka-tabs button em,
+.ka-day,.ka-ev time,.ka-menu kbd,.ka-srch kbd,.ka-sg-h,.ka-fi small,
+.kc-notif small,.kc-notif em,.kc-bars span,.kc-mpill small,.kc-peek small,.kc-pricecard small,.kc-band .kc-stars,
+.kc-tcard footer em,.kc-badge span,.kc-shotbar span,.kc-tiles small,.kc-by small,
+.kl-ppill,.kl-fimg .kl-flag,
+.ks-tag small,.ks-roll small,.ks-cats i,.ks-scale,.ks-prate small,.ks-gift small,.ks-sumn small,.ks-pays li,.ks-trust small,.ks-ofilt i,
+.ku-tip kbd,.cz-table thead th small,#pkgArt .pa-cap,.pv-durs i,
+.score .res small,.durs label small,.durs .x,#durs .x,.ring b small,.proto,.tabbar a,.tabbar button{font-size:13px}
+/* أرقام الأسعار والعدادات بعرض ثابت عشان ما ترقص */
+[data-price],[data-save],[data-day],s,del,time,.count,.price,[class*="price"] b{font-variant-numeric:tabular-nums lining-nums}
+
+/* ---------- 4) ظهور متدرج مع السحب ----------
+   المحتوى ظاهر افتراضيا. ما نخفي شي إلا لما يضيف kit-type.js الكلاس kt-on على <html>،
+   والعناصر اللي في الشاشة وقت التحميل ما تنخفي أبدا. نستخدم translate عشان ما نخرب transform حق العنصر. */
+html.kt-on .kt{transition:opacity .62s var(--ease,ease),translate .62s var(--ease,ease);transition-delay:var(--kt-d,0ms)}
+html.kt-on .kt:not(.kt-in){opacity:0;translate:0 16px}
+html.kt-on .kt.kt-in{translate:none}
+@media (max-width:720px){
+  html.kt-on .kt{transition-duration:.45s}
+  html.kt-on .kt:not(.kt-in){translate:0 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html.kt-on .kt,html.kt-on .kt:not(.kt-in){opacity:1;translate:none;transition:none}
+}
+@media print{html.kt-on .kt{opacity:1!important;translate:none!important}}

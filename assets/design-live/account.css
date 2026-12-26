@@ -1,0 +1,102 @@
+/* account — نافذة حسابي */
+#accBody{overflow:hidden}
+#accBody .acc-scr{display:grid;gap:4px}
+/* حركة الشاشات: في العربي "للأمام" يدخل من اليسار */
+#accBody .acc-scr.in-fwd{animation:accInF .42s var(--ease) both}
+#accBody .acc-scr.in-back{animation:accInB .42s var(--ease) both}
+#accBody .acc-scr.out-fwd{animation:accOutF .17s ease-in forwards}
+#accBody .acc-scr.out-back{animation:accOutB .17s ease-in forwards}
+@keyframes accInF{from{opacity:0;transform:translateX(-32px)}}
+@keyframes accInB{from{opacity:0;transform:translateX(32px)}}
+@keyframes accOutF{to{opacity:0;transform:translateX(24px)}}
+@keyframes accOutB{to{opacity:0;transform:translateX(-24px)}}
+#accBody:dir(ltr) .acc-scr.in-fwd{animation-name:accInB}
+#accBody:dir(ltr) .acc-scr.in-back{animation-name:accInF}
+#accBody:dir(ltr) .acc-scr.out-fwd{animation-name:accOutB}
+#accBody:dir(ltr) .acc-scr.out-back{animation-name:accOutF}
+
+/* راس الشاشة */
+.acc-hi{display:grid;justify-items:center;text-align:center;gap:8px;margin-bottom:18px}
+.acc-hi h4{font-size:22px;font-weight:800;outline:0}
+.acc-hi p{color:var(--mute);font-size:15px;max-width:34ch}
+.acc-badge{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 16%,var(--sf2));color:var(--brand);margin-bottom:4px;animation:accPop .5s var(--spring) both}
+.acc-badge .icon{width:28px;height:28px}
+@keyframes accPop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.acc-num{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--ink);letter-spacing:.04em}
+
+/* الحقل والملاحظة */
+.acc-form .fld input{font-size:18px;letter-spacing:.08em}
+.acc-demo{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--sf2);color:var(--mute);font-size:13px;line-height:1.55}
+.acc-demo .icon{width:16px;height:16px;color:var(--alt);margin-top:2px}
+
+/* الرمز */
+#accBody .otp input{caret-color:var(--brand)}
+#accBody .otp input:read-only{cursor:default}
+#accBody .otp.good input{animation:accOk .45s var(--spring) both}
+#accBody .otp.good input:nth-child(2){animation-delay:.05s}
+#accBody .otp.good input:nth-child(3){animation-delay:.1s}
+#accBody .otp.good input:nth-child(4){animation-delay:.15s}
+@keyframes accOk{50%{transform:translateY(-6px) scale(1.05)}}
+.acc-msg{min-height:24px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;margin-top:-6px;margin-bottom:6px}
+.acc-msg.bad{color:light-dark(#c4183f,#ff7a93)}
+.acc-msg.good{color:light-dark(#137a48,#6be3a6)}
+.acc-msg .icon{width:18px;height:18px}
+#accBody .timer{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#accBody .timer b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.acc-links{display:flex;justify-content:center}
+.acc-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--alt);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.acc-link:hover{background:var(--sf2)}
+.acc-link .icon{width:18px;height:18px}
+.timer.done .acc-link{animation:accPop .4s var(--spring) both}
+
+/* بعد الدخول */
+.acc-me{display:flex;align-items:center;gap:14px}
+.acc-me h4{font-size:21px;font-weight:800;outline:0}
+.acc-me p{color:var(--mute);font-size:15px;text-align:start}
+.acc-av{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--alt));color:var(--on-brand);font-family:Alexandria,sans-serif;font-size:24px;font-weight:800;box-shadow:0 0 0 4px var(--glow)}
+.acc-av .icon{width:26px;height:26px}
+#accBody .sub{animation:accUp .5s var(--ease) .08s both}
+.acc-plan{display:grid;gap:4px;justify-items:start}
+.acc-plan small{color:var(--mute);font-size:13px}
+.acc-plan b{font-family:Alexandria,sans-serif;font-size:20px}
+.acc-plan .btn{margin-top:6px}
+.acc-live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.acc-live i{width:8px;height:8px;border-radius:50%;background:#2BB673;box-shadow:0 0 0 0 rgba(43,182,115,.6);animation:accPulse 2s infinite}
+@keyframes accPulse{70%{box-shadow:0 0 0 8px rgba(43,182,115,0)}100%{box-shadow:0 0 0 0 rgba(43,182,115,0)}}
+@keyframes accUp{from{opacity:0;transform:translateY(14px)}}
+
+.acc-sec h5{font-size:15px;margin:6px 0 10px}
+#accBody .orders{list-style:none;padding:0;margin:0}
+#accBody .orders li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);font-size:14px;animation:accUp .45s var(--ease) both}
+#accBody .orders li:nth-child(2){animation-delay:.08s}
+#accBody .orders li:nth-child(3){animation-delay:.16s}
+.acc-oi,.acc-oe{display:grid;gap:2px}
+.acc-oi small{color:var(--mute);font-size:12px}
+.acc-oe{justify-items:end;text-align:end}
+#accBody .st.off{background:color-mix(in srgb,var(--mute) 16%,transparent);color:var(--mute)}
+#accBody .st.back{background:color-mix(in srgb,var(--alt) 18%,transparent);color:var(--alt)}
+
+/* الخروج */
+.acc-out{margin-top:18px}
+.acc-sure{padding:14px;border-radius:16px;border:1.5px dashed var(--line);background:var(--sf2);animation:accUp .35s var(--ease) both}
+.acc-sure p{font-size:14px;color:var(--mute)}
+.acc-sure p b{color:var(--ink)}
+.acc-sure .acts2{margin-top:12px}
+.acc-danger{--b:light-dark(#c4183f,#ff5c7a);--o:light-dark(#fff,var(--night))}
+
+@media(max-width:420px){
+  #accBody .sub{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  #accBody .sub .acc-plan{justify-items:center}
+  #accBody .otp{gap:8px}
+  #accBody .otp input{width:56px;height:64px}
+}
+/* الأيام والأرقام في «حسابي» */
+#accBody .sub .ring{width:104px;height:104px;flex:none}
+#accBody .sub .ring b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;inset:14px;font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#accBody .sub .ring b small{font-size:12px;line-height:1;font-weight:600;color:var(--mute)}
+#accBody .sub .ring [data-n]{direction:ltr;unicode-bidi:isolate}
+.acc-oi small{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.acc-oi .acc-no{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.acc-oi .acc-dot{opacity:.6}
+.acc-oe b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-num{font-variant-numeric:tabular-nums}
