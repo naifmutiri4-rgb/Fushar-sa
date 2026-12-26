@@ -134,7 +134,7 @@
   <div class="pv-info">
     <p class="tag">باقة فشار</p>
     <h1>باقة ${F.esc(p.name)}</h1>
-    
+
     <div class="pv-price">
       <b id="pvAmt">${F.fmt(p.price * qty)}</b><span>ر.س</span>
       ${save > 0 ? `<s>${F.fmt(F.full(p) * qty)} ر.س</s><span class="chip">${F.esc(F.saveTxt(p))}</span>` : ''}

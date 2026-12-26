@@ -146,8 +146,8 @@ export default async function handler(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  const fail=(code,message)=>{res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({message}))}
  const route=req.query?.route||new URL(req.url,'https://localhost').searchParams.get('route')
- if(typeof route==='string'&&/^\/(admin|api|backup)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
- if(typeof route!=='string'||!/^\/(?:admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite)?$/.test(route))return fail(404,'غير موجود')
+ if(typeof route==='string'&&/^\/(admin|api|backup|checkout)/.test(route))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
+ if(typeof route!=='string'||!/^\/(?:checkout|admin|api\/[a-z]+|image\/[0-9a-f]{64}|backup\/\d+\.sqlite)?$/.test(route))return fail(404,'غير موجود')
  const isHead=req.method==='HEAD'
  if(req.method!=='GET'&&req.method!=='POST'&&!isHead)return fail(405,'طلب غير صالح')
  if(req.method==='POST'&&(req.headers['x-fushar']!=='1'||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)))return fail(403,'غير مسموح')
