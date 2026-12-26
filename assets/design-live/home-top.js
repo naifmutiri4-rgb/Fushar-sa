@@ -240,7 +240,10 @@
     document.addEventListener('click', function (e) {
       var f = e.target.closest && e.target.closest('.fc-fav');
       if (!f) return;
-      var on = f.getAttribute('aria-pressed') !== 'true';
+      var id = f.closest('.plan').dataset.id;
+      var on = !F.state.favorites.includes(id);
+      F.state.favorites = on ? F.state.favorites.concat(id) : F.state.favorites.filter(item => item !== id);
+      F.persist();
       f.setAttribute('aria-pressed', String(on));
       if (F.toast) F.toast(on ? 'انحفظت في المفضلة' : 'انشالت من المفضلة', {icon: on ? 'check' : 'x', ms: 1800});
     });
@@ -274,7 +277,7 @@
           '</div>' +
           '<div class="fc-acts">' +
             '<button type="button" class="fc-buy" data-pkg="' + id + '" aria-label="اختر باقة ' + nm + '"><span class="n">اختر الباقة</span><span class="r">جدّد الباقة</span></button>' +
-            '<button type="button" class="fc-fav" aria-pressed="false" aria-label="احفظ باقة ' + nm + ' في المفضلة">' + F.HEART + '</button>' +
+            '<button type="button" class="fc-fav" aria-pressed="' + F.state.favorites.includes(p.id) + '" aria-label="المفضلة، باقة ' + nm + ' في المفضلة">' + F.HEART + '</button>' +
           '</div>' +
         '</article>';
       }).join('');

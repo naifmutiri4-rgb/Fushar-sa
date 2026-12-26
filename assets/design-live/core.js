@@ -35,8 +35,18 @@ window.F = window.F || {};
   F.cardBadge = p => p.best ? 'الأوفر' : F.savePct(p) > 0 ? 'خصم ' + F.savePct(p) + '%' : 'تفعيل فوري';
   F.saveTxt = p => F.monthSave(p) > 0 ? 'توفّر ' + F.fmt(F.monthSave(p)) + ' ر.س بالشهر' : '';
 
-  F.state = {kind:'new', recent:[]};
-  F.persist = () => {};
+  const preferencesKey = 'fushar-storefront-preferences';
+  F.state = {kind:'new', recent:[], favorites:[]};
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferencesKey) || '{}');
+    F.state.recent = Array.isArray(saved.recent) ? saved.recent.filter(value => typeof value === 'string').slice(0, 5) : [];
+    F.state.favorites = Array.isArray(saved.favorites) ? saved.favorites.filter(id => F.PKGS.some(plan => plan.id === id)) : [];
+  } catch {}
+  F.persist = () => {
+    try {
+      localStorage.setItem(preferencesKey, JSON.stringify({recent:F.state.recent, favorites:F.state.favorites}));
+    } catch {}
+  };
   /* أحداث بسيطة */
   const bus = {};
   F.on = (e, fn) => (bus[e] = bus[e] || []).push(fn);
@@ -58,7 +68,12 @@ window.F = window.F || {};
   addEventListener('pageshow', F.changed);
   addEventListener('storage', event => { if (event.key === 'fashar-cart') F.changed(); });
   F.addToCart = (id, qty = 1) => {
-    if (F.PKGS.some(plan => plan.id === id)) window.openCommerce('add-' + id + '-' + qty);
+    F.addPlans(new Map([[id, qty]]));
+  };
+  F.addPlans = counts => {
+    const items = [...counts].filter(([id, qty]) => F.PKGS.some(plan => plan.id === id) && Number.isInteger(qty) && qty >= 1 && qty <= 9);
+    if (!items.length || items.length !== counts.size) return;
+    window.openCommerce('add-' + items.map(([id, qty]) => id + '-' + qty).join(','));
   };
   /* الإشعارات */
   F.toast = (msg, opt = {}) => {
@@ -95,6 +110,16 @@ window.F = window.F || {};
     if (F.onClose[n]) F.onClose[n](d);
   };
   F.open = (name, opts = {}) => {
+    if (name === 'pkg' && opts.title) {
+      const title = F.titleById(opts.title);
+      const panel = F.$('#dlg-title');
+      if (title && panel) {
+        F.$('#title-preview-name').textContent = title.title;
+        F.$('#title-preview-meta').textContent = title.genre;
+        F.$('#title-preview-poster').src = title.img;
+        return F.open('title');
+      }
+    }
     if (name === 'pkg') {
       const plan = F.pkg(opts.id);
       if (plan) F.selectProduct?.(plan.id);
@@ -183,6 +208,12 @@ window.F = window.F || {};
         support.remove();
       }
     }
+    const help = F.$('#faq-support');
+    if (help) {
+      if (/^\d{8,15}$/.test(whatsapp)) help.querySelector('a').href = 'https://wa.me/' + whatsapp;
+      else help.remove();
+    }
+    F.$('#title-preview-plans')?.addEventListener('click', () => F.close('title'));
     // أسعار عامة في أي مكان
     F.$$('[data-price]').forEach(el => {
       const plan = F.PKGS.find(p => p.id === el.dataset.price);

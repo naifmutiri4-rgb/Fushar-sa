@@ -28,7 +28,7 @@
     ).join('');
 
     const cardHTML = (t, i) =>
-      `<button type="button" class="card out" style="--i:${Math.min(i, 12)}" data-t="${F.esc(t.id)}" aria-label="${F.esc(t.title + '، ' + t.genre + '، ' + t.len + '. افتح الباقة')}">` +
+      `<button type="button" class="card out" style="--i:${Math.min(i, 12)}" data-t="${F.esc(t.id)}" aria-label="${F.esc(t.title + '، ' + t.genre + '، ' + t.len + '. تفاصيل العمل')}">` +
       F.poster(t) +
       `<span class="meta" aria-hidden="true"><b><bdi>${F.esc(t.title)}</bdi></b><small>${F.esc(t.genre)} · ${F.esc(t.len)}</small></span></button>`;
 
@@ -407,8 +407,8 @@
     ['كم شاشة أقدر أشغل بنفس الوقت؟', 'الاشتراك الواحد يشتغل على جهاز واحد في نفس اللحظة. ولو تبي شاشتين، خذ اشتراك ثاني وحطه مع الأول في السلة.'],
     ['كم سرعة النت اللي أحتاجها؟', 'للجودة العالية يكفيك تقريباً 10 ميقا. للـ4K الأفضل 25 ميقا وفوق. ولو نتك ضعيف تقدر تنزّل الجودة من الإعدادات.'],
     ['الجودة كيف؟', 'توصل 4K في المحتوى اللي يدعمها، والمباريات غالباً FHD. والصورة تتعدل لحالها حسب سرعة نتك عشان ما توقف.'],
-    ['وش يصير لما يخلص الاشتراك؟', 'ما يتجدد لحاله ولا ينسحب منك شي. قبل ما يخلص بثلاث أيام نرسل لك تذكير، وتجدد من الموقع متى ما بغيت.'],
-    ['أنا مشترك من قبل، كيف أجدد؟', 'اختر أي باقة، وفي السلة اختر «تجديد لمشترك سابق». نفس الباقات ونفس الأسعار، وتدفع مرة وحدة. ولو تبي اكتب رقم اشتراكك القديم أو جوالك.'],
+    ['وش يصير لما يخلص الاشتراك؟', 'ما يتجدد تلقائيًا. جدّد من المتجر متى ما بغيت.'],
+    ['أنا مشترك من قبل، كيف أجدد؟', 'ادخل على حسابي وراجع اشتراكك الحالي، ثم اختر مدة التجديد المناسبة.'],
     ['أقدر أسترجع فلوسي؟', 'إذا ما اشتغل عندك وما قدرنا نحله، نرجع لك المبلغ. التفاصيل كاملة في <a href="/refund">سياسة الاسترجاع</a>.']
   ];
   function faq(F) {
@@ -416,26 +416,13 @@
     if (!list) return;
     // نصوص ثابتة من عندنا، وفيها روابط داخلية مقصودة
     list.innerHTML = FAQ.map((q, i) =>
-      `<details class="q rv" style="--i:${Math.min(i, 4)}"><summary>${F.esc(q[0])}<i aria-hidden="true">${F.icon('plus')}</i></summary><div class="a"><div><p>${q[1]}</p></div></div></details>`).join('');
-    const items = F.$$('details.q', list);
-    const shut = d => {
-      if (!d.open || d.classList.contains('shut')) return;
-      if (F.reduced) { d.open = false; return; }
-      d.classList.add('shut');
-      setTimeout(() => { if (d.classList.contains('shut')) { d.open = false; d.classList.remove('shut'); } }, 380);
-    };
-    items.forEach(d => {
-      const s = d.querySelector('summary');
-      s.addEventListener('click', e => {
-        e.preventDefault();
-        if (d.open && !d.classList.contains('shut')) return shut(d);
-        items.forEach(o => o !== d && shut(o));
-        d.classList.add('shut');
-        d.open = true;
-        void d.offsetHeight;
-        requestAnimationFrame(() => d.classList.remove('shut'));
-      });
-    });
+      `<details class="q rv" name="store-faq" style="--i:${Math.min(i, 4)}"><summary>${F.esc(q[0])}<i aria-hidden="true">${F.icon('plus')}</i></summary><div class="a"><div><p>${q[1]}</p></div></div></details>`).join('');
+    list.addEventListener('toggle', event => {
+      if (!event.target.matches('details.q[open]')) return;
+      for (const item of list.querySelectorAll('details.q[open]')) {
+        if (item !== event.target) item.open = false;
+      }
+    }, true);
   }
 
   /* ───────── 8. شريط الجوال ───────── */

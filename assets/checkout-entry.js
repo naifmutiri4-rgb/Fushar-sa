@@ -3,19 +3,30 @@
  const home=document.querySelector('.site-header .logo')
  if(home)home.href='/'
  const action=location.hash.slice(1)
+ const consume=()=>history.replaceState(null,'',location.pathname+location.search)
  if(action==='account'){
-  history.replaceState(null,'',location.pathname+location.search)
+  consume()
   document.getElementById('accBtn')?.click()
   return
  }
- const plan=action.match(/^(plan|add)-p(1|3|6|12|15)(?:-(\d{1,2}))?$/)
- if(!plan)return
- history.replaceState(null,'',location.pathname+location.search)
- const index=[1,3,6,12,15].indexOf(Number(plan[2]))
- const card=document.querySelectorAll('#ftvPk .ftv-card')[index]
- if(plan[1]==='add'){
-  const buy=card?.querySelector('[data-buy]')
-  for(let i=0;i<Math.min(10,Number(plan[3])||1)&&buy;i++)buy.click()
+ const durations=[1,3,6,12,15]
+ if(action.startsWith('add-')){
+  const entries=action.slice(4).split(',')
+  if(entries.length>durations.length||entries.some(entry=>!/^p(1|3|6|12|15)-[1-9]$/.test(entry)))return
+  const selections=entries.map(entry=>entry.slice(1).split('-').map(Number))
+  if(new Set(selections.map(([months])=>months)).size!==selections.length)return
+  consume()
+  for(const [months,quantity] of selections){
+   const index=durations.indexOf(months)
+   const buy=document.querySelector('#ftvPk [data-buy="fushartv"][data-di="'+index+'"]')
+   for(let i=0;buy&&i<quantity;i++)buy.click()
+  }
   document.getElementById('cartBtn')?.click()
- }else card?.querySelector('[data-ftvo]')?.click()
+  return
+ }
+ const plan=action.match(/^plan-p(1|3|6|12|15)$/)
+ if(!plan)return
+ consume()
+ const index=durations.indexOf(Number(plan[1]))
+ document.querySelector('#ftvPk [data-ftvo="'+index+'"]')?.click()
 })()

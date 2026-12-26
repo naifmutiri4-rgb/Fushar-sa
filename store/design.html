@@ -10,7 +10,7 @@
 <link href="/assets/design-live/img/logo.png" rel="apple-touch-icon"/>
 <link as="font" crossorigin="" href="/assets/design-live/fonts/thmanyahsans-Regular.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/assets/design-live/fonts/thmanyahsans-Bold.woff2" rel="preload" type="font/woff2"/>
-<link href="/assets/design-live/style.css?v=layout3" rel="stylesheet"/>
+<link href="/assets/design-live/style.css?v=orism1" rel="stylesheet"/>
 <link href="/assets/design-live/home-top.css" rel="stylesheet"/>
 <link href="/assets/design-live/home-mid.css" rel="stylesheet"/>
 <link href="/assets/design-live/pkg.css" rel="stylesheet"/>
@@ -60,6 +60,7 @@
 </svg>
 <div aria-label="مزايا فشار" class="ann reel" role="region">
 </div>
+<a class="store-skip" href="#home">انتقل للمحتوى</a>
 <header class="top" id="top">
 <div class="wrap">
 <a aria-label="فشار، الرئيسية" class="logo" data-go="home" href="#"><svg><use href="#i-corn"></use></svg>فشار <b>TV</b></a>
@@ -78,7 +79,7 @@
 </div>
 </div>
 </header>
-<main id="home">
+<main id="home" tabindex="-1">
 <section class="hero">
 <div class="wrap">
 <div>
@@ -173,14 +174,14 @@
 <svg aria-hidden="true" class="ball" viewbox="0 0 54 54"><circle cx="27" cy="27" fill="#F8F7FF" r="25"></circle><path d="M27 14l9 7-3 11H21l-3-11z" fill="#120F22"></path><path d="M27 2v12M36 21l14-4M33 32l9 12M21 32l-9 12M18 21 4 17" stroke="#120F22" stroke-width="2"></path></svg>
 <h3>المباريات مباشرة</h3>
 <p>الدوريات والبطولات الكبيرة على الهوا، والقنوات الرياضية كلها في نفس الباقة.</p>
-<div aria-label="مثال نتيجة مباشرة" class="score">
+<div aria-label="معاينة شكل متابعة المباراة" class="score">
 <div class="t"><span class="crest" style="background:#DAFF55">ص</span>الصقور</div>
-<div class="res"><span id="sc">2 - 1</span><small>● مباشر <span id="min">67</span>′</small></div>
+<div class="res"><span id="sc">2 - 1</span><small>معاينة <span id="min">67</span>′</small></div>
 <div class="t">النجوم<span class="crest" style="background:#AB94FF">ن</span></div>
 </div>
 </div>
 <div class="tile b rv" style="--i:1">
-<h3>ثابت بدون تقطيع</h3>
+<h3>جودة تناسب اتصالك</h3>
 <p>يبدأ التشغيل بسرعة ويكمل بدون ما يوقف يحمّل.</p>
 <div class="buffer"><i></i></div>
 </div>
@@ -212,10 +213,10 @@
 </section>
 <section class="sec" id="how" style="background:var(--sf)">
 <div class="wrap">
-<div class="head"><div><span class="tag">طريقة التفعيل</span><h2 class="rv">التفعيل في أقل من دقيقتين</h2></div></div>
+<div class="head"><div><span class="tag">طريقة التفعيل</span><h2 class="rv">من اختيار الباقة إلى التشغيل</h2></div></div>
 <div class="steps" id="steps">
 <div class="step"><span class="n">1</span><h3>اختر الباقة</h3><p>حدد المدة اللي تناسبك وكمّل الطلب بطريقة الدفع اللي تبيها.</p></div>
-<div class="step"><span class="n">2</span><h3>يوصلك الكود</h3><p>تدفع، وبعدها بثواني يوصلك كود التفعيل على جوالك وإيميلك.</p></div>
+<div class="step"><span class="n">2</span><h3>يوصلك الكود</h3><p>بعد تأكيد الدفع، تابع بيانات التفعيل من حسابك.</p></div>
 <div class="step"><span class="n">3</span><h3>شغّل وتابع</h3><p>نزّل التطبيق وحط الكود وابدأ. ولو تعسّر عليك شي كلمنا.</p></div>
 </div>
 </div>
@@ -233,7 +234,7 @@
 </section>
 <section class="sec" id="faq">
 <div class="wrap faqgrid">
-<div><span class="tag">قبل تشترك</span><h2 class="rv">الأسئلة الشائعة</h2><p class="note" style="margin-top:14px;font-size:16px">ما لقيت جوابك؟ كلمنا على الواتساب ونرد عليك.</p></div>
+<div><span class="tag">قبل تشترك</span><h2 class="rv">الأسئلة الشائعة</h2><p class="note" style="margin-top:14px;font-size:16px">إذا ما لقيت جوابك، راجع طريقة التشغيل وسياسات المتجر.</p><div class="faq-support" id="faq-support"><span>باقي عندك سؤال؟</span><a class="btn" href="#faq">كلم فريق فشار</a></div></div>
 <div class="faq" id="faqList"></div>
 </div>
 </section>
@@ -298,12 +299,17 @@
 </div>
 </main>
 <!-- صفحات القطع الجديدة تنضاف هنا من kit-*.js -->
-<footer class="foot">
+<footer class="foot" aria-label="تذييل متجر فشار">
+<div class="wrap"><ul class="footer-trust" aria-label="خدمات المتجر">
+<li><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg><div><strong>بيانات التفعيل</strong><p>تابع اشتراكك من حسابك بعد الدفع.</p></div></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-tv"></use></svg><div><strong>دليل التشغيل</strong><p><a href="#devices">اعرف طريقة التشغيل على جهازك</a>.</p></div></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><div><strong>سياسة الاسترجاع</strong><p><a href="/refund">راجع شروط الاسترجاع</a>.</p></div></li>
+</ul></div>
 <div class="wrap">
 <div class="cols">
 <div><a class="logo" href="#"><svg><use href="#i-corn"></use></svg>فشار <b>TV</b></a><p class="about">قنوات رياضية وأفلام ومسلسلات في اشتراك واحد.</p></div>
 <div><h4>المتجر</h4><ul><li><a href="#shop">الباقات</a></li><li><a href="#compare">مقارنة الباقات</a></li><li><a href="#wall">المكتبة</a></li></ul></div>
-<div><h4>المساعدة</h4><ul><li><a href="#apple-tv">Apple TV</a></li><li><a href="#smart-tv">التلفزيون الذكي</a></li><li><a href="#faq">الأسئلة الشائعة</a></li></ul></div>
+<div><h4>المساعدة</h4><ul><li><a href="#apple-tv">Apple TV</a></li><li><a href="#smart-tv">التلفزيون الذكي</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><button type="button" class="footer-account" data-open="account">حسابي وطلباتي</button></li></ul></div>
 <div><h4>السياسات</h4><ul><li><a href="/terms">الشروط والأحكام</a></li><li><a href="/refund">سياسة الاسترجاع</a></li><li><a href="/privacy">الخصوصية</a></li></ul></div>
 </div>
 <div class="pay"><span>مدى</span><span>Apple Pay</span><span>Visa</span><span>Mastercard</span><span class="cr">© فشار</span></div>
@@ -316,10 +322,12 @@
 <button data-open="cart"><svg class="icon"><use href="#i-bag"></use></svg>السلة<span class="count" data-count="">0</span></button>
 <button data-open="account"><svg class="icon"><use href="#i-user"></use></svg>حسابي</button>
 </nav>
-<!-- نافذة الباقة -->
-<!-- السلة -->
-<!-- الحساب -->
-<!-- البحث -->
+<dialog id="dlg-title" aria-labelledby="title-preview-name">
+<div class="box">
+<div class="boxhead"><h3 id="title-preview-name" dir="auto"></h3><button type="button" class="ib" aria-label="إغلاق التفاصيل" data-close><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
+<div class="boxbody title-preview"><img id="title-preview-poster" alt="" width="300" height="450" decoding="async"><div><p id="title-preview-meta"></p><a id="title-preview-plans" class="btn" href="#shop">تصفح باقات فشار TV</a></div></div>
+</div>
+</dialog>
 <dialog aria-label="بحث" id="dlg-search">
 <div class="sbox">
 <div class="sin"><svg class="icon"><use href="#i-search"></use></svg><input aria-label="بحث" autocomplete="off" id="q" placeholder="ابحث عن فيلم، باقة، أو سؤال" type="search"/><span class="kbd">Esc</span></div>
@@ -330,12 +338,12 @@
 <script src="/assets/design-live/posters.js"></script>
 <script src="/assets/design-live/info.js"></script>
 <script src="/assets/design-live/pages.js"></script>
-<script src="/assets/design-live/core.js?v=layout2"></script>
-<script src="/assets/design-live/home-top.js"></script>
-<script src="/assets/design-live/home-mid.js"></script>
-<script src="/assets/design-live/search.js"></script>
+<script src="/assets/design-live/core.js?v=orism1"></script>
+<script src="/assets/design-live/home-top.js?v=orism1"></script>
+<script src="/assets/design-live/home-mid.js?v=orism1"></script>
+<script src="/assets/design-live/search.js?v=orism1"></script>
 <script src="/assets/design-live/pg-devices.js"></script>
-<script src="/assets/design-live/pg-compare.js"></script>
+<script src="/assets/design-live/pg-compare.js?v=orism1"></script>
 <script src="/assets/design-live/product.js"></script>
 <script src="/assets/design-live/kit-load.js?v=layout2"></script>
 

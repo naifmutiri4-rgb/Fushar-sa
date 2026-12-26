@@ -797,3 +797,32 @@ dialog.open .sbox{transform:none;opacity:1}
 @media(max-width:900px){
   html{scroll-padding-block-end:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* Orism store composition using the existing Fushar colors and type. */
+.store-skip{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:110;padding:10px 16px;border-radius:12px;background:var(--brand);color:var(--on-brand);transform:translateY(-160%)}
+.store-skip:focus{transform:none}
+.footer-trust{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+ padding:0;margin:0 0 28px;list-style:none;border:1px solid var(--line);
+ border-radius:var(--r);background:var(--bg);overflow:hidden
+}
+.footer-trust li{display:flex;align-items:center;gap:14px;padding:16px}
+.footer-trust li+li{border-inline-start:1px solid var(--line)}
+.footer-trust .icon{inline-size:40px;block-size:40px; padding:10px;border-radius:14px;background:var(--sf2);color:var(--brand)}
+.footer-trust strong{color:var(--ink)}
+.footer-trust p{color:var(--mute);margin-block-start:3px}
+.footer-account{padding:0;border:0;background:none;color:inherit;text-align:start;min-block-size:44px}
+.faq-support{display:flex; flex-direction:column;align-items:start;gap:12px;margin-block-start:20px;padding:16px;background:var(--sf);border:1px solid var(--line);border-radius:var(--r2)}
+#faq summary{min-block-size:56px;line-height:1.55}
+.title-preview{display:grid;grid-template-columns:minmax(96px, .8fr) minmax(0,1fr);align-items:center;gap:18px}
+.title-preview img{inline-size:100%;block-size:auto;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r2);background:var(--sf2)}
+.title-preview [id$="-meta"]{margin-block-end:15px;color:var(--mute)}
+#devTabs{max-inline-size:100%}
+#devTabs [role="tab"]{min-block-size:44px}
+.cz-act button:disabled{opacity:.65}
+@media(max-width:700px){
+ .footer-trust{grid-template-columns:1fr}
+ .footer-trust li+li{border-inline-start:0;border-block-start:1px solid var(--line)}
+ .foot .cols a{display:inline-flex;align-items:center;min-block-size:44px}
+ #faq .faqgrid{gap:20px}
+}

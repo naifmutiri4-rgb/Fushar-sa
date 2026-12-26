@@ -148,14 +148,14 @@
       const trend = TRENDING.map(F.titleById).filter(Boolean);
       const best = F.PKGS.find(p => p.best) || F.PKGS[F.PKGS.length - 1];
       items = trend.map(t => ({kind:'title', t, html:F.esc(t.title), meta:F.esc(titleMeta(t))}))
-        .concat([{kind:'pkg', p:best, icon:'bolt', html:F.esc(pkgLabel(best)), meta:F.esc(pkgMeta(best) + ' · الأوفر')}]);
+        .concat(best ? [{kind:'pkg', p:best, icon:'bolt', html:F.esc(pkgLabel(best)), meta:F.esc(pkgMeta(best))}] : []);
       let h = '';
       if (rec.length) {
         h += '<div class="s-row"><h5 id="s-rh">آخر بحث</h5><button type="button" class="s-clr" data-clr>امسح</button></div>' +
           '<div class="recent" role="group" aria-labelledby="s-rh">' +
           rec.map(r => '<button type="button" data-term="' + F.esc(r) + '">' + F.icon('search') + F.esc(r) + '</button>').join('') + '</div>';
       }
-      h += listbox(group('رائج الحين', items.slice(0, -1), 0) + group('الباقة الأوفر', items.slice(-1), items.length - 1));
+      h += listbox(group('رائج الحين', items.slice(0, trend.length), 0) + (best ? group('باقة مقترحة', items.slice(-1), trend.length) : ''));
       box.innerHTML = h;
       q.setAttribute('aria-expanded', 'true');
       setAct(-1);

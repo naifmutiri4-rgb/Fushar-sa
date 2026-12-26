@@ -49,7 +49,7 @@
       const t0 = performance.now(), dur = 520;
       const run = now => {
         const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = F.fmt(Math.round(from + (to - from) * e));
+        el.textContent = F.fmt(k === 1 ? to : Math.round((from + (to - from) * e) * 100) / 100);
         if (k < 1 && shown[key] === to) requestAnimationFrame(run);
       };
       requestAnimationFrame(run);
@@ -60,6 +60,13 @@
     function build() {
       const page = F.$('#pg-compare'), bars = F.$('#bars');
       if (!page || !bars) return;
+      if (!F.PKGS.length) {
+        const empty = document.createElement('p');
+        empty.className = 'note';
+        empty.textContent = 'المقارنة غير متاحة حتى تتوفر باقات للاشتراك.';
+        bars.before(empty);
+        return;
+      }
 
       const calc = document.createElement('section');
       calc.className = 'cz rv';
@@ -134,10 +141,16 @@
         const p = F.pkg(id), n = counts[id];
         return `<span class="cz-chip${first ? '' : ' pop'}">${F.esc(p.name)}${n > 1 ? ' <i>×' + n + '</i>' : ''}</span>`;
       }).join('<span class="cz-plus" aria-hidden="true">+</span>');
-      const extra = res.covers > months ? `<p class="cz-extra">تغطي ${F.esc(monthsWord(res.covers))}، يعني تاخذ ${F.esc(monthsWord(res.covers - months))} زيادة وبسعر أقل.</p>` : '';
+      const extra = res.covers > months ? `<p class="cz-extra">تغطي ${F.esc(monthsWord(res.covers))}، باشتراكات منفصلة عند اختيار أكثر من باقة.</p>` : '';
       F.$('#czCombo', calc).innerHTML = `<span class="sr">أرخص تشكيلة: </span><div class="cz-chips">${chips}</div>${extra}`;
 
-      const monthly = F.PKGS[0].price * months;
+      const monthlyPlan = F.PKGS.find(plan => plan.months === 1);
+      const monthly = monthlyPlan ? monthlyPlan.price * months : 0;
+      calc.querySelector('.cz-n:has([data-k=monthly])').hidden = !monthlyPlan;
+      calc.querySelector('.cz-n.save').hidden = !monthlyPlan;
+      const action = F.$('#czAdd', calc);
+      action.disabled = Object.values(counts).some(count => count > 9);
+      action.title = action.disabled ? 'الحد 9 اشتراكات من الباقة الواحدة في الطلب' : '';
       tween(F.$('[data-k=total]', calc), 'total', res.cost);
       tween(F.$('[data-k=monthly]', calc), 'monthly', monthly);
       tween(F.$('[data-k=save]', calc), 'save', Math.max(0, monthly - res.cost));
@@ -155,9 +168,9 @@
 
     function addAll() {
       if (!combo.length) return;
-      combo.forEach(id => F.addToCart(id, 1));
-      const n = combo.length;
-      F.toast(n === 1 ? 'أضفنا الباقة للسلة' : n === 2 ? 'أضفنا باقتين للسلة' : 'أضفنا ' + n + ' باقات للسلة', {icon: 'check', action: {label: 'افتح السلة', fn: () => F.open('cart')}});
+      const counts = new Map();
+      combo.forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
+      F.addPlans(counts);
     }
   });
 })();
