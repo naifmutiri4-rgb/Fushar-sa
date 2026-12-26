@@ -52,67 +52,6 @@
     lazy.forEach(i => io.observe(i));
   }
 
-  /* ───────── 2. مؤشر تحميل الصفحات الداخلية ───────── */
-  const LONG = ['products', 'product', 'orders', 'me', 'ui', 'blog', 'links', 'start'];
-  let bar = null, veil = null, busyPg = null, timer = 0, last = '';
-  function loaderBuild() {
-    bar = document.createElement('div');
-    bar.className = 'kd-bar';
-    bar.setAttribute('aria-hidden', 'true');
-    bar.innerHTML = '<i></i>';
-    veil = document.createElement('div');
-    veil.className = 'kd-veil';
-    veil.setAttribute('role', 'status');
-    veil.setAttribute('aria-live', 'polite');
-    veil.innerHTML = `<div class="kd-spin" aria-hidden="true"><svg class="kd-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle class="kd-arc" cx="32" cy="32" r="28"/></svg><svg class="kd-corn" viewBox="0 0 48 48"><use href="#i-corn"/></svg></div><span class="kd-sr"></span>`;
-    document.body.append(bar, veil);
-  }
-  function loaderEnd(instant) {
-    clearTimeout(timer); timer = 0;
-    if (busyPg) {
-      const m = busyPg;
-      m.classList.remove('kd-busy');
-      m.removeAttribute('aria-busy');
-      if (!instant && !F.reduced) {
-        m.classList.add('kd-shown');
-        setTimeout(() => m.classList.remove('kd-shown'), 420);
-      }
-      busyPg = null;
-    }
-    if (bar) { bar.classList.remove('go'); bar.classList.add('end'); setTimeout(() => bar.classList.remove('end'), 380); }
-    if (veil) { veil.classList.remove('on'); F.$('.kd-sr', veil).textContent = ''; }
-  }
-  function loaderStart(pg) {
-    const m = F.$('#pg-' + pg);
-    if (!m) return;
-    if (busyPg && busyPg !== m) { busyPg.classList.remove('kd-busy'); busyPg.removeAttribute('aria-busy'); }
-    clearTimeout(timer);
-    busyPg = m;
-    // ما نستخدم hidden: الصفحة موجودة وتشتغل، بس شفافة لين يخلص المؤشر
-    m.classList.remove('kd-shown');
-    m.classList.add('kd-busy');
-    m.setAttribute('aria-busy', 'true');
-    bar.classList.remove('end', 'go'); void bar.offsetWidth; bar.classList.add('go');
-    veil.classList.add('on');
-    F.$('.kd-sr', veil).textContent = 'نجهّز الصفحة…';
-    const ms = F.reduced ? 200 : LONG.includes(pg) ? 440 : 320;
-    timer = setTimeout(() => loaderEnd(false), ms);
-  }
-  function pageLoader() {
-    loaderBuild();
-    F.on('page', pg => {
-      // نفس الصفحة (مثل رابط لبند داخلها) ما تحتاج مؤشر ثاني
-      if (pg === last) return;
-      last = pg;
-      loaderStart(pg);
-    });
-    // الرجوع للرئيسية يلغي أي مؤشر شغّال
-    const home = F.$('#home');
-    if (home) new MutationObserver(() => {
-      if (!home.hidden) { last = ''; loaderEnd(true); }
-    }).observe(home, {attributes: true, attributeFilter: ['hidden']});
-  }
-
   /* ───────── 3. قائمة طلباتي: أربع حالات ───────── */
   const STATES = [['load', 'تتحمّل'], ['empty', 'فاضية'], ['err', 'فشلت'], ['full', 'ممتلية']];
   const skRow = i => `<div class="kd-srow" style="--i:${i}"><i class="kd-b kd-pic"></i><span class="kd-lines"><i class="kd-b w5"></i><i class="kd-b w8"></i></span><i class="kd-b kd-pill"></i><i class="kd-b kd-amt"></i><i class="kd-b kd-btn"></i></div>`;
@@ -220,7 +159,7 @@
   }
 
   F.inits.push(() => {
-    [homeSkeleton, pageLoader, ordersStates, afterPay].forEach(fn => {
+    [homeSkeleton, ordersStates, afterPay].forEach(fn => {
       try { fn(); } catch (err) { console.error('kit-load', fn.name, err); }
     });
   });

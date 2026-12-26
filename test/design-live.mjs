@@ -39,12 +39,25 @@ try{
  page.on('pageerror',error=>errors.push(error.message))
  page.on('console',message=>{if(message.type()==='error')console.log(message.text().slice(0,250))})
  page.on('response',response=>{if(response.status()===404)console.log('404',new URL(response.url()).pathname)})
- for(const width of [390,768,1440]){
+ for(const width of [360,390,768,1024,1440]){
   await page.setViewportSize({width,height:900})
   await page.goto(origin)
   await page.locator('#plans .plan').first().waitFor()
   assert.equal(await page.locator('#plans .plan').count(),5)
   assert.match(await page.locator('#plans').innerText(),/89/)
+  const layout = await page.locator('#plans').evaluate(grid => {
+   const featured = grid.querySelector('.plan.best')
+   const bounds = element => element.getBoundingClientRect()
+   return {
+    featuredWidth: bounds(featured).width,
+    gridWidth: bounds(grid).width,
+    actionsWidth: bounds(featured.querySelector('.fc-acts')).width,
+    buyButtons: [...grid.querySelectorAll('.fc-buy')].map(button => bounds(button).height)
+   }
+  })
+  assert(layout.buyButtons.every(height => height >= 44), 'Buy buttons have a 44 px touch target')
+  assert(layout.actionsWidth > 100, 'Featured actions stretch across their column')
+  if(width <= 700)assert(Math.abs(layout.featuredWidth-layout.gridWidth)<1, 'The final plan fills the mobile row')
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/design-'+width+'.jpg',fullPage:true})
  }

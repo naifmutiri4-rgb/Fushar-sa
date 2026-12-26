@@ -170,6 +170,19 @@ window.F = window.F || {};
       d.addEventListener('pointerdown', e => { downOnBackdrop = e.target === d; });
       d.addEventListener('click', e => { if (e.target === d && downOnBackdrop) F.close(d); downOnBackdrop = false; });
     });
+    const whatsapp = String(F.catalog.contact?.whatsapp || '').trim();
+    const support = F.$('.pc-help');
+    if (support) {
+      if (/^\d{8,15}$/.test(whatsapp)) {
+        const link = document.createElement('a');
+        link.className = 'pc-wa';
+        link.href = 'https://wa.me/' + whatsapp;
+        link.textContent = 'كلمنا واتساب';
+        support.querySelector('button')?.replaceWith(link);
+      } else {
+        support.remove();
+      }
+    }
     // أسعار عامة في أي مكان
     F.$$('[data-price]').forEach(el => {
       const plan = F.PKGS.find(p => p.id === el.dataset.price);
