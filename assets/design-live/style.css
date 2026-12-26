@@ -788,3 +788,12 @@ dialog.open .sbox{transform:none;opacity:1}
 @media (max-width:900px){
   .tabbar a,.tabbar button{min-block-size:44px}
 }
+
+.trust .payment-name{white-space:nowrap}
+@media(max-width:700px){
+  .trust li{gap:10px}
+  .trust .ic{inline-size:40px;block-size:40px}
+}
+@media(max-width:900px){
+  html{scroll-padding-block-end:calc(84px + env(safe-area-inset-bottom))}
+}
